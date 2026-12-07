@@ -44,6 +44,12 @@ class PT {
   final String? phone;
   final bool isVerified;
 
+  /// `profiles.gender` (`male`, `female`, `other`, `prefer_not_to_say`).
+  final String? gender;
+
+  /// `profiles.date_of_birth`; used to derive [ageAt] for discovery filters.
+  final DateTime? dateOfBirth;
+
   bool isFavorite;
 
   PT({
@@ -87,6 +93,8 @@ class PT {
     this.avatarUrl,
     this.phone,
     required this.isVerified,
+    this.gender,
+    this.dateOfBirth,
     this.isFavorite = false,
   });
 
@@ -136,6 +144,10 @@ class PT {
       avatarUrl: map['avatar_url'] as String?,
       phone: map['phone'] as String?,
       isVerified: map['is_verified'] as bool? ?? false,
+      gender: map['gender'] as String?,
+      dateOfBirth: map['date_of_birth'] != null
+          ? DateTime.parse(map['date_of_birth'] as String)
+          : null,
       isFavorite: map['isFavorite'] as bool? ?? false,
     );
   }
@@ -182,6 +194,8 @@ class PT {
       'avatar_url': avatarUrl,
       'phone': phone,
       'is_verified': isVerified,
+      'gender': gender,
+      'date_of_birth': dateOfBirth?.toIso8601String().split('T').first,
       'isFavorite': isFavorite,
     };
   }
@@ -196,6 +210,8 @@ class PT {
     map.remove('avatar_url');
     map.remove('phone');
     map.remove('is_verified');
+    map.remove('gender');
+    map.remove('date_of_birth');
     map.remove('isFavorite');
     return map;
   }
@@ -241,6 +257,8 @@ class PT {
     String? avatarUrl,
     String? phone,
     bool? isVerified,
+    String? gender,
+    DateTime? dateOfBirth,
     bool? isFavorite,
   }) {
     return PT(
@@ -284,6 +302,8 @@ class PT {
       avatarUrl: avatarUrl ?? this.avatarUrl,
       phone: phone ?? this.phone,
       isVerified: isVerified ?? this.isVerified,
+      gender: gender ?? this.gender,
+      dateOfBirth: dateOfBirth ?? this.dateOfBirth,
       isFavorite: isFavorite ?? this.isFavorite,
     );
   }
@@ -300,6 +320,18 @@ class PT {
         'ratingCount: $ratingCount, '
         'isFavorite: $isFavorite'
         ')';
+  }
+
+  /// Age in whole years at [now], or `null` when the trainer has not provided
+  /// a date of birth. Discovery filters must not silently include unknowns.
+  int? ageAt(DateTime now) {
+    final dob = dateOfBirth;
+    if (dob == null) return null;
+    var age = now.year - dob.year;
+    final hadBirthday =
+        now.month > dob.month || (now.month == dob.month && now.day >= dob.day);
+    if (!hadBirthday) age--;
+    return age;
   }
 
   // Backward compatibility getters for existing UI code

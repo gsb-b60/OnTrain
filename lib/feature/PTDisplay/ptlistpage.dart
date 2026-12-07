@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:ontrain/controller/ptController.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
 import 'package:ontrain/core/constrants/app_size.dart';
-import 'package:ontrain/data/object/pt.dart';
+import 'package:ontrain/data/object/pt_filter.dart';
 import 'package:ontrain/feature/book/filterpage.dart';
 import 'package:ontrain/feature/book/ptcvpage.dart';
 import 'package:provider/provider.dart';
@@ -31,6 +31,19 @@ class _PTListpageState extends State<PTListpage> {
     });
   }
 
+  Future<void> _openFilters() async {
+    final controller = context.read<PTController>();
+    final result = await Navigator.push<PTFilter>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => Filterpage(initialFilter: controller.filter),
+      ),
+    );
+    if (result != null) {
+      controller.applyFilter(result);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -38,7 +51,7 @@ class _PTListpageState extends State<PTListpage> {
         children: [
           Container(
             decoration: BoxDecoration(color: AppColors.aquaTeal),
-            height: 200,
+            padding: const EdgeInsets.only(bottom: 12),
             child: Column(
               children: [
                 Stack(
@@ -107,18 +120,12 @@ class _PTListpageState extends State<PTListpage> {
                     Padding(
                       padding: const EdgeInsets.only(right: 35),
                       child: IconButton.filled(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => const Filterpage(),
-                            ),
-                          );
-                        },
-                        icon: const Icon(
-                          Icons.tune,
-                          color: AppColors.aquaTeal,
+                        onPressed: _openFilters,
+                        style: IconButton.styleFrom(
+                          backgroundColor: AppColors.light,
+                          foregroundColor: AppColors.aquaTeal,
                         ),
+                        icon: const Icon(Icons.tune),
                         tooltip: "Filters",
                       ),
                     ),
@@ -160,6 +167,52 @@ class _PTListpageState extends State<PTListpage> {
                             ),
                             visualDensity: VisualDensity.compact,
                             tooltip: "Clear specialty filter",
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+                // Active discovery-filter chip (gender / experience / age).
+                Consumer<PTController>(
+                  builder: (context, controller, child) {
+                    final filter = controller.filter;
+                    if (!filter.isActive) {
+                      return const SizedBox.shrink();
+                    }
+                    return Padding(
+                      padding: const EdgeInsets.only(
+                        left: 35,
+                        right: 35,
+                        bottom: 12,
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.filter_alt,
+                            size: 16,
+                            color: AppColors.light,
+                          ),
+                          const SizedBox(width: 6),
+                          Flexible(
+                            child: Text(
+                              filter.summary,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: AppColors.light,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: controller.clearAdvancedFilter,
+                            icon: const Icon(
+                              Icons.close,
+                              size: 18,
+                              color: AppColors.light,
+                            ),
+                            visualDensity: VisualDensity.compact,
+                            tooltip: "Clear filters",
                           ),
                         ],
                       ),
@@ -261,6 +314,19 @@ class _PTListpageState extends State<PTListpage> {
               margin: EdgeInsets.symmetric(horizontal: 35),
               child: Consumer<PTController>(
                 builder: (context, ptController, child) {
+                  if (ptController.isLoading && ptController.pts.isEmpty) {
+                    return const Center(
+                      child: CircularProgressIndicator(
+                        color: AppColors.aquaTeal,
+                      ),
+                    );
+                  }
+                  if (ptController.pts.isEmpty) {
+                    return _EmptyPTList(
+                      hasFilters: ptController.hasActiveFilters,
+                      onClearFilters: ptController.clearFilter,
+                    );
+                  }
                   return ListView.builder(
                     itemCount: ptController.pts.length,
                     itemBuilder: (context, index) {
@@ -358,6 +424,51 @@ Text(
               ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Shown when the search / specialty / discovery filters exclude everyone.
+class _EmptyPTList extends StatelessWidget {
+  const _EmptyPTList({required this.hasFilters, required this.onClearFilters});
+
+  final bool hasFilters;
+  final VoidCallback onClearFilters;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            hasFilters ? Icons.person_search : Icons.groups_outlined,
+            size: 64,
+            color: AppColors.gray400,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            hasFilters
+                ? 'No trainers match these filters'
+                : 'No trainers available yet',
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: AppColors.gray700,
+              fontSize: AppSizes.regular,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          if (hasFilters) ...[
+            const SizedBox(height: 4),
+            TextButton.icon(
+              onPressed: onClearFilters,
+              icon: const Icon(Icons.filter_alt_off, size: 18),
+              label: const Text('Clear filters'),
+              style: TextButton.styleFrom(foregroundColor: AppColors.aquaTeal),
+            ),
+          ],
         ],
       ),
     );

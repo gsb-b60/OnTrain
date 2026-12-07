@@ -19,7 +19,9 @@ class Ptrepository {
               full_name,
               avatar_url,
               phone,
-              is_verified
+              is_verified,
+              gender,
+              date_of_birth
             )
           ''')
           .eq('status', 'active')
@@ -49,7 +51,9 @@ class Ptrepository {
               full_name,
               avatar_url,
               phone,
-              is_verified
+              is_verified,
+              gender,
+              date_of_birth
             )
           ''')
           .eq('status', 'active')
@@ -80,7 +84,9 @@ class Ptrepository {
               full_name,
               avatar_url,
               phone,
-              is_verified
+              is_verified,
+              gender,
+              date_of_birth
             )
           ''')
           .eq('id', id)
