@@ -1,34 +1,73 @@
 import 'package:flutter/material.dart';
-import 'package:ontrain/controller/ptController.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
 import 'package:ontrain/core/constrants/app_size.dart';
-import 'package:provider/provider.dart';
+import 'package:ontrain/data/object/pt_filter.dart';
 
+/// Full-screen picker for the PT discovery filters.
+///
+/// The page returns a [PTFilter] through [Navigator.pop]; the caller
+/// (`PTListpage`) applies it to [PTController]. Controls are built from
+/// [PTExperienceRange] so the buckets used by the UI and the predicate can
+/// never drift apart.
 class Filterpage extends StatefulWidget {
-  const Filterpage({super.key});
+  const Filterpage({super.key, this.initialFilter = const PTFilter()});
+
+  /// Filter currently applied, used to preselect controls when reopened.
+  final PTFilter initialFilter;
 
   @override
   State<Filterpage> createState() => _FilterpageState();
 }
 
 class _FilterpageState extends State<Filterpage> {
-  bool isSwitchOn = false;
-  bool isMale = false;
-  bool isFemale = false;
-  bool isFresher = false;
-  bool isSenior = false;
-  bool isJunior = false;
-  double age = 0.3;
+  static const double _minAge = 18;
+  static const double _maxAge = 65;
+
+  late Set<String> _genders;
+  late Set<PTExperienceRange> _experienceRanges;
+  late bool _topRatedOnly;
+  late bool _ageEnabled;
+  late RangeValues _ageRange;
+
+  @override
+  void initState() {
+    super.initState();
+    final initial = widget.initialFilter;
+    _genders = {...initial.genders};
+    _experienceRanges = {...initial.experienceRanges};
+    _topRatedOnly = initial.topRatedOnly;
+    _ageEnabled = initial.minAge != null || initial.maxAge != null;
+    _ageRange = RangeValues(
+      _clampAge(initial.minAge ?? _minAge.round()),
+      _clampAge(initial.maxAge ?? _maxAge.round()),
+    );
+  }
+
+  double _clampAge(int age) =>
+      age.toDouble().clamp(_minAge, _maxAge).toDouble();
+
+  PTFilter get _filter => PTFilter(
+    genders: Set.unmodifiable(_genders),
+    experienceRanges: Set.unmodifiable(_experienceRanges),
+    minAge: _ageEnabled ? _ageRange.start.round() : null,
+    maxAge: _ageEnabled ? _ageRange.end.round() : null,
+    topRatedOnly: _topRatedOnly,
+  );
+
+  void _reset() {
+    setState(() {
+      _genders.clear();
+      _experienceRanges.clear();
+      _topRatedOnly = false;
+      _ageEnabled = false;
+      _ageRange = const RangeValues(_minAge, _maxAge);
+    });
+  }
 
   void _applyAndPop() {
-    final controller = context.read<PTController>();
-    // PT gender is not stored on the model; approximate with name-based
-    // heuristics is not reliable, so this passes through as a no-op filter
-    // that keeps the list visible. Structure is ready for a real
-    // gender/experience field once the Supabase schema exposes one.
-    controller.refreshPTs();
-    Navigator.pop(context);
+    Navigator.pop(context, _filter);
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -53,256 +92,204 @@ class _FilterpageState extends State<Filterpage> {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: IconButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
+                    onPressed: () => Navigator.pop(context),
                     icon: Icon(Icons.arrow_back_ios, color: AppColors.light),
+                    tooltip: "Back",
                   ),
                 ),
               ],
             ),
           ),
-          SizedBox(height: 50),
-          Container(
-            margin: EdgeInsets.symmetric(horizontal: 30),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.start,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    GestureDetector(
-                      child: Text(
-                        "reset",
-                        style: TextStyle(
-                          color: AppColors.aquaTeal,
-                          decoration: TextDecoration.underline,
-                          decorationColor: AppColors.aquaTeal,
-                        ),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton.icon(
+                      onPressed: _reset,
+                      icon: const Icon(Icons.restart_alt, size: 18),
+                      label: const Text("Reset"),
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.aquaTeal,
                       ),
                     ),
-                  ],
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text("Available today"),
-                    Switch(
-                      value: isSwitchOn,
-                      onChanged: (bool input) {
-                        setState(() {
-                          isSwitchOn = input;
-                        });
-                      },
-                    ),
-                  ],
-                ),
-                Divider(),
-                Text("Gender"),
-                Row(
-                  children: [
-                    Row(
-                      children: [
-                        Checkbox(
-                          value: isMale,
-                          onChanged: (bool? input) {
-                            setState(() {
-                              isMale = input!;
-                            });
-                          },
-                        ),
-                        Text("Male"),
-                      ],
-                    ),
-                    Row(
-                      children: [
-                        Checkbox(
-                          value: isFemale,
-                          onChanged: (bool? input) {
-                            setState(() {
-                              isFemale = input!;
-                            });
-                          },
-                        ),
-                        Text("Female"),
-                      ],
-                    ),
-                  ],
-                ),
-                Divider(),
-                Row(
-                  children: [
-                    Text(
-                      "Top Rated",
-                      style: TextStyle(
-                        color: AppColors.aquaTeal,
-                        fontSize: AppSizes.small,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    Container(
-                      margin: EdgeInsets.all(20),
-                      child: Row(
-                        children: [
-                          Icon(Icons.star),
-                          Icon(Icons.star),
-                          Icon(Icons.star),
-                          Icon(Icons.star),
-                          Icon(Icons.star_border),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                Divider(),
-                SizedBox(height: 20),
-                Text(
-                  "Work Experience (Years)",
-                  style: TextStyle(
-                    color: AppColors.aquaTeal,
-                    fontSize: AppSizes.small,
-                    fontWeight: FontWeight.bold,
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 18.0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  _sectionTitle("Gender"),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
                     children: [
-                      BtnEp(
-                        title: "1-5",
-                        onCall: () => {
-                          setState(() {
-                            isFresher = !isFresher;
-                          }),
-                        },
-                        isSelected: isFresher,
+                      _choiceChip(
+                        label: "Male",
+                        selected: _genders.contains(PTFilter.genderMale),
+                        onSelected: (selected) => setState(() {
+                          selected
+                              ? _genders.add(PTFilter.genderMale)
+                              : _genders.remove(PTFilter.genderMale);
+                        }),
                       ),
-                      BtnEp(
-                        title: "6-9",
-                        onCall: () => {
-                          setState(() {
-                            isJunior = !isJunior;
-                          }),
-                        },
-                        isSelected: isJunior,
-                      ),
-                      BtnEp(
-                        title: "10>",
-                        onCall: () => {
-                          setState(() {
-                            isSenior = !isSenior;
-                          }),
-                        },
-                        isSelected: isSenior,
+                      _choiceChip(
+                        label: "Female",
+                        selected: _genders.contains(PTFilter.genderFemale),
+                        onSelected: (selected) => setState(() {
+                          selected
+                              ? _genders.add(PTFilter.genderFemale)
+                              : _genders.remove(PTFilter.genderFemale);
+                        }),
                       ),
                     ],
                   ),
-                ),
-                Divider(),
-                // Container(
-                //   height: 120,
-                //   width: double.infinity,
-                //   child: SingleChildScrollView(
-                //     scrollDirection: Axis.horizontal,
-                //     child: Row(
-                //       children: [
-                //         Container(
-                //           height: 80,
-                //           width: 80,
-                //           decoration: BoxDecoration(
-                //             color: AppColors.aquaTeal,
-                //             borderRadius: BorderRadius.circular(16),
-                //           ),
-                //         ),
-                //       ],
-                //     ),
-                //   ),
-                // ),
-                // Divider(),
-                Text("Age", style: TextStyle(color: AppColors.aquaTeal)),
-                Slider(
-                  min: 0.2,
-                  max: 0.8,
-                  divisions: 80,
-                  value: age,
-                  label: "${(age * 100).floor()}",
-                  onChanged: (double a) {
-                    setState(() {
-                      age = a;
-                    });
-                  },
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [Text("20"), Text("40"), Text("60"), Text("80")],
-                  ),
-                ),
-                SizedBox(height: 40),
-                GestureDetector(
-                  onTap: _applyAndPop,
-                  child: Container(
-                    width: double.infinity,
-                    padding: EdgeInsets.symmetric(vertical: 15),
-                    decoration: BoxDecoration(
-                      color: AppColors.aquaTeal,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Center(
-                      child: Text(
-                        "Apply Filters",
-                        style: TextStyle(
-                          color: AppColors.light,
-                          fontWeight: FontWeight.bold,
-                          fontSize: AppSizes.medium,
+                  const Divider(height: 32),
+                  Row(
+                    children: [
+                      const Icon(Icons.star, color: AppColors.warning),
+                      const SizedBox(width: 8),
+                      const Expanded(
+                        child: Text(
+                          "Top rated (4.5 stars and up)",
+                          style: TextStyle(fontWeight: FontWeight.w600),
                         ),
                       ),
-                    ),
+                      Switch(
+                        value: _topRatedOnly,
+                        onChanged: (value) =>
+                            setState(() => _topRatedOnly = value),
+                        activeThumbColor: AppColors.aquaTeal,
+                      ),
+                    ],
                   ),
+                  const Divider(height: 32),
+                  _sectionTitle("Work experience"),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: PTExperienceRange.values
+                        .map(
+                          (range) => _choiceChip(
+                            label: range.label,
+                            selected: _experienceRanges.contains(range),
+                            onSelected: (selected) => setState(() {
+                              selected
+                                  ? _experienceRanges.add(range)
+                                  : _experienceRanges.remove(range);
+                            }),
+                          ),
+                        )
+                        .toList(),
+                  ),
+                  const Divider(height: 32),
+                  Row(
+                    children: [
+                      _sectionTitle("Age"),
+                      const Spacer(),
+                      Switch(
+                        value: _ageEnabled,
+                        onChanged: (value) =>
+                            setState(() => _ageEnabled = value),
+                        activeThumbColor: AppColors.aquaTeal,
+                      ),
+                    ],
+                  ),
+                  if (_ageEnabled) ...[
+                    RangeSlider(
+                      values: _ageRange,
+                      min: _minAge,
+                      max: _maxAge,
+                      divisions: (_maxAge - _minAge).round(),
+                      labels: RangeLabels(
+                        _ageRange.start.round().toString(),
+                        _ageRange.end.round().toString(),
+                      ),
+                      onChanged: (values) => setState(() => _ageRange = values),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text("${_ageRange.start.round()} years"),
+                          Text("${_ageRange.end.round()} years"),
+                        ],
+                      ),
+                    ),
+                  ] else
+                    const Text(
+                      "Turn on to filter by age.",
+                      style: TextStyle(color: AppColors.gray500),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.fromLTRB(30, 12, 30, 16),
+            decoration: const BoxDecoration(
+              color: AppColors.light,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black12,
+                  blurRadius: 8,
+                  offset: Offset(0, -2),
                 ),
               ],
+            ),
+            child: SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: _applyAndPop,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.aquaTeal,
+                  foregroundColor: AppColors.light,
+                  padding: const EdgeInsets.symmetric(vertical: 15),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+                child: Text(
+                  "Apply Filters",
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: AppSizes.medium,
+                  ),
+                ),
+              ),
             ),
           ),
         ],
       ),
     );
   }
-}
 
-class BtnEp extends StatelessWidget {
-  BtnEp({
-    super.key,
-    required this.title,
-    required this.isSelected,
-    required this.onCall,
-  });
-  String title;
-  bool isSelected;
-  VoidCallback onCall;
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onCall,
-      child: Container(
-        width: 70,
-        height: 30,
-        margin: EdgeInsets.symmetric(horizontal: 8),
-        decoration: BoxDecoration(
-          border: BoxBorder.all(color: AppColors.aquaTeal),
-          color: isSelected ? AppColors.aquaTeal : AppColors.light,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Center(
-          child: Text(
-            title,
-            style: TextStyle(
-              color: isSelected ? AppColors.light : AppColors.black,
-            ),
-          ),
-        ),
+  Widget _sectionTitle(String text) {
+    return Text(
+      text,
+      style: const TextStyle(
+        color: AppColors.aquaTeal,
+        fontSize: AppSizes.small,
+        fontWeight: FontWeight.bold,
+      ),
+    );
+  }
+
+  Widget _choiceChip({
+    required String label,
+    required bool selected,
+    required ValueChanged<bool> onSelected,
+  }) {
+    return FilterChip(
+      label: Text(label),
+      selected: selected,
+      onSelected: onSelected,
+      showCheckmark: false,
+      backgroundColor: AppColors.light,
+      selectedColor: AppColors.aquaTeal,
+      side: const BorderSide(color: AppColors.aquaTeal),
+      labelStyle: TextStyle(
+        color: selected ? AppColors.light : AppColors.gray700,
+        fontWeight: FontWeight.w600,
       ),
     );
   }
