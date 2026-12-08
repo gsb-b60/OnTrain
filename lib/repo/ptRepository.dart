@@ -1,104 +1,90 @@
 import 'package:ontrain/data/object/pt.dart';
+import 'package:ontrain/model/error.dart';
+import 'package:ontrain/model/result.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+/// Reads personal-trainer profiles.
+///
+/// Every call returns a [Result] so network failures, RLS denials and
+/// malformed responses reach the UI instead of being reported as an empty
+/// directory. An empty list / `null` row is a successful result.
 class Ptrepository {
   final SupabaseClient _supabaseClient;
 
   Ptrepository({SupabaseClient? supabaseClient})
-      : _supabaseClient = supabaseClient ?? Supabase.instance.client;
+    : _supabaseClient = supabaseClient ?? Supabase.instance.client;
 
-  Future<List<PT>> getPTsWithLimit(int limit) async {
+  static const String _ptWithProfileSelect = '''
+    *,
+    profiles!inner (
+      id,
+      email,
+      full_name,
+      avatar_url,
+      phone,
+      is_verified,
+      gender,
+      date_of_birth
+    )
+  ''';
+
+  PT _ptWithProfile(Map<String, dynamic> row) {
+    final profile = row['profiles'] as Map<String, dynamic>?;
+    return PT.fromMap({...row, if (profile != null) ...profile});
+  }
+
+  /// Keeps the thrown exception in the message so the error screen can show
+  /// something actionable instead of a generic "no trainers".
+  RepoError _error(String action, Object error) {
+    return RepoError(message: '$action: $error', code: 500);
+  }
+
+  Future<Result<List<PT>>> getPTsWithLimit(int limit) async {
     try {
       final response = await _supabaseClient
           .from('pt_profiles')
-          .select('''
-            *,
-            profiles!inner (
-              id,
-              email,
-              full_name,
-              avatar_url,
-              phone,
-              is_verified,
-              gender,
-              date_of_birth
-            )
-          ''')
+          .select(_ptWithProfileSelect)
           .eq('status', 'active')
           .limit(limit);
 
-      return response.map((pt) {
-        final profile = pt['profiles'] as Map<String, dynamic>?;
-        return PT.fromMap({
-          ...pt,
-          if (profile != null) ...profile,
-        });
-      }).toList();
+      return Result.success(response.map(_ptWithProfile).toList());
     } catch (e) {
-      return [];
+      return Result.failure(_error('Error loading trainers', e));
     }
   }
 
-  Future<List<PT>> searchPTsByName(String query) async {
+  Future<Result<List<PT>>> searchPTsByName(String query) async {
     try {
       final response = await _supabaseClient
           .from('pt_profiles')
-          .select('''
-            *,
-            profiles!inner (
-              id,
-              email,
-              full_name,
-              avatar_url,
-              phone,
-              is_verified,
-              gender,
-              date_of_birth
-            )
-          ''')
+          .select(_ptWithProfileSelect)
           .eq('status', 'active')
           .ilike('headline', '%$query%')
           .limit(20);
 
-      return response.map((pt) {
-        final profile = pt['profiles'] as Map<String, dynamic>?;
-        return PT.fromMap({
-          ...pt,
-          if (profile != null) ...profile,
-        });
-      }).toList();
+      return Result.success(response.map(_ptWithProfile).toList());
     } catch (e) {
-      return [];
+      return Result.failure(_error('Error searching trainers', e));
     }
   }
 
-  Future<PT?> getPTById(String id) async {
+  /// Loads one trainer, or `null` when no active trainer has that id.
+  ///
+  /// Uses `maybeSingle` so a missing row is a successful empty result rather
+  /// than an error indistinguishable from a failed request.
+  Future<Result<PT?>> getPTById(String id) async {
     try {
       final response = await _supabaseClient
           .from('pt_profiles')
-          .select('''
-            *,
-            profiles!inner (
-              id,
-              email,
-              full_name,
-              avatar_url,
-              phone,
-              is_verified,
-              gender,
-              date_of_birth
-            )
-          ''')
+          .select(_ptWithProfileSelect)
           .eq('id', id)
-          .single();
+          .maybeSingle();
 
-      final profile = response['profiles'] as Map<String, dynamic>?;
-      return PT.fromMap({
-        ...response,
-        if (profile != null) ...profile,
-      });
+      if (response == null) return Result.success(null);
+
+      return Result.success(_ptWithProfile(response));
     } catch (e) {
-      return null;
+      return Result.failure(_error('Error loading trainer', e));
     }
   }
 }

@@ -5,6 +5,7 @@ import 'package:ontrain/core/constrants/app_size.dart';
 import 'package:ontrain/data/object/pt_filter.dart';
 import 'package:ontrain/feature/book/filterpage.dart';
 import 'package:ontrain/feature/book/ptcvpage.dart';
+import 'package:ontrain/model/stateEnum.dart';
 import 'package:provider/provider.dart';
 
 class PTListpage extends StatefulWidget {
@@ -321,6 +322,12 @@ class _PTListpageState extends State<PTListpage> {
                       ),
                     );
                   }
+                  if (ptController.state == ViewState.error) {
+                    return _PTListError(
+                      message: ptController.error,
+                      onRetry: ptController.refreshPTs,
+                    );
+                  }
                   if (ptController.pts.isEmpty) {
                     return _EmptyPTList(
                       hasFilters: ptController.hasActiveFilters,
@@ -425,6 +432,58 @@ Text(
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Shown when the repository could not load trainers (network, RLS or server
+/// error), so a failed request is not mistaken for an empty directory.
+class _PTListError extends StatelessWidget {
+  const _PTListError({required this.message, required this.onRetry});
+
+  final String? message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSizes.padding),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.cloud_off, size: 64, color: AppColors.gray400),
+            const SizedBox(height: 12),
+            const Text(
+              "Couldn't load trainers",
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: AppColors.gray700,
+                fontSize: AppSizes.regular,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              message ?? 'Check your connection and try again.',
+              textAlign: TextAlign.center,
+              maxLines: 4,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: AppColors.gray700),
+            ),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh, size: 18),
+              label: const Text('Try again'),
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.aquaTeal,
+                foregroundColor: AppColors.light,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

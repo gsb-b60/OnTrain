@@ -7,6 +7,7 @@ import 'package:ontrain/controller/ptController.dart';
 import 'package:ontrain/data/enum/ptStatus.dart';
 import 'package:ontrain/data/object/pt.dart';
 import 'package:ontrain/data/object/pt_filter.dart';
+import 'package:ontrain/model/result.dart';
 import 'package:ontrain/repo/bookingRepository.dart';
 import 'package:ontrain/repo/paymentRepository.dart';
 import 'package:ontrain/repo/ptRepository.dart';
@@ -53,21 +54,23 @@ class _FakePTRepository extends Ptrepository {
   int fetchCalls = 0;
 
   @override
-  Future<List<PT>> getPTsWithLimit(int limit) async {
+  Future<Result<List<PT>>> getPTsWithLimit(int limit) async {
     fetchCalls++;
-    return List.of(trainers);
+    return Result.success(List.of(trainers));
   }
 
   @override
-  Future<List<PT>> searchPTsByName(String query) async {
+  Future<Result<List<PT>>> searchPTsByName(String query) async {
     final needle = query.toLowerCase();
-    return trainers
-        .where(
-          (pt) =>
-              pt.fullName.toLowerCase().contains(needle) ||
-              pt.headline.toLowerCase().contains(needle),
-        )
-        .toList();
+    return Result.success(
+      trainers
+          .where(
+            (pt) =>
+                pt.fullName.toLowerCase().contains(needle) ||
+                pt.headline.toLowerCase().contains(needle),
+          )
+          .toList(),
+    );
   }
 }
 
