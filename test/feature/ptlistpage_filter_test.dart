@@ -9,6 +9,7 @@ import 'package:ontrain/data/enum/ptStatus.dart';
 import 'package:ontrain/data/object/pt.dart';
 import 'package:ontrain/data/object/pt_filter.dart';
 import 'package:ontrain/feature/PTDisplay/ptlistpage.dart';
+import 'package:ontrain/model/result.dart';
 import 'package:ontrain/repo/bookingRepository.dart';
 import 'package:ontrain/repo/paymentRepository.dart';
 import 'package:ontrain/repo/ptRepository.dart';
@@ -53,7 +54,8 @@ class _FakePTRepository extends Ptrepository {
   final List<PT> trainers;
 
   @override
-  Future<List<PT>> getPTsWithLimit(int limit) async => List.of(trainers);
+  Future<Result<List<PT>>> getPTsWithLimit(int limit) async =>
+      Result.success(List.of(trainers));
 }
 
 void main() {

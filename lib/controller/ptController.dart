@@ -3,6 +3,7 @@ import 'package:ontrain/controller/authControlller.dart';
 import 'package:ontrain/controller/bookingController.dart';
 import 'package:ontrain/data/object/pt.dart';
 import 'package:ontrain/data/object/pt_filter.dart';
+import 'package:ontrain/model/stateEnum.dart';
 import 'package:ontrain/repo/ptRepository.dart';
 
 class PTController extends ChangeNotifier {
@@ -21,8 +22,13 @@ class PTController extends ChangeNotifier {
 
   List<PT> get pts => _pts;
 
-  bool _isLoading = false;
-  bool get isLoading => _isLoading;
+  ViewState _state = ViewState.idle;
+  ViewState get state => _state;
+
+  String? _error;
+  String? get error => _error;
+
+  bool get isLoading => _state == ViewState.loading;
 
   String _currentQuery = "";
   String? _currentSpecialty;
@@ -33,9 +39,7 @@ class PTController extends ChangeNotifier {
 
   /// True when anything is narrowing the list: search, specialty or filters.
   bool get hasActiveFilters =>
-      _currentQuery.isNotEmpty ||
-      _currentSpecialty != null ||
-      _filter.isActive;
+      _currentQuery.isNotEmpty || _currentSpecialty != null || _filter.isActive;
 
   PT? _selectedPT;
   PT? get selectedPT => _selectedPT;
@@ -44,24 +48,30 @@ class PTController extends ChangeNotifier {
     _selectedPT = pt;
   }
 
-  Future<void> getPTs() async {
-    if (_allPts.isNotEmpty) return;
-    _isLoading = true;
-    notifyListeners();
-    final data = await repo.getPTsWithLimit(20);
-    _allPts = data;
-    _applyFilter();
-    _isLoading = false;
-    notifyListeners();
-  }
+  Future<void> getPTs() => _loadPTs();
 
-  Future<void> refreshPTs() async {
-    _isLoading = true;
+  /// Reloads from the repository even when trainers are already cached.
+  /// Used by the error screen's retry action.
+  Future<void> refreshPTs() => _loadPTs(force: true);
+
+  Future<void> _loadPTs({bool force = false}) async {
+    if (!force && _allPts.isNotEmpty) return;
+
+    _state = ViewState.loading;
+    _error = null;
     notifyListeners();
-    final data = await repo.getPTsWithLimit(20);
-    _allPts = data;
-    _applyFilter();
-    _isLoading = false;
+
+    final result = await repo.getPTsWithLimit(20);
+    if (result.isError) {
+      _allPts = [];
+      _pts = [];
+      _error = result.error?.message ?? 'Could not load trainers';
+      _state = ViewState.error;
+    } else {
+      _allPts = result.data ?? [];
+      _applyFilter();
+      _state = ViewState.success;
+    }
     notifyListeners();
   }
 
@@ -102,15 +112,17 @@ class PTController extends ChangeNotifier {
     Iterable<PT> result = _allPts;
     if (_currentQuery.isNotEmpty) {
       result = result.where(
-        (pt) => pt.fullName.toLowerCase().contains(_currentQuery) ||
-                pt.headline.toLowerCase().contains(_currentQuery),
+        (pt) =>
+            pt.fullName.toLowerCase().contains(_currentQuery) ||
+            pt.headline.toLowerCase().contains(_currentQuery),
       );
     }
     if (_currentSpecialty != null) {
       final keyword = _currentSpecialty!.toLowerCase();
       result = result.where(
-        (pt) => pt.bio.toLowerCase().contains(keyword) ||
-                pt.headline.toLowerCase().contains(keyword),
+        (pt) =>
+            pt.bio.toLowerCase().contains(keyword) ||
+            pt.headline.toLowerCase().contains(keyword),
       );
     }
     if (_filter.isActive) {
@@ -134,18 +146,23 @@ class PTController extends ChangeNotifier {
   }
 
   Future<PT?> searchPTByName(String query) async {
-    _isLoading = true;
+    _state = ViewState.loading;
+    _error = null;
     notifyListeners();
-    try {
-      final data = await repo.searchPTsByName(query);
-      _pts = data;
-      _isLoading = false;
-      notifyListeners();
-      return data.isNotEmpty ? data.first : null;
-    } catch (e) {
-      _isLoading = false;
+
+    final result = await repo.searchPTsByName(query);
+    if (result.isError) {
+      _pts = [];
+      _error = result.error?.message ?? 'Could not search trainers';
+      _state = ViewState.error;
       notifyListeners();
       return null;
     }
+
+    final data = result.data ?? [];
+    _pts = data;
+    _state = ViewState.success;
+    notifyListeners();
+    return data.isNotEmpty ? data.first : null;
   }
 }
