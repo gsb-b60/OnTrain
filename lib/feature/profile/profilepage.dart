@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:ontrain/controller/authControlller.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
 import 'package:ontrain/core/constrants/app_size.dart';
+import 'package:ontrain/data/enum/userRole.dart';
+import 'package:ontrain/feature/PTDisplay/pt_earnings_page.dart';
 import 'package:ontrain/feature/auth/authGate.dart';
 import 'package:ontrain/feature/profile/updateprofilepage.dart';
 import 'package:provider/provider.dart';
@@ -73,27 +75,30 @@ class ProfilePage extends StatelessWidget {
                           ),
                         ],
                       ),
-                      Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            "Jane Doe",
-                            style: TextStyle(
-                              color: AppColors.light,
-                              fontSize: AppSizes.small,
-                              fontWeight: FontWeight.bold,
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              "Jane Doe",
+                              style: TextStyle(
+                                color: AppColors.light,
+                                fontSize: AppSizes.small,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
-                          ),
-                          Text(
-                            "+84 08xx xxx xxx",
-                            style: TextStyle(color: AppColors.light),
-                          ),
-                          Text(
-                            "janedone@gmail.com",
-                            style: TextStyle(color: AppColors.light),
-                          ),
-                        ],
+                            Text(
+                              "+84 08xx xxx xxx",
+                              style: TextStyle(color: AppColors.light),
+                            ),
+                            Text(
+                              "janedone@gmail.com",
+                              style: TextStyle(color: AppColors.light),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
@@ -116,6 +121,25 @@ class ProfilePage extends StatelessWidget {
                         builder: (context) => ProfileUpdatePage(),
                       ),
                     ),
+                  },
+                ),
+                Consumer<AuthController>(
+                  builder: (context, authController, child) {
+                    if (authController.user?.role != UserRole.pt) {
+                      return const SizedBox.shrink();
+                    }
+                    return SettingButton(
+                      ico: Icons.account_balance_wallet,
+                      title: "My Earnings",
+                      onCall: () => {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const PTEarningsPage(),
+                          ),
+                        ),
+                      },
+                    );
                   },
                 ),
                 SettingButton(

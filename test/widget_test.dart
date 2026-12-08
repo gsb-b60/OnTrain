@@ -647,7 +647,7 @@ void main() {
         final map = {
           'id': 'test',
           'booking_id': 'booking-1',
-          'raised_by': 'client-1',
+          'initiated_by': 'client-1',
           'against_user_id': 'pt-1',
           'reason': 'Test dispute',
           'status': status.dbValue,
@@ -663,7 +663,7 @@ void main() {
       final map = {
         'id': 'dispute-1',
         'booking_id': 'booking-1',
-        'raised_by': 'client-1',
+        'initiated_by': 'client-1',
         'against_user_id': 'pt-1',
         'reason': 'Session not delivered',
         'status': 'resolved_client',

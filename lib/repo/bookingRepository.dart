@@ -445,7 +445,7 @@ class BookingRepository {
           .from('disputes')
           .insert({
             'booking_id': bookingId,
-            'raised_by': raisedBy,
+            'initiated_by': raisedBy,
             'against_user_id': againstUserId,
             'reason': reason,
             'status': 'open',
@@ -472,7 +472,7 @@ class BookingRepository {
       final response = await _supabaseClient
           .from('disputes')
           .select('*, bookings(*)')
-          .or('raised_by.eq.$userId,and_user_id.eq.$userId')
+          .or('initiated_by.eq.$userId,against_user_id.eq.$userId')
           .order('created_at', ascending: false);
 
       final disputes = response.map((e) => Dispute.fromMap(e)).toList();
