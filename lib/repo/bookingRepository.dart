@@ -17,54 +17,57 @@ class BookingRepository {
   BookingRepository({SupabaseClient? supabaseClient})
       : _supabaseClient = supabaseClient ?? Supabase.instance.client;
 
+  /// Columns needed to build a [Booking] with its PT and client profiles.
+  static const String _bookingWithProfilesSelect = '''
+    *,
+    pt_profiles!inner (
+      *,
+      profiles!inner (
+        id,
+        email,
+        full_name,
+        avatar_url,
+        phone,
+        is_verified
+      )
+    ),
+    profiles!inner (
+      id,
+      email,
+      full_name,
+      avatar_url,
+      phone,
+      is_verified
+    )
+  ''';
+
+  Booking _bookingWithProfiles(Map<String, dynamic> row) {
+    final ptProfile = row['pt_profiles'] as Map<String, dynamic>?;
+    final clientProfile = row['profiles'] as Map<String, dynamic>?;
+    final pt = ptProfile != null && ptProfile['profiles'] != null
+        ? PT.fromMap({
+            ...ptProfile,
+            ...ptProfile['profiles'] as Map<String, dynamic>,
+          })
+        : null;
+    final client = clientProfile != null
+        ? UserData.fromMap(clientProfile)
+        : null;
+    return Booking.fromMap({
+      ...row,
+      if (pt != null) 'PT': pt.toMap(),
+      if (client != null) 'client': client.toMap(),
+    });
+  }
+
   Future<Result<List<Booking>>> fetchBookingByPTID(String ptId) async {
     try {
       final response = await _supabaseClient
           .from('bookings')
-          .select('''
-            *,
-            pt_profiles!inner (
-              *,
-              profiles!inner (
-                id,
-                email,
-                full_name,
-                avatar_url,
-                phone,
-                is_verified
-              )
-            ),
-            profiles!inner (
-              id,
-              email,
-              full_name,
-              avatar_url,
-              phone,
-              is_verified
-            )
-          ''')
+          .select(_bookingWithProfilesSelect)
           .eq('pt_id', ptId);
 
-      final bookings = response.map((e) {
-        final ptProfile = e['pt_profiles'] as Map<String, dynamic>?;
-        final clientProfile = e['profiles'] as Map<String, dynamic>?;
-        final pt = ptProfile != null && ptProfile['profiles'] != null
-            ? PT.fromMap({
-                ...ptProfile,
-                ...ptProfile['profiles'] as Map<String, dynamic>,
-              })
-            : null;
-        final client = clientProfile != null
-            ? UserData.fromMap(clientProfile)
-            : null;
-        return Booking.fromMap({
-          ...e,
-          if (pt != null) 'PT': pt.toMap(),
-          if (client != null) 'client': client.toMap(),
-        });
-      }).toList();
-
-      return Result.success(bookings);
+      return Result.success(response.map(_bookingWithProfiles).toList());
     } catch (e) {
       return Result.failure(
         RepoError(message: 'Error fetching bookings: $e', code: 500),
@@ -76,53 +79,37 @@ class BookingRepository {
     try {
       final response = await _supabaseClient
           .from('bookings')
-          .select('''
-            *,
-            pt_profiles!inner (
-              *,
-              profiles!inner (
-                id,
-                email,
-                full_name,
-                avatar_url,
-                phone,
-                is_verified
-              )
-            ),
-            profiles!inner (
-              id,
-              email,
-              full_name,
-              avatar_url,
-              phone,
-              is_verified
-            )
-          ''')
+          .select(_bookingWithProfilesSelect)
           .eq('client_id', clientId);
 
-      final bookings = response.map((e) {
-        final ptProfile = e['pt_profiles'] as Map<String, dynamic>?;
-        final clientProfile = e['profiles'] as Map<String, dynamic>?;
-        final pt = ptProfile != null && ptProfile['profiles'] != null
-            ? PT.fromMap({
-                ...ptProfile,
-                ...ptProfile['profiles'] as Map<String, dynamic>,
-              })
-            : null;
-        final client = clientProfile != null
-            ? UserData.fromMap(clientProfile)
-            : null;
-        return Booking.fromMap({
-          ...e,
-          if (pt != null) 'PT': pt.toMap(),
-          if (client != null) 'client': client.toMap(),
-        });
-      }).toList();
-
-      return Result.success(bookings);
+      return Result.success(response.map(_bookingWithProfiles).toList());
     } catch (e) {
       return Result.failure(
         RepoError(message: 'Error fetching bookings: $e', code: 500),
+      );
+    }
+  }
+
+  /// Loads one booking by id, or `null` when it no longer exists.
+  ///
+  /// Used by notification deep links, which only carry a booking id and may
+  /// arrive before the Sessions tab has populated the booking controller.
+  Future<Result<Booking?>> fetchBookingById(String bookingId) async {
+    try {
+      final response = await _supabaseClient
+          .from('bookings')
+          .select(_bookingWithProfilesSelect)
+          .eq('id', bookingId)
+          .maybeSingle();
+
+      if (response == null) {
+        return Result.success(null);
+      }
+
+      return Result.success(_bookingWithProfiles(response));
+    } catch (e) {
+      return Result.failure(
+        RepoError(message: 'Error fetching booking: $e', code: 500),
       );
     }
   }
@@ -140,48 +127,11 @@ class BookingRepository {
 
       final response = await _supabaseClient
           .from('bookings')
-          .select('''
-            *,
-            pt_profiles!inner (
-              *,
-              profiles!inner (
-                id,
-                email,
-                full_name,
-                avatar_url,
-                phone,
-                is_verified
-              )
-            ),
-            profiles!inner (
-              id,
-              email,
-              full_name,
-              avatar_url,
-              phone,
-              is_verified
-            )
-          ''')
+          .select(_bookingWithProfilesSelect)
           .eq('id', bookingId)
           .single();
 
-      final ptProfile = response['pt_profiles'] as Map<String, dynamic>?;
-      final clientProfile = response['profiles'] as Map<String, dynamic>?;
-      final pt = ptProfile != null && ptProfile['profiles'] != null
-          ? PT.fromMap({
-              ...ptProfile,
-              ...ptProfile['profiles'] as Map<String, dynamic>,
-            })
-          : null;
-      final client = clientProfile != null
-          ? UserData.fromMap(clientProfile)
-          : null;
-
-      return Result.success(Booking.fromMap({
-        ...response,
-        if (pt != null) 'PT': pt.toMap(),
-        if (client != null) 'client': client.toMap(),
-      }));
+      return Result.success(_bookingWithProfiles(response));
     } catch (e) {
       return Result.failure(
         RepoError(message: 'Error creating booking: $e', code: 500),

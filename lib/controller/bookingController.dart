@@ -80,6 +80,20 @@ class Bookingcontroller extends ChangeNotifier {
     return _bookings;
   }
 
+  /// Finds a booking for a deep link, preferring the already-loaded lists.
+  ///
+  /// Returns `null` when the booking no longer exists or the lookup fails. It
+  /// leaves [state] and [error] untouched so opening a notification never
+  /// disturbs the screen the user is already on.
+  Future<Booking?> findBookingById(String bookingId) async {
+    for (final booking in [..._bookings, ..._ptBookings]) {
+      if (booking.id == bookingId) return booking;
+    }
+
+    final result = await repository.fetchBookingById(bookingId);
+    return result.isSuccess ? result.data : null;
+  }
+
   Future<List<ServicePackage>> fetchServicePackages(String ptId) async {
     _state = ViewState.loading;
     _error = null;

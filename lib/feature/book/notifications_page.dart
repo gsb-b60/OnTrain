@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart' hide Notification;
+import 'package:ontrain/controller/bookingController.dart';
 import 'package:ontrain/controller/notificationController.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
 import 'package:ontrain/core/constrants/app_size.dart';
 import 'package:ontrain/data/object/notification.dart' as ontrain_notification;
+import 'package:ontrain/feature/PTDisplay/pt_earnings_page.dart';
+import 'package:ontrain/feature/book/dispute_page.dart';
+import 'package:ontrain/feature/book/yoursessionpage.dart';
 import 'package:intl/intl.dart';
 import 'package:ontrain/model/stateEnum.dart';
 import 'package:provider/provider.dart';
@@ -110,6 +114,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                   if (!notification.isRead) {
                     await controller.markAsRead(notification.id);
                   }
+                  if (!context.mounted) return;
                   _handleNotificationTap(context, notification);
                 },
               );
@@ -120,29 +125,56 @@ class _NotificationsPageState extends State<NotificationsPage> {
     );
   }
 
-  void _handleNotificationTap(BuildContext context, ontrain_notification.Notification notification) {
+  Future<void> _handleNotificationTap(BuildContext context, ontrain_notification.Notification notification) async {
     // Navigate based on notification type and data
+    final type = notification.type;
+
+    // Payout notifications carry no booking id.
+    if (type == 'payout_completed' || type == 'payout_failed') {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const PTEarningsPage()),
+      );
+      return;
+    }
+
     final data = notification.data;
     if (data == null) return;
 
-    final bookingId = data['booking_id'] as String?;
-    final type = notification.type;
+    final bookingId = data['booking_id'];
+    if (bookingId is! String) return;
 
-    if (bookingId != null) {
-      switch (type) {
-        case 'booking_created':
-        case 'booking_confirmed':
-        case 'booking_cancelled':
-        case 'booking_completed':
-          Navigator.pushNamed(context, '/session-detail', arguments: bookingId);
-          break;
-        case 'dispute_opened':
-          Navigator.pushNamed(context, '/dispute', arguments: bookingId);
-          break;
-        case 'payout_completed':
-          Navigator.pushNamed(context, '/earnings');
-          break;
-      }
+    switch (type) {
+      case 'booking_created':
+      case 'booking_confirmed':
+      case 'booking_cancelled':
+      case 'booking_completed':
+      case 'no_show':
+        final booking = await context
+            .read<Bookingcontroller>()
+            .findBookingById(bookingId);
+        if (!context.mounted) return;
+        if (booking == null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('This booking is no longer available.'),
+            ),
+          );
+          return;
+        }
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => YourSessionPage(booking: booking, pt: booking.pt),
+          ),
+        );
+        break;
+      case 'dispute_opened':
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const DisputePage()),
+        );
+        break;
     }
   }
 }
