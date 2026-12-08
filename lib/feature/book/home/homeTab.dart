@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:ontrain/controller/authControlller.dart';
+import 'package:ontrain/controller/notificationController.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
 import 'package:ontrain/data/object/ptSession.dart';
 import 'package:ontrain/feature/PTDisplay/ptlistpage.dart';
+import 'package:ontrain/feature/book/notifications_page.dart';
 import 'package:ontrain/feature/book/yoursessionpage.dart';
 import 'package:ontrain/feature/profile/profilepage.dart';
 import 'package:ontrain/feature/specialties/specialtiesScreen.dart';
@@ -31,29 +33,34 @@ class HomeTab extends StatelessWidget {
                       ),
                     ],
                   ),
-                  Spacer(),
-                  SizedBox(
-                    height: 40,
-                    width: 170,
+                  Expanded(
                     child: Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
                       children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Text(
-                              "Hi, WelcomeBack",
-                              style: TextStyle(color: AppColors.aquaTeal),
-                            ),
-                            Consumer<AuthController>(
-                              builder: (context, authController, child) {
-                                return Text(
-                                  authController.user?.name ?? 'Loading...',
-                                );
-                              },
-                            ),
-                          ],
+                        const _NotificationBell(),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                "Hi, WelcomeBack",
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(color: AppColors.aquaTeal),
+                              ),
+                              Consumer<AuthController>(
+                                builder: (context, authController, child) {
+                                  return Text(
+                                    authController.user?.name ?? 'Loading...',
+                                    overflow: TextOverflow.ellipsis,
+                                  );
+                                },
+                              ),
+                            ],
+                          ),
                         ),
-                        Spacer(),
+                        const SizedBox(width: 8),
                         GestureDetector(
                           onTap: () => Navigator.push(
                             context,
@@ -129,6 +136,36 @@ class HomeTab extends StatelessWidget {
         ),
         Expanded(child: TableCalendarEx()),
       ],
+    );
+  }
+}
+
+class _NotificationBell extends StatelessWidget {
+  const _NotificationBell();
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<NotificationController>(
+      builder: (context, controller, child) {
+        final unread = controller.unreadCount;
+        return IconButton(
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const NotificationsPage()),
+          ),
+          tooltip: unread > 0
+              ? 'Notifications, $unread unread'
+              : 'Notifications',
+          icon: Badge(
+            label: Text(unread > 9 ? '9+' : '$unread'),
+            isLabelVisible: unread > 0,
+            child: const Icon(
+              Icons.notifications_outlined,
+              color: AppColors.aquaTeal,
+            ),
+          ),
+        );
+      },
     );
   }
 }

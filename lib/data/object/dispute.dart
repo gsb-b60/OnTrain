@@ -3,7 +3,7 @@ import 'package:ontrain/data/enum/disputeStatus.dart';
 class Dispute {
   final String? id;
   final String bookingId;
-  final String raisedBy; // client_id or pt_id
+  final String raisedBy; // profiles.id of the initiator (disputes.initiated_by)
   final String againstUserId; // the other party
   final String reason;
   final DisputeStatus status;
@@ -29,7 +29,7 @@ class Dispute {
     return Dispute(
       id: map['id'] as String?,
       bookingId: map['booking_id'] as String,
-      raisedBy: map['raised_by'] as String,
+      raisedBy: map['initiated_by'] as String,
       againstUserId: map['against_user_id'] as String,
       reason: map['reason'] as String,
       status: DisputeStatus.fromString(map['status'] as String? ?? 'open'),
@@ -48,7 +48,7 @@ class Dispute {
     return {
       'id': id,
       'booking_id': bookingId,
-      'raised_by': raisedBy,
+      'initiated_by': raisedBy,
       'against_user_id': againstUserId,
       'reason': reason,
       'status': status.dbValue,

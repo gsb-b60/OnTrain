@@ -7,6 +7,7 @@ import 'package:ontrain/core/constrants/app_size.dart';
 import 'package:ontrain/data/object/booking.dart';
 import 'package:ontrain/data/enum/bookingStatus.dart';
 import 'package:ontrain/feature/book/cancelsess.dart';
+import 'package:ontrain/feature/book/dispute_page.dart';
 import 'package:ontrain/feature/book/review.dart';
 import 'package:ontrain/feature/book/yoursessionpage.dart';
 import 'package:provider/provider.dart';
@@ -59,6 +60,23 @@ class _SessionPageState extends State<SessionPage> {
                       fontSize: AppSizes.medium,
                       fontWeight: FontWeight.bold,
                     ),
+                  ),
+                ),
+              ),
+              Positioned(
+                top: 0,
+                bottom: 0,
+                right: 4,
+                child: Center(
+                  child: IconButton(
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const DisputePage(),
+                      ),
+                    ),
+                    tooltip: 'Disputes',
+                    icon: const Icon(Icons.gavel, color: AppColors.light),
                   ),
                 ),
               ),
