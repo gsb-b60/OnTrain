@@ -16,11 +16,22 @@ class DisputePage extends StatefulWidget {
 }
 
 class _DisputePageState extends State<DisputePage> {
+  Future<List<Dispute>>? _disputesFuture;
+
   @override
   void initState() {
     super.initState();
+    // Fetch after the first frame: fetchDisputes notifies listeners, and doing
+    // that during mount would mark the surrounding provider as dirty mid-build.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<Bookingcontroller>().fetchDisputes();
+      if (!mounted) return;
+      _loadDisputes();
+    });
+  }
+
+  void _loadDisputes() {
+    setState(() {
+      _disputesFuture = context.read<Bookingcontroller>().fetchDisputes();
     });
   }
 
@@ -34,7 +45,8 @@ class _DisputePageState extends State<DisputePage> {
       ),
       body: Consumer<Bookingcontroller>(
         builder: (context, controller, child) {
-          if (controller.state == ViewState.loading) {
+          if (controller.state == ViewState.loading ||
+              _disputesFuture == null) {
             return const Center(child: CircularProgressIndicator());
           }
 
@@ -49,7 +61,7 @@ class _DisputePageState extends State<DisputePage> {
                   ),
                   const SizedBox(height: 16),
                   ElevatedButton(
-                    onPressed: () => controller.fetchDisputes(),
+                    onPressed: _loadDisputes,
                     child: const Text('Retry'),
                   ),
                 ],
@@ -57,10 +69,8 @@ class _DisputePageState extends State<DisputePage> {
             );
           }
 
-          final disputes = controller.fetchDisputes(); // This will re-fetch, better to store in controller
-
           return FutureBuilder<List<Dispute>>(
-            future: controller.fetchDisputes(),
+            future: _disputesFuture,
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
                 return const Center(child: CircularProgressIndicator());

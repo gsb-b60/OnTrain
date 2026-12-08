@@ -59,10 +59,49 @@ class FakePostgrestFilterBuilder<T> implements PostgrestFilterBuilder<T> {
   }
 
   @override
+  PostgrestTransformBuilder<PostgrestMap?> maybeSingle() {
+    invocations.add(Invocation.method(#maybeSingle, const []));
+    if (error != null) {
+      return FakePostgrestTransformBuilder<PostgrestMap?>.error(error!);
+    }
+
+    final rows = _responseAfterFilters();
+    final row = rows is PostgrestList
+        ? (rows.isEmpty ? null : rows.first)
+        : rows as PostgrestMap?;
+    return FakePostgrestTransformBuilder<PostgrestMap?>(row);
+  }
+
+  @override
   dynamic noSuchMethod(Invocation invocation) {
     invocations.add(invocation);
     return this;
   }
+}
+
+/// A minimal transform builder whose [then] resolves to a single [response].
+class FakePostgrestTransformBuilder<T>
+    implements PostgrestTransformBuilder<T> {
+  FakePostgrestTransformBuilder(this.response) : error = null;
+
+  FakePostgrestTransformBuilder.error(this.error) : response = null;
+
+  final T? response;
+  final Object? error;
+
+  @override
+  Future<R> then<R>(
+    FutureOr<R> Function(T value) onValue, {
+    Function? onError,
+  }) {
+    final future = error == null
+        ? Future<T>.value(response as T)
+        : Future<T>.error(error!);
+    return future.then(onValue, onError: onError);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => this;
 }
 
 /// A query builder whose [select] returns [filter].
