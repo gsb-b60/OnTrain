@@ -68,6 +68,9 @@ class _FakeAuthRepository extends Authrepo {
 
   @override
   Future<Result<UserData>> getCurrentUser() async => Result.success(user);
+
+  @override
+  Future<Result<String>> signOut() async => Result.success('signed out');
 }
 
 class _FakeFavoriteRepository extends FavoriteRepository {
@@ -253,5 +256,23 @@ void main() {
     expect(controller.isFavorite('mai'), isFalse);
     expect(controller.favoriteError, contains('Sign in'));
     expect(favorites.added, isEmpty);
+  });
+
+  test('signing out drops the cached favourites', () async {
+    final favorites = _FakeFavoriteRepository(ids: {'mai'});
+    final auth = await _signedInAuthController();
+    final controller = _buildController(
+      ptRepository: _StubPTRepository([_pt('mai', 'Mai')]),
+      favoriteRepository: favorites,
+      authController: auth,
+    );
+    await controller.getPTs();
+    await controller.loadFavorites();
+    expect(controller.isFavorite('mai'), isTrue);
+
+    await auth.signOut();
+
+    expect(controller.isFavorite('mai'), isFalse);
+    expect(controller.pts.single.isFavorite, isFalse);
   });
 }

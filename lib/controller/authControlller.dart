@@ -105,6 +105,12 @@ class AuthController extends ChangeNotifier {
 
   Future<void> signOut() async {
     await repo.signOut();
+    // Controllers cache user-scoped data (e.g. favourites); notify them so it
+    // is dropped before the next account signs in.
+    _user = null;
+    state = ViewState.idle;
+    error = null;
+    notifyListeners();
   }
 
   Future<void> getCurrentUserData() async {
