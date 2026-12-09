@@ -325,7 +325,7 @@ class _PTListpageState extends State<PTListpage> {
           // ),
           Expanded(
             child: Container(
-              margin: EdgeInsets.symmetric(horizontal: 35),
+              margin: EdgeInsets.symmetric(horizontal: 5),
               child: Consumer<PTController>(
                 builder: (context, ptController, child) {
                   if (ptController.isLoading && ptController.pts.isEmpty) {
@@ -347,111 +347,172 @@ class _PTListpageState extends State<PTListpage> {
                       onClearFilters: ptController.clearFilter,
                     );
                   }
-                  return ListView.builder(
-                    itemCount: ptController.pts.length,
-                    itemBuilder: (context, index) {
-                      return Material(
-                        child: InkWell(
-                          onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  PTCVPage(pt: ptController.pts[index]),
-                            ),
-                          ),
-                          child: Column(
-                            children: [
-                              Row(
-                                children: [
-                                  // Container(
-                                  //   padding: EdgeInsets.all(12),
-                                  //   child: CircleAvatar(
-                                  //     radius: 52,
-                                  //     backgroundImage: AssetImage(
-                                  //       "assets/PXL_20251014_011048644~2.jpg",
-                                  //     ),
-                                  //   ),
-                                  // ),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      mainAxisAlignment: MainAxisAlignment.end,
+                  return Column(
+                    children: [
+                      Expanded(
+                        child: ListView.builder(
+                          itemCount: ptController.pts.length,
+                          itemBuilder: (context, index) {
+                            return Material(
+                              child: InkWell(
+                                onTap: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        PTCVPage(pt: ptController.pts[index]),
+                                  ),
+                                ),
+                                child: Column(
+                                  children: [
+                                    Row(
                                       children: [
-                                        Row(
-                                          children: [
-                                            Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Text(
-                                                  ptController.pts[index].name,
-                                                  style: TextStyle(
-                                                    color: AppColors.aquaTeal,
-                                                    fontWeight: FontWeight.bold,
-                                                    fontSize: AppSizes.medium,
-                                                  ),
-                                                ),
-                                                Text(
-                                                  ptController
-                                                          .pts[index]
-                                                          .phoneNumber ??
-                                                      '',
-                                                ),
-                                              ],
-                                            ),
-                                            Spacer(),
-
-                                            // Icon(
-                                            //   Icons.schedule,
-                                            //   color: AppColors.aquaTeal,
-                                            // ),
-                                            // Icon(
-                                            //   Icons.question_mark,
-                                            //   color: AppColors.aquaTeal,
-                                            // ),
-                                            Selector<PTController, bool>(
-                                              selector: (context, controller) =>
-                                                  controller.isFavorite(
-                                                    controller.pts[index].id,
-                                                  ),
-                                              builder:
-                                                  (context, isFavorite, child) {
-                                                    return GestureDetector(
-                                                      onTap: () =>
-                                                          _toggleFavorite(
-                                                            ptController
-                                                                .pts[index]
-                                                                .id,
-                                                          ),
-                                                      child: Icon(
-                                                        isFavorite
-                                                            ? Icons.favorite
-                                                            : Icons
-                                                                  .favorite_border,
-                                                        color:
-                                                            AppColors.aquaTeal,
+                                        // Container(
+                                        //   padding: EdgeInsets.all(12),
+                                        //   child: CircleAvatar(
+                                        //     radius: 52,
+                                        //     backgroundImage: AssetImage(
+                                        //       "assets/PXL_20251014_011048644~2.jpg",
+                                        //     ),
+                                        //   ),
+                                        // ),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.end,
+                                            children: [
+                                              Row(
+                                                children: [
+                                                  Column(
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment
+                                                            .start,
+                                                    children: [
+                                                      Text(
+                                                        ptController
+                                                            .pts[index]
+                                                            .name,
+                                                        style: TextStyle(
+                                                          color: AppColors
+                                                              .aquaTeal,
+                                                          fontWeight:
+                                                              FontWeight.bold,
+                                                          fontSize:
+                                                              AppSizes.medium,
+                                                        ),
                                                       ),
-                                                    );
-                                                  },
-                                            ),
-                                          ],
+                                                      Text(
+                                                        ptController
+                                                                .pts[index]
+                                                                .phoneNumber ??
+                                                            '',
+                                                      ),
+                                                    ],
+                                                  ),
+                                                  Spacer(),
+
+                                                  // Icon(
+                                                  //   Icons.schedule,
+                                                  //   color: AppColors.aquaTeal,
+                                                  // ),
+                                                  // Icon(
+                                                  //   Icons.question_mark,
+                                                  //   color: AppColors.aquaTeal,
+                                                  // ),
+                                                  Selector<PTController, bool>(
+                                                    selector:
+                                                        (
+                                                          context,
+                                                          controller,
+                                                        ) => controller
+                                                            .isFavorite(
+                                                              controller
+                                                                  .pts[index]
+                                                                  .id,
+                                                            ),
+                                                    builder:
+                                                        (
+                                                          context,
+                                                          isFavorite,
+                                                          child,
+                                                        ) {
+                                                          return GestureDetector(
+                                                            onTap: () =>
+                                                                _toggleFavorite(
+                                                                  ptController
+                                                                      .pts[index]
+                                                                      .id,
+                                                                ),
+                                                            child: Icon(
+                                                              isFavorite
+                                                                  ? Icons
+                                                                        .favorite
+                                                                  : Icons
+                                                                        .favorite_border,
+                                                              color: AppColors
+                                                                  .aquaTeal,
+                                                            ),
+                                                          );
+                                                        },
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ],
                                     ),
-                                  ),
-                                ],
+                                    Divider(),
+                                  ],
+                                ),
                               ),
-                              Divider(),
-                            ],
-                          ),
+                            );
+                          },
                         ),
-                      );
-                    },
+                      ),
+                      _PTPaginationControls(controller: ptController),
+                    ],
                   );
                 },
               ),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PTPaginationControls extends StatelessWidget {
+  const _PTPaginationControls({required this.controller});
+
+  final PTController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          IconButton(
+            onPressed: controller.hasPreviousPage && !controller.isLoadingMore
+                ? controller.loadPreviousPage
+                : null,
+            icon: const Icon(Icons.chevron_left),
+            tooltip: 'Previous page',
+          ),
+          Text(
+            'Page ${controller.currentPage + 1}',
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+          IconButton(
+            onPressed: controller.hasMore && !controller.isLoadingMore
+                ? controller.loadNextPage
+                : null,
+            icon: const Icon(Icons.chevron_right),
+            tooltip: 'Next page',
           ),
         ],
       ),

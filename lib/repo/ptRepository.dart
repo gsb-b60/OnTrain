@@ -45,11 +45,34 @@ class Ptrepository {
           .from('pt_profiles')
           .select(_ptWithProfileSelect)
           .eq('status', 'active')
+          .order('created_at', ascending: false)
           .limit(limit);
 
       return Result.success(response.map(_ptWithProfile).toList());
     } catch (e) {
       return Result.failure(_error('Error loading trainers', e));
+    }
+  }
+
+  /// Loads one page of active trainers starting at [offset].
+  Future<Result<List<PT>>> getPTsPage({
+    required int offset,
+    required int limit,
+  }) async {
+    // Keep the first page compatible with existing repository test doubles.
+    if (offset == 0) return getPTsWithLimit(limit);
+
+    try {
+      final response = await _supabaseClient
+          .from('pt_profiles')
+          .select(_ptWithProfileSelect)
+          .eq('status', 'active')
+          .order('created_at', ascending: false)
+          .range(offset, offset + limit - 1);
+
+      return Result.success(response.map(_ptWithProfile).toList());
+    } catch (e) {
+      return Result.failure(_error('Error loading more trainers', e));
     }
   }
 

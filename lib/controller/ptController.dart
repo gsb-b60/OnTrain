@@ -24,10 +24,19 @@ class PTController extends ChangeNotifier {
     authController.addListener(_handleAuthChanged);
   }
 
+  static const int pageSize = 10;
+
   List<PT> _allPts = [];
   List<PT> _pts = [];
+  int _currentPage = 0;
+  bool _isLoadingMore = false;
+  bool _hasMore = true;
 
   List<PT> get pts => _pts;
+  int get currentPage => _currentPage;
+  bool get isLoadingMore => _isLoadingMore;
+  bool get hasMore => _hasMore;
+  bool get hasPreviousPage => _currentPage > 0;
 
   ViewState _state = ViewState.idle;
   ViewState get state => _state;
@@ -80,20 +89,65 @@ class PTController extends ChangeNotifier {
 
     _state = ViewState.loading;
     _error = null;
+    _isLoadingMore = false;
     notifyListeners();
 
-    final result = await repo.getPTsWithLimit(20);
+    _currentPage = 0;
+    _hasMore = true;
+
+    final result = await repo.getPTsPage(offset: 0, limit: pageSize);
     if (result.isError) {
       _allPts = [];
       _pts = [];
       _error = result.error?.message ?? 'Could not load trainers';
       _state = ViewState.error;
     } else {
-      _allPts = result.data ?? [];
+      final trainers = result.data ?? <PT>[];
+      _allPts = trainers;
+      _hasMore = trainers.length == pageSize;
       _applyFilter();
       _syncFavoriteFlags();
       _state = ViewState.success;
     }
+    notifyListeners();
+  }
+
+  Future<void> loadNextPage() async {
+    if (_isLoadingMore || !_hasMore || _state == ViewState.error) return;
+
+    await _loadPage(_currentPage + 1);
+  }
+
+  Future<void> loadPreviousPage() async {
+    if (_isLoadingMore || !hasPreviousPage || _state == ViewState.error) {
+      return;
+    }
+
+    await _loadPage(_currentPage - 1);
+  }
+
+  Future<void> _loadPage(int page) async {
+    _isLoadingMore = true;
+    notifyListeners();
+
+    final result = await repo.getPTsPage(
+      offset: page * pageSize,
+      limit: pageSize,
+    );
+    if (result.isError) {
+      _isLoadingMore = false;
+      _error = result.error?.message ?? 'Could not load trainers';
+      notifyListeners();
+      return;
+    }
+
+    final trainers = result.data ?? <PT>[];
+    _currentPage = page;
+    _allPts = trainers;
+    _hasMore = trainers.length == pageSize;
+    _applyFilter();
+    _syncFavoriteFlags();
+    _isLoadingMore = false;
     notifyListeners();
   }
 
