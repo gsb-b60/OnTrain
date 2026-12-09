@@ -9,11 +9,14 @@ import 'package:ontrain/model/stateEnum.dart';
 import 'package:provider/provider.dart';
 
 class PTListpage extends StatefulWidget {
-  const PTListpage({super.key, this.initialSpecialty});
+  const PTListpage({super.key, this.initialSpecialty, this.isSubPage = false});
 
   /// When set (e.g. tapped from the Specialties screen), the PT list is
   /// pre-filtered to this specialty on load.
   final String? initialSpecialty;
+
+  /// Shows a back button when the page was opened as a separate sub-page.
+  final bool isSubPage;
 
   @override
   State<PTListpage> createState() => _PTListpageState();
@@ -83,20 +86,21 @@ class _PTListpageState extends State<PTListpage> {
                         ),
                       ),
                     ),
-                    Positioned.fill(
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: IconButton(
-                          onPressed: () {
-                            Navigator.pop(context);
-                          },
-                          icon: Icon(
-                            Icons.arrow_back_ios,
-                            color: AppColors.light,
+                    if (widget.isSubPage)
+                      Positioned.fill(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: IconButton(
+                            onPressed: () {
+                              Navigator.pop(context);
+                            },
+                            icon: Icon(
+                              Icons.arrow_back_ios,
+                              color: AppColors.light,
+                            ),
                           ),
                         ),
                       ),
-                    ),
                   ],
                 ),
                 Row(
@@ -104,11 +108,7 @@ class _PTListpageState extends State<PTListpage> {
                     Expanded(
                       child: Container(
                         decoration: BoxDecoration(),
-                        margin: EdgeInsets.only(
-                          left: 35,
-                          right: 8,
-                          bottom: 15,
-                        ),
+                        margin: EdgeInsets.only(left: 35, right: 8, bottom: 15),
                         child: TextField(
                           onChanged: (value) =>
                               context.read<PTController>().filterByName(value),
@@ -355,9 +355,8 @@ class _PTListpageState extends State<PTListpage> {
                           onTap: () => Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => PTCVPage(
-                                pt: ptController.pts[index],
-                              ),
+                              builder: (context) =>
+                                  PTCVPage(pt: ptController.pts[index]),
                             ),
                           ),
                           child: Column(

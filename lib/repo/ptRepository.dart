@@ -16,7 +16,7 @@ class Ptrepository {
 
   static const String _ptWithProfileSelect = '''
     *,
-    profiles!inner (
+    profiles!pt_profiles_id_fkey (
       id,
       email,
       full_name,

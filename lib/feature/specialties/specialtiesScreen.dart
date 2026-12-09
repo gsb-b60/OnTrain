@@ -24,12 +24,14 @@ class SpecialtiesScreen extends StatelessWidget {
   final List<Specialty> specialties = [
     Specialty(
       title: "Weight Loss",
-      description: "Programs focused on fat burning and healthy weight reduction.",
+      description:
+          "Programs focused on fat burning and healthy weight reduction.",
       icon: Icons.fitness_center,
     ),
     Specialty(
       title: "Bodybuilding",
-      description: "Muscle hypertrophy and strength training for peak physique.",
+      description:
+          "Muscle hypertrophy and strength training for peak physique.",
       icon: Icons.accessibility_new,
     ),
     Specialty(
@@ -49,7 +51,8 @@ class SpecialtiesScreen extends StatelessWidget {
     ),
     Specialty(
       title: "Rehabilitation",
-      description: "Recover from injuries with specialized corrective exercises.",
+      description:
+          "Recover from injuries with specialized corrective exercises.",
       icon: Icons.healing,
     ),
   ];
@@ -62,7 +65,10 @@ class SpecialtiesScreen extends StatelessWidget {
         children: [
           const HeaderBar(title: "Specialties"),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 24.0,
+              vertical: 16.0,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -74,14 +80,20 @@ class SpecialtiesScreen extends StatelessWidget {
                     fillColor: AppColors.greyAqua,
                     hintStyle: const TextStyle(color: AppColors.aquaTeal),
                     filled: true,
-                    prefixIcon: const Icon(Icons.search, color: AppColors.aquaTeal),
+                    prefixIcon: const Icon(
+                      Icons.search,
+                      color: AppColors.aquaTeal,
+                    ),
                     contentPadding: const EdgeInsets.symmetric(vertical: 15),
                     enabledBorder: OutlineInputBorder(
                       borderSide: BorderSide.none,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderSide: const BorderSide(color: AppColors.aquaTeal, width: 1),
+                      borderSide: const BorderSide(
+                        color: AppColors.aquaTeal,
+                        width: 1,
+                      ),
                       borderRadius: BorderRadius.circular(16),
                     ),
                   ),
@@ -120,6 +132,7 @@ class SpecialtiesScreen extends StatelessWidget {
                       MaterialPageRoute(
                         builder: (context) => PTListpage(
                           initialSpecialty: specialty.title,
+                          isSubPage: true,
                         ),
                       ),
                     );

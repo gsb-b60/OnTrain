@@ -107,7 +107,10 @@ class HomeTab extends StatelessWidget {
                     onCall: () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (context) => PTListpage()),
+                        MaterialPageRoute(
+                          builder: (context) =>
+                              const PTListpage(isSubPage: true),
+                        ),
                       );
                     },
                   ),
