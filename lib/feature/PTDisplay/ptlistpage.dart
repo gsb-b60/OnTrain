@@ -45,6 +45,19 @@ class _PTListpageState extends State<PTListpage> {
     }
   }
 
+  Future<void> _toggleFavorite(String ptId) async {
+    final controller = context.read<PTController>();
+    await controller.toggleFavorite(ptId);
+    if (!mounted) return;
+
+    final error = controller.favoriteError;
+    if (error != null) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -362,31 +375,34 @@ class _PTListpageState extends State<PTListpage> {
                                   // ),
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       mainAxisAlignment: MainAxisAlignment.end,
                                       children: [
-                                        
                                         Row(
                                           children: [
                                             Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              ptController.pts[index].name,
-                                              style: TextStyle(
-                                                color: AppColors.aquaTeal,
-                                                fontWeight: FontWeight.bold,
-                                                fontSize: AppSizes.medium,
-                                              ),
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  ptController.pts[index].name,
+                                                  style: TextStyle(
+                                                    color: AppColors.aquaTeal,
+                                                    fontWeight: FontWeight.bold,
+                                                    fontSize: AppSizes.medium,
+                                                  ),
+                                                ),
+                                                Text(
+                                                  ptController
+                                                          .pts[index]
+                                                          .phoneNumber ??
+                                                      '',
+                                                ),
+                                              ],
                                             ),
-Text(
-  ptController.pts[index].phoneNumber ?? '',
-),
-                                          ],
-                                        ),
                                             Spacer(),
-                          
+
                                             // Icon(
                                             //   Icons.schedule,
                                             //   color: AppColors.aquaTeal,
@@ -396,19 +412,26 @@ Text(
                                             //   color: AppColors.aquaTeal,
                                             // ),
                                             Selector<PTController, bool>(
-                                              selector: (context, controller) =>controller.pts[index].isFavorite,
-                                              builder:(context, isFavorite, child) {
+                                              selector: (context, controller) =>
+                                                  controller.isFavorite(
+                                                    controller.pts[index].id,
+                                                  ),
+                                              builder:
+                                                  (context, isFavorite, child) {
                                                     return GestureDetector(
-                                                      onTap: () {
-                                                        ptController.toggleFavorite(
-                                                          index,
-                                                        );
-                                                      },
+                                                      onTap: () =>
+                                                          _toggleFavorite(
+                                                            ptController
+                                                                .pts[index]
+                                                                .id,
+                                                          ),
                                                       child: Icon(
                                                         isFavorite
                                                             ? Icons.favorite
-                                                            : Icons.favorite_border,
-                                                        color: AppColors.aquaTeal,
+                                                            : Icons
+                                                                  .favorite_border,
+                                                        color:
+                                                            AppColors.aquaTeal,
                                                       ),
                                                     );
                                                   },

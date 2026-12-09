@@ -27,6 +27,7 @@ import 'package:ontrain/feature/PTDisplay/ptlistpage.dart';
 import 'package:ontrain/model/error.dart';
 import 'package:ontrain/model/result.dart';
 import 'package:ontrain/repo/bookingRepository.dart';
+import 'package:ontrain/repo/favoriteRepository.dart';
 import 'package:ontrain/repo/paymentRepository.dart';
 import 'package:ontrain/repo/ptRepository.dart';
 import 'package:provider/provider.dart';
@@ -93,6 +94,7 @@ PTController _buildController(Result<List<PT>> result) {
 
   return PTController(
     repo: _StubPTRepository(result),
+    favoriteRepository: FavoriteRepository(supabaseClient: client),
     authController: authController,
     bookingController: bookingController,
   );

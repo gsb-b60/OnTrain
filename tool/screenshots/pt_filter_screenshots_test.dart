@@ -25,6 +25,7 @@ import 'package:ontrain/feature/PTDisplay/ptlistpage.dart';
 import 'package:ontrain/feature/book/filterpage.dart';
 import 'package:ontrain/model/result.dart';
 import 'package:ontrain/repo/bookingRepository.dart';
+import 'package:ontrain/repo/favoriteRepository.dart';
 import 'package:ontrain/repo/paymentRepository.dart';
 import 'package:ontrain/repo/ptRepository.dart';
 import 'package:provider/provider.dart';
@@ -199,6 +200,7 @@ PTController _buildController() {
 
   return PTController(
     repo: _FakePTRepository(_trainers),
+    favoriteRepository: FavoriteRepository(supabaseClient: client),
     authController: authController,
     bookingController: bookingController,
   );

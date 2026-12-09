@@ -19,6 +19,7 @@ import 'package:ontrain/feature/auth/splashScreen.dart';
 import 'package:ontrain/repo/auth/authRepo.dart';
 import 'package:ontrain/repo/bookingRepository.dart';
 import 'package:ontrain/repo/earningsRepository.dart';
+import 'package:ontrain/repo/favoriteRepository.dart';
 import 'package:ontrain/repo/notificationRepository.dart';
 import 'package:ontrain/repo/paymentRepository.dart';
 import 'package:ontrain/repo/payoutRepository.dart';
@@ -75,6 +76,11 @@ Future<void> main() async {
         Provider<ReviewRepository>(
           create: (_) =>
               ReviewRepository(supabaseClient: Supabase.instance.client),
+        ),
+
+        Provider<FavoriteRepository>(
+          create: (_) =>
+              FavoriteRepository(supabaseClient: Supabase.instance.client),
         ),
 
         // base controllers
@@ -144,11 +150,13 @@ Future<void> main() async {
 
         // depends on:
         // Ptrepository
+        // FavoriteRepository
         // AuthController
         // Bookingcontroller
         ChangeNotifierProvider<PTController>(
           create: (context) => PTController(
             repo: context.read<Ptrepository>(),
+            favoriteRepository: context.read<FavoriteRepository>(),
             authController: context.read<AuthController>(),
             bookingController: context.read<Bookingcontroller>(),
           )..initController(),

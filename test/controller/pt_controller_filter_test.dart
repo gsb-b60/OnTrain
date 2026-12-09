@@ -9,6 +9,7 @@ import 'package:ontrain/data/object/pt.dart';
 import 'package:ontrain/data/object/pt_filter.dart';
 import 'package:ontrain/model/result.dart';
 import 'package:ontrain/repo/bookingRepository.dart';
+import 'package:ontrain/repo/favoriteRepository.dart';
 import 'package:ontrain/repo/paymentRepository.dart';
 import 'package:ontrain/repo/ptRepository.dart';
 
@@ -134,6 +135,7 @@ void main() {
     repo = _FakePTRepository(trainers);
     controller = PTController(
       repo: repo,
+      favoriteRepository: FavoriteRepository(supabaseClient: client),
       authController: authController,
       bookingController: bookingController,
     );
