@@ -80,8 +80,7 @@ class FakePostgrestFilterBuilder<T> implements PostgrestFilterBuilder<T> {
 }
 
 /// A minimal transform builder whose [then] resolves to a single [response].
-class FakePostgrestTransformBuilder<T>
-    implements PostgrestTransformBuilder<T> {
+class FakePostgrestTransformBuilder<T> implements PostgrestTransformBuilder<T> {
   FakePostgrestTransformBuilder(this.response) : error = null;
 
   FakePostgrestTransformBuilder.error(this.error) : response = null;
@@ -113,10 +112,36 @@ class FakeSupabaseQueryBuilder implements SupabaseQueryBuilder {
 
   final FakePostgrestFilterBuilder<PostgrestList> filter;
   final List<String> selectedColumns = [];
+  final List<Map<String, dynamic>> upsertedRows = [];
+  final List<({String? onConflict, bool ignoreDuplicates})> upsertOptions = [];
+  final List<Object?> deleteCalls = [];
 
   @override
   PostgrestFilterBuilder<PostgrestList> select([String columns = '*']) {
     selectedColumns.add(columns);
+    return filter;
+  }
+
+  @override
+  PostgrestFilterBuilder<PostgrestList> upsert(
+    Object values, {
+    String? onConflict,
+    bool ignoreDuplicates = false,
+    bool defaultToNull = true,
+  }) {
+    if (values is Map<String, dynamic>) {
+      upsertedRows.add(values);
+    }
+    upsertOptions.add((
+      onConflict: onConflict,
+      ignoreDuplicates: ignoreDuplicates,
+    ));
+    return filter;
+  }
+
+  @override
+  PostgrestFilterBuilder<PostgrestList> delete() {
+    deleteCalls.add(null);
     return filter;
   }
 

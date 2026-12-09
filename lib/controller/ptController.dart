@@ -1,21 +1,28 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:ontrain/controller/authControlller.dart';
 import 'package:ontrain/controller/bookingController.dart';
 import 'package:ontrain/data/object/pt.dart';
 import 'package:ontrain/data/object/pt_filter.dart';
 import 'package:ontrain/model/stateEnum.dart';
+import 'package:ontrain/repo/favoriteRepository.dart';
 import 'package:ontrain/repo/ptRepository.dart';
 
 class PTController extends ChangeNotifier {
   final Ptrepository repo;
+  final FavoriteRepository favoriteRepository;
   final AuthController authController;
   final Bookingcontroller bookingController;
 
   PTController({
     required this.repo,
+    required this.favoriteRepository,
     required this.authController,
     required this.bookingController,
-  });
+  }) {
+    authController.addListener(_handleAuthChanged);
+  }
 
   List<PT> _allPts = [];
   List<PT> _pts = [];
@@ -36,6 +43,20 @@ class PTController extends ChangeNotifier {
 
   PTFilter _filter = const PTFilter();
   PTFilter get filter => _filter;
+
+  Set<String> _favoritePtIds = <String>{};
+
+  /// Ids of the trainers the signed-in user has favourited.
+  Set<String> get favoritePtIds => Set.unmodifiable(_favoritePtIds);
+
+  String? _favoriteUserId;
+  String? _favoriteError;
+
+  /// The last favourite read/write failure, if any. Cleared on the next
+  /// attempt so the UI can show it once.
+  String? get favoriteError => _favoriteError;
+
+  bool isFavorite(String ptId) => _favoritePtIds.contains(ptId);
 
   /// True when anything is narrowing the list: search, specialty or filters.
   bool get hasActiveFilters =>
@@ -70,6 +91,7 @@ class PTController extends ChangeNotifier {
     } else {
       _allPts = result.data ?? [];
       _applyFilter();
+      _syncFavoriteFlags();
       _state = ViewState.success;
     }
     notifyListeners();
@@ -139,10 +161,95 @@ class PTController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void toggleFavorite(int index) {
-    final pt = _pts[index];
-    pt.isFavorite = !pt.isFavorite;
+  /// Toggles a favourite optimistically and rolls the heart back if the
+  /// write fails, so the UI never claims a favourite was saved when it wasn't.
+  Future<void> toggleFavorite(String ptId) async {
+    final userId = authController.user?.id;
+    if (userId == null) {
+      _favoriteError = 'Sign in to save favorite trainers';
+      notifyListeners();
+      return;
+    }
+
+    final wasFavorite = _favoritePtIds.contains(ptId);
+    _favoriteError = null;
+    if (wasFavorite) {
+      _favoritePtIds.remove(ptId);
+    } else {
+      _favoritePtIds.add(ptId);
+    }
+    _syncFavoriteFlags();
     notifyListeners();
+
+    final result = wasFavorite
+        ? await favoriteRepository.removeFavorite(clientId: userId, ptId: ptId)
+        : await favoriteRepository.addFavorite(clientId: userId, ptId: ptId);
+
+    if (result.isError) {
+      if (wasFavorite) {
+        _favoritePtIds.add(ptId);
+      } else {
+        _favoritePtIds.remove(ptId);
+      }
+      _favoriteError = result.error?.message ?? 'Could not update favorite';
+      _syncFavoriteFlags();
+      notifyListeners();
+    }
+  }
+
+  /// Loads the signed-in user's favourites, e.g. after a restart. Unlike the
+  /// in-memory toggle this survives app restarts and list reloads.
+  Future<void> loadFavorites() async {
+    final userId = authController.user?.id;
+    _favoriteUserId = userId;
+    if (userId == null) {
+      _favoritePtIds.clear();
+      _favoriteError = null;
+      _syncFavoriteFlags();
+      notifyListeners();
+      return;
+    }
+
+    final result = await favoriteRepository.fetchFavoritePtIds(userId);
+    // A sign-out or account switch may land while the request is in flight.
+    if (_favoriteUserId != userId) return;
+
+    if (result.isError) {
+      _favoriteError = result.error?.message ?? 'Could not load favorites';
+    } else {
+      _favoritePtIds = result.data ?? <String>{};
+      _favoriteError = null;
+      _syncFavoriteFlags();
+    }
+    notifyListeners();
+  }
+
+  void _handleAuthChanged() {
+    final userId = authController.user?.id;
+    if (userId == _favoriteUserId) return;
+    _favoriteUserId = userId;
+    unawaited(loadFavorites());
+  }
+
+  /// Keeps the legacy [PT.isFavorite] flag in sync for widgets that still read
+  /// it directly.
+  void _syncFavoriteFlags() {
+    for (final pt in _allPts) {
+      pt.isFavorite = _favoritePtIds.contains(pt.id);
+    }
+    for (final pt in _pts) {
+      pt.isFavorite = _favoritePtIds.contains(pt.id);
+    }
+    final selected = _selectedPT;
+    if (selected != null) {
+      selected.isFavorite = _favoritePtIds.contains(selected.id);
+    }
+  }
+
+  @override
+  void dispose() {
+    authController.removeListener(_handleAuthChanged);
+    super.dispose();
   }
 
   Future<PT?> searchPTByName(String query) async {
@@ -161,6 +268,7 @@ class PTController extends ChangeNotifier {
 
     final data = result.data ?? [];
     _pts = data;
+    _syncFavoriteFlags();
     _state = ViewState.success;
     notifyListeners();
     return data.isNotEmpty ? data.first : null;
