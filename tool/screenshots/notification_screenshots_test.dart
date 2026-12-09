@@ -56,6 +56,11 @@ class _FakeNotificationRepository extends NotificationRepository {
   final List<ontrain_notification.Notification> items;
 
   @override
+  Stream<ontrain_notification.Notification> watchNotifications({
+    required String userId,
+  }) => const Stream.empty();
+
+  @override
   Future<Result<List<ontrain_notification.Notification>>> fetchNotifications({
     required String userId,
     int limit = 20,

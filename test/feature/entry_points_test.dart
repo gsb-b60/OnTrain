@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ontrain/controller/authControlller.dart';
@@ -41,9 +43,22 @@ class _FakeAuthrepo extends Authrepo {
 
 class _FakeNotificationRepository extends NotificationRepository {
   _FakeNotificationRepository(this.items)
-    : super(supabaseClient: MockSupabaseClient());
+    : super(supabaseClient: MockSupabaseClient()) {
+    _events = StreamController<ontrain_notification.Notification>.broadcast();
+  }
 
   final List<ontrain_notification.Notification> items;
+  late final StreamController<ontrain_notification.Notification> _events;
+
+  @override
+  Stream<ontrain_notification.Notification> watchNotifications({
+    required String userId,
+  }) => _events.stream;
+
+  void emit(ontrain_notification.Notification notification) {
+    items.insert(0, notification);
+    _events.add(notification);
+  }
 
   @override
   Future<Result<List<ontrain_notification.Notification>>> fetchNotifications({
@@ -125,12 +140,14 @@ class _Controllers {
   _Controllers({
     required this.auth,
     required this.notifications,
+    required this.notificationRepository,
     required this.bookings,
     required this.earnings,
   });
 
   final AuthController auth;
   final NotificationController notifications;
+  final _FakeNotificationRepository notificationRepository;
   final Bookingcontroller bookings;
   final PTEarningsController earnings;
 }
@@ -139,18 +156,19 @@ Future<_Controllers> _buildControllers(UserRole role) async {
   final auth = AuthController(repo: _FakeAuthrepo(_user(role)));
   await auth.getCurrentUserData();
 
+  final notificationRepository = _FakeNotificationRepository([
+    ontrain_notification.Notification(
+      id: 'notification-1',
+      userId: auth.user!.id!,
+      type: 'booking_confirmed',
+      title: 'Booking confirmed',
+      body: 'Your session is confirmed.',
+      isRead: false,
+      createdAt: DateTime(2026, 12, 7),
+    ),
+  ]);
   final notifications = NotificationController(
-    repository: _FakeNotificationRepository([
-      ontrain_notification.Notification(
-        id: 'notification-1',
-        userId: auth.user!.id!,
-        type: 'booking_confirmed',
-        title: 'Booking confirmed',
-        body: 'Your session is confirmed.',
-        isRead: false,
-        createdAt: DateTime(2026, 12, 7),
-      ),
-    ]),
+    repository: notificationRepository,
     authController: auth,
   );
   await notifications.fetchNotifications();
@@ -176,6 +194,7 @@ Future<_Controllers> _buildControllers(UserRole role) async {
   return _Controllers(
     auth: auth,
     notifications: notifications,
+    notificationRepository: notificationRepository,
     bookings: bookings,
     earnings: earnings,
   );
@@ -226,6 +245,37 @@ void main() {
 
     expect(find.byType(NotificationsPage), findsOneWidget);
     expect(find.text('Booking confirmed'), findsOneWidget);
+  });
+
+  testWidgets('a realtime insert raises the bell badge without a reload', (
+    tester,
+  ) async {
+    final controllers = await _buildControllers(UserRole.client);
+    await _pumpScreen(tester, controllers, const HomeTab());
+
+    expect(
+      find.descendant(of: find.byType(Badge), matching: find.text('1')),
+      findsOneWidget,
+    );
+
+    controllers.notificationRepository.emit(
+      ontrain_notification.Notification(
+        id: 'notification-realtime',
+        userId: controllers.auth.user!.id!,
+        type: 'booking_completed',
+        title: 'Session completed',
+        body: 'Leave a review for your last session.',
+        isRead: false,
+        createdAt: DateTime(2026, 12, 9),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(of: find.byType(Badge), matching: find.text('2')),
+      findsOneWidget,
+    );
+    expect(controllers.notifications.unreadCount, 2);
   });
 
   testWidgets('the earnings entry is hidden from clients', (tester) async {

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ontrain/controller/authControlller.dart';
 import 'package:ontrain/controller/notificationController.dart';
@@ -28,16 +30,39 @@ class _FakeAuthrepo extends Authrepo {
       ),
     );
   }
+
+  @override
+  Future<Result<String>> signOut() async => Result.success('signed out');
 }
 
 class _FakeNotificationRepository extends NotificationRepository {
   _FakeNotificationRepository({required this.items, this.failWrites = false})
-    : super(supabaseClient: MockSupabaseClient());
+    : super(supabaseClient: MockSupabaseClient()) {
+    _events = StreamController<ontrain_notification.Notification>.broadcast(
+      onCancel: () => watchCanceled = true,
+    );
+  }
 
   final List<ontrain_notification.Notification> items;
   final bool failWrites;
   final List<String> markedRead = [];
   int markAllCalls = 0;
+  int fetchNotificationsCalls = 0;
+  int fetchUnreadCountCalls = 0;
+  bool watchCanceled = false;
+  late final StreamController<ontrain_notification.Notification> _events;
+
+  @override
+  Stream<ontrain_notification.Notification> watchNotifications({
+    required String userId,
+  }) {
+    return _events.stream;
+  }
+
+  void emit(ontrain_notification.Notification notification) {
+    items.insert(0, notification);
+    _events.add(notification);
+  }
 
   @override
   Future<Result<List<ontrain_notification.Notification>>> fetchNotifications({
@@ -45,11 +70,13 @@ class _FakeNotificationRepository extends NotificationRepository {
     int limit = 20,
     int offset = 0,
   }) async {
+    fetchNotificationsCalls++;
     return Result.success(List.of(items));
   }
 
   @override
   Future<Result<int>> fetchUnreadCount(String userId) async {
+    fetchUnreadCountCalls++;
     return Result.success(items.where((n) => !n.isRead).length);
   }
 
@@ -115,7 +142,12 @@ Future<NotificationController> _buildController(
   final auth = AuthController(repo: _FakeAuthrepo());
   await auth.getCurrentUserData();
 
-  return NotificationController(repository: repository, authController: auth);
+  final controller = NotificationController(
+    repository: repository,
+    authController: auth,
+  );
+  addTearDown(controller.dispose);
+  return controller;
 }
 
 void main() {
@@ -190,4 +222,95 @@ void main() {
       expect(controller.notifications, isEmpty);
     },
   );
+
+  test(
+    'a realtime insert updates the list and badge without a refetch',
+    () async {
+      final repository = _FakeNotificationRepository(items: [_unread]);
+      final controller = await _buildController(repository);
+
+      await controller.fetchNotifications();
+      await controller.fetchUnreadCount();
+      final listFetches = repository.fetchNotificationsCalls;
+      final countFetches = repository.fetchUnreadCountCalls;
+
+      repository.emit(_alsoUnread);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(controller.notifications.first.id, _alsoUnread.id);
+      expect(controller.unreadCount, 2);
+      expect(repository.fetchNotificationsCalls, listFetches);
+      expect(repository.fetchUnreadCountCalls, countFetches);
+    },
+  );
+
+  test('a duplicate realtime insert does not double-count the badge', () async {
+    final repository = _FakeNotificationRepository(items: [_unread]);
+    final controller = await _buildController(repository);
+
+    await controller.fetchNotifications();
+    await controller.fetchUnreadCount();
+
+    repository.emit(_unread);
+    repository.emit(_unread);
+    await Future<void>.delayed(Duration.zero);
+
+    expect(controller.notifications, hasLength(1));
+    expect(controller.unreadCount, 1);
+  });
+
+  test('a realtime insert for another user is ignored', () async {
+    final repository = _FakeNotificationRepository(items: [_unread]);
+    final controller = await _buildController(repository);
+
+    await controller.fetchNotifications();
+    await controller.fetchUnreadCount();
+
+    repository.emit(
+      ontrain_notification.Notification(
+        id: 'notification-other',
+        userId: 'someone-else',
+        type: 'booking_confirmed',
+        title: 'Not yours',
+        body: 'This must not appear.',
+        isRead: false,
+        createdAt: DateTime(2026, 12, 9),
+      ),
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    expect(controller.notifications.map((n) => n.id), [_unread.id]);
+    expect(controller.unreadCount, 1);
+  });
+
+  test('signing out tears the channel down and clears cached rows', () async {
+    final repository = _FakeNotificationRepository(
+      items: [_unread, _alsoUnread],
+    );
+    final controller = await _buildController(repository);
+
+    await controller.fetchNotifications();
+    await controller.fetchUnreadCount();
+
+    await controller.authController.signOut();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(repository.watchCanceled, isTrue);
+    expect(controller.notifications, isEmpty);
+    expect(controller.unreadCount, 0);
+
+    repository.emit(_alsoUnread);
+    await Future<void>.delayed(Duration.zero);
+    expect(controller.notifications, isEmpty);
+  });
+
+  test('refresh re-fetches both the list and the badge', () async {
+    final repository = _FakeNotificationRepository(items: [_unread]);
+    final controller = await _buildController(repository);
+
+    await controller.refresh();
+
+    expect(repository.fetchNotificationsCalls, 1);
+    expect(repository.fetchUnreadCountCalls, 1);
+  });
 }

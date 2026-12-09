@@ -17,15 +17,29 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   int currentPageIndex = 0;
+  late final AppLifecycleListener _lifecycleListener;
 
   @override
   void initState() {
     super.initState();
+    _lifecycleListener = AppLifecycleListener(
+      onResume: () {
+        if (!mounted) return;
+        // Realtime does not replay events missed while the socket was down.
+        context.read<NotificationController>().refresh();
+      },
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<AuthController>().getCurrentUserData();
       context.read<NotificationController>().fetchNotifications();
       context.read<NotificationController>().fetchUnreadCount();
     });
+  }
+
+  @override
+  void dispose() {
+    _lifecycleListener.dispose();
+    super.dispose();
   }
 
   @override
