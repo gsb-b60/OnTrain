@@ -223,8 +223,10 @@ class _SignInScreenState extends State<SignInScreen> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           GestureDetector(
-                            child: RichText(
-                              text: TextSpan(
+                            // Text.rich inherits the theme's font and text
+                            // scaling; RichText does neither.
+                            child: Text.rich(
+                              TextSpan(
                                 text: "Don't have an account? ",
                                 style: TextStyle(color: AppColors.black),
                                 children: [
