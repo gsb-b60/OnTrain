@@ -99,28 +99,27 @@ void main() {
     },
   );
 
-  testWidgets('holding the eye icon reveals the password', (tester) async {
+  testWidgets('the eye control toggles password visibility', (tester) async {
     await tester.pumpWidget(_app(AuthController(repo: _FakeAuthrepo())));
     expect(tester.widget<TextField>(_passwordField).obscureText, isTrue);
 
     final eyeIcon = find.byIcon(Icons.visibility);
     await tester.ensureVisible(eyeIcon);
-    final gesture = await tester.startGesture(tester.getCenter(eyeIcon));
-    // onTapDown only fires after kPressTimeout (100 ms) once the tap has won
-    // the gesture arena, so a zero-duration pump is not enough.
-    await tester.pump(const Duration(milliseconds: 200));
+
+    await tester.tap(eyeIcon);
+    await tester.pump();
     expect(
       tester.widget<TextField>(_passwordField).obscureText,
       isFalse,
-      reason: 'holding the eye icon should reveal the password',
+      reason: 'the first tap should reveal the password',
     );
 
-    await gesture.up();
+    await tester.tap(eyeIcon);
     await tester.pump();
     expect(
       tester.widget<TextField>(_passwordField).obscureText,
       isTrue,
-      reason: 'releasing the eye icon should hide the password again',
+      reason: 'the second tap should hide the password again',
     );
   });
 
