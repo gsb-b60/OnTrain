@@ -218,7 +218,7 @@ class _TabButton extends StatelessWidget {
           ),
           const SizedBox(width: 6),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
             decoration: BoxDecoration(
               color: isSelected ? AppColors.light : AppColors.aquaTeal,
               borderRadius: BorderRadius.circular(12),
@@ -239,10 +239,7 @@ class _TabButton extends StatelessWidget {
 }
 
 class _BookingCard extends StatelessWidget {
-  const _BookingCard({
-    required this.booking,
-    required this.accent,
-  });
+  const _BookingCard({required this.booking, required this.accent});
 
   final Booking booking;
   final Color accent;
@@ -333,15 +330,18 @@ class _BookingCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                  if (booking.status == BookingStatus.completed && booking.id != null)
+                  if (booking.status == BookingStatus.completed &&
+                      booking.id != null)
                     GestureDetector(
                       onTap: () => Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (context) => ReviewPage(
-                          bookingId: booking.id!,
-                          ptId: booking.pt?.id ?? '',
-                          ptName: booking.pt?.name ?? 'Personal Trainer',
-                        )),
+                        MaterialPageRoute(
+                          builder: (context) => ReviewPage(
+                            bookingId: booking.id!,
+                            ptId: booking.pt?.id ?? '',
+                            ptName: booking.pt?.name ?? 'Personal Trainer',
+                          ),
+                        ),
                       ),
                       child: Container(
                         height: 35,
@@ -367,7 +367,8 @@ class _BookingCard extends StatelessWidget {
                       onTap: () => Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => YourSessionPage(booking: booking),
+                          builder: (context) =>
+                              YourSessionPage(booking: booking),
                         ),
                       ),
                       child: Container(
@@ -411,11 +412,13 @@ class _BookingCard extends StatelessWidget {
                         if (booking.id != null) {
                           Navigator.push(
                             context,
-                            MaterialPageRoute(builder: (context) => ReviewPage(
-                              bookingId: booking.id!,
-                              ptId: booking.pt?.id ?? '',
-                              ptName: booking.pt?.name ?? 'Personal Trainer',
-                            )),
+                            MaterialPageRoute(
+                              builder: (context) => ReviewPage(
+                                bookingId: booking.id!,
+                                ptId: booking.pt?.id ?? '',
+                                ptName: booking.pt?.name ?? 'Personal Trainer',
+                              ),
+                            ),
                           );
                         }
                       },

@@ -147,19 +147,19 @@ class _SignInScreenState extends State<SignInScreen> {
                           suffixIcon: GestureDetector(
                             onTapDown: (_) {
                               setState(() {
-                                isHidden = false;
+                                isHidden = !isHidden;
                               });
                             },
-                            onTapUp: (_) {
-                              setState(() {
-                                isHidden = true;
-                              });
-                            },
-                            onTapCancel: () {
-                              setState(() {
-                                isHidden = true;
-                              });
-                            },
+                            // onTapUp: (_) {
+                            //   setState(() {
+                            //     isHidden = true;
+                            //   });
+                            // },
+                            // onTapCancel: () {
+                            //   setState(() {
+                            //     isHidden = true;
+                            //   });
+                            // },
                             child: Icon(Icons.visibility),
                           ),
                         ),
@@ -218,36 +218,30 @@ class _SignInScreenState extends State<SignInScreen> {
                           ),
                         ),
                       ),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          GestureDetector(
-                            child: RichText(
-                              text: TextSpan(
-                                text: "Don't have an account? ",
-                                style: TextStyle(color: AppColors.black),
-                                children: [
-                                  TextSpan(
-                                    text: "Sign Up",
-                                    style: TextStyle(
-                                      color: AppColors.aquaTeal,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            onTap: () => {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => SignupScreen(),
+                      InkWell(
+                        child: RichText(
+                          text: TextSpan(
+                            text: "Don't have an account? ",
+                            style: TextStyle(color: AppColors.black),
+                            children: [
+                              TextSpan(
+                                text: "Sign Up",
+                                style: TextStyle(
+                                  color: AppColors.aquaTeal,
+                                  fontWeight: FontWeight.bold,
                                 ),
                               ),
-                            },
+                            ],
                           ),
-                        ],
+                        ),
+                        onTap: () => {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => SignupScreen(),
+                            ),
+                          ),
+                        },
                       ),
                     ],
                   ),

@@ -20,7 +20,7 @@ class SignupScreen extends StatefulWidget {
 class SignupScreenState extends State<SignupScreen> {
   DateTime selectedDate = DateTime(2000, 10, 15);
   UserRole? selectedRole;
-
+  bool isHidden = true;
   final passwordControlller = TextEditingController();
   final emailController = TextEditingController();
   final nameController = TextEditingController();
@@ -158,7 +158,7 @@ class SignupScreenState extends State<SignupScreen> {
                       ),
                     ),
                     TextField(
-                      obscureText: true,
+                      obscureText: isHidden,
                       controller: passwordControlller,
                       decoration: InputDecoration(
                         border: InputBorder.none,
@@ -166,6 +166,24 @@ class SignupScreenState extends State<SignupScreen> {
                         fillColor: AppColors.greyAqua,
                         hintStyle: TextStyle(color: AppColors.aquaTeal),
                         filled: true,
+                        suffixIcon: GestureDetector(
+                          onTapDown: (_) {
+                            setState(() {
+                              isHidden = !isHidden;
+                            });
+                          },
+                          // onTapUp: (_) {
+                          //   setState(() {
+                          //     isHidden = true;
+                          //   });
+                          // },
+                          // onTapCancel: () {
+                          //   setState(() {
+                          //     isHidden = true;
+                          //   });
+                          // },
+                          child: Icon(Icons.visibility),
+                        ),
                       ),
                     ),
                     Text(
