@@ -3,6 +3,7 @@ import 'package:ontrain/controller/authControlller.dart';
 import 'package:ontrain/controller/bookingController.dart';
 import 'package:ontrain/controller/calendarController.dart';
 import 'package:ontrain/controller/paymentController.dart';
+import 'package:ontrain/data/enum/bookingStatus.dart';
 import 'package:ontrain/data/object/booking.dart';
 import 'package:ontrain/model/error.dart';
 import 'package:ontrain/model/result.dart';
@@ -42,17 +43,23 @@ class _FakeBookingRepository extends BookingRepository {
   }
 }
 
-Booking _booking({String id = 'booking-1'}) {
+Booking _booking({
+  String id = 'booking-1',
+  BookingStatus status = BookingStatus.confirmed,
+  DateTime? startAt,
+}) {
+  final start = startAt ?? DateTime(2026, 12, 8, 18);
   return Booking(
     id: id,
-    startAt: DateTime(2026, 12, 8, 18),
-    endAt: DateTime(2026, 12, 8, 19, 30),
+    startAt: start,
+    endAt: start.add(const Duration(hours: 1, minutes: 30)),
     clientId: 'client-1',
     ptId: 'pt-1',
     priceCents: 500000,
     platformCommissionPercent: 15,
     platformCommissionFixedCents: 0,
     ptEarningsCents: 425000,
+    status: status,
   );
 }
 
@@ -131,4 +138,92 @@ void main() {
       expect(controller.error, isNull);
     },
   );
+
+  group('session tab filters', () {
+    Future<Bookingcontroller> load(List<Booking> bookings) async {
+      final controller = _buildController(
+        _FakeBookingRepository(cachedClientBookings: bookings),
+      );
+      await controller.fetchBookingsForClient('client-1');
+      return controller;
+    }
+
+    test('upcoming keeps future confirmed and in-progress bookings', () async {
+      final now = DateTime.now();
+      final controller = await load([
+        _booking(
+          id: 'confirmed',
+          status: BookingStatus.confirmed,
+          startAt: now.add(const Duration(days: 1)),
+        ),
+        _booking(
+          id: 'in-progress',
+          status: BookingStatus.inProgress,
+          startAt: now.add(const Duration(hours: 2)),
+        ),
+        _booking(
+          id: 'completed',
+          status: BookingStatus.completed,
+          startAt: now.subtract(const Duration(days: 1)),
+        ),
+        _booking(
+          id: 'past-confirmed',
+          status: BookingStatus.confirmed,
+          startAt: now.subtract(const Duration(hours: 1)),
+        ),
+      ]);
+
+      expect(controller.upcoming.map((b) => b.id), [
+        'confirmed',
+        'in-progress',
+      ]);
+    });
+
+    test('completed keeps only completed bookings', () async {
+      final now = DateTime.now();
+      final controller = await load([
+        _booking(
+          id: 'completed',
+          status: BookingStatus.completed,
+          startAt: now.subtract(const Duration(days: 1)),
+        ),
+        _booking(
+          id: 'confirmed',
+          status: BookingStatus.confirmed,
+          startAt: now.add(const Duration(days: 1)),
+        ),
+      ]);
+
+      expect(controller.completed.map((b) => b.id), ['completed']);
+    });
+
+    test('cancelled keeps both cancellation sides', () async {
+      final controller = await load([
+        _booking(id: 'by-client', status: BookingStatus.cancelledByClient),
+        _booking(id: 'by-pt', status: BookingStatus.cancelledByPt),
+        _booking(id: 'confirmed', status: BookingStatus.confirmed),
+      ]);
+
+      expect(controller.cancelled.map((b) => b.id), ['by-client', 'by-pt']);
+    });
+
+    test('noShow keeps both no-show sides', () async {
+      final controller = await load([
+        _booking(id: 'client', status: BookingStatus.noShowClient),
+        _booking(id: 'pt', status: BookingStatus.noShowPt),
+        _booking(id: 'confirmed', status: BookingStatus.confirmed),
+      ]);
+
+      expect(controller.noShow.map((b) => b.id), ['client', 'pt']);
+    });
+
+    test('disputed keeps only disputed bookings', () async {
+      final controller = await load([
+        _booking(id: 'disputed', status: BookingStatus.disputed),
+        _booking(id: 'confirmed', status: BookingStatus.confirmed),
+      ]);
+
+      expect(controller.disputed.map((b) => b.id), ['disputed']);
+    });
+  });
 }
