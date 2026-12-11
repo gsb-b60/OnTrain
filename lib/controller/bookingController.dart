@@ -327,13 +327,6 @@ class Bookingcontroller extends ChangeNotifier {
       return (false, 0, 0);
     }
 
-    // Default policy (can be fetched from settings later)
-    const policy = CancellationPolicy(
-      freeUntilHoursBefore: 24,
-      lateFeePercent: 50,
-      noShowFeePercent: 100,
-    );
-
     _state = ViewState.loading;
     _error = null;
     notifyListeners();
@@ -346,7 +339,6 @@ class Bookingcontroller extends ChangeNotifier {
       bookingId: bookingId,
       cancelledBy: 'client',
       reason: reasonText,
-      policy: policy,
     );
 
     if (result.isSuccess) {

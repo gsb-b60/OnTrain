@@ -546,6 +546,27 @@ Future<void> processRefund({
 }
 ```
 
+### 5.4 RPC: `cancel_booking_with_fee` (Atomic)
+
+`lib/repo/bookingRepository.dart` calls the
+`cancel_booking_with_fee(p_booking_id, p_cancelled_by, p_reason)` RPC instead
+of performing the sequential writes shown above. The function:
+
+1. Locks the booking row (`FOR UPDATE`) so concurrent cancellations cannot
+   double-refund.
+2. Re-checks the caller (`client` / `pt` / `admin`) against the booking and
+   the `profiles.role`, because `SECURITY DEFINER` bypasses RLS.
+3. Rejects terminal states (`completed`, `cancelled_*`, `no_show_*`, ...).
+4. Calculates the fee from `platform_settings.cancellation_policy` (defaults
+   match `lib/core/cancellation_policy.dart`: 24h free window, 50% late fee).
+5. Updates the booking (`status`, `cancelled_by`, `cancelled_at`,
+   `cancellation_reason`, `cancellation_fee_cents`, `payment_status`) **and**
+   inserts the refund `payments` row in the same transaction.
+
+If any statement fails, both the booking update and the refund row roll back.
+The integration test in `supabase/tests/cancel_booking_with_fee_test.sql`
+covers the rollback path by forcing the `payments` insert to fail.
+
 ---
 
 ## 6. Dispute Flow
@@ -760,6 +781,7 @@ EXECUTE FUNCTION notify_on_booking_events();
 | Function | Trigger | Purpose |
 |----------|---------|---------|
 | `create_booking()` | RPC (manual) | Atomic slot lock + booking creation |
+| `cancel_booking_with_fee()` | RPC (manual) | Atomic cancellation + fee fields + refund row |
 | `release_payment_on_completion()` | AFTER UPDATE bookings | Move payment held→released |
 | `create_earnings_on_completion()` | AFTER UPDATE bookings | Insert pt_earnings row |
 | `update_pt_rating_aggregate()` | AFTER INSERT reviews | Recalc avg_rating, total_reviews |
@@ -799,6 +821,22 @@ EXECUTE FUNCTION notify_on_booking_events();
 - [ ] Sum(pt_earnings.net_amount) = Sum(bookings.pt_earnings_cents) for completed
 - [ ] No duplicate earnings for same booking
 - [ ] Unreleased earnings = pending/confirmed bookings
+
+### Database Functions
+
+The SQL functions are covered by plain `psql` scripts under `supabase/tests/`.
+Run them against a throwaway PostgreSQL database (CI does this in the
+`database` job):
+
+```bash
+psql -v ON_ERROR_STOP=1 -f supabase/tests/00_test_schema.sql
+psql -v ON_ERROR_STOP=1 -f supabase/migrations/0016_cancel_booking_with_fee.sql
+psql -v ON_ERROR_STOP=1 -f supabase/tests/cancel_booking_with_fee_test.sql
+```
+
+- [ ] `cancel_booking_with_fee`: free, late, admin and full-fee paths
+- [ ] `cancel_booking_with_fee`: double cancellation rejected
+- [ ] `cancel_booking_with_fee`: failed refund insert rolls the booking back
 
 ---
 
