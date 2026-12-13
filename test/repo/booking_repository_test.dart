@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
+import 'package:ontrain/data/enum/bookingStatus.dart';
 import 'package:ontrain/repo/bookingRepository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -105,5 +106,104 @@ void main() {
 
     expect(result.isError, isTrue);
     expect(result.error!.message, contains('network down'));
+  });
+
+  test('cancelBookingWithFee calls the atomic cancellation RPC', () async {
+    final client = MockSupabaseClient();
+    when(
+      client.rpc<Map<String, dynamic>>(
+        'cancel_booking_with_fee',
+        params: anyNamed('params'),
+      ),
+    ).thenAnswer(
+      (_) => FakePostgrestFilterBuilder<Map<String, dynamic>>({
+        ..._bookingRow(),
+        'status': 'cancelled_by_client',
+        'payment_status': 'refunded',
+        'cancelled_by': 'client-1',
+        'cancelled_at': '2026-12-08T10:00:00Z',
+        'cancellation_reason': 'free_cancel',
+        'cancellation_fee_cents': 0,
+      }),
+    );
+    final repository = BookingRepository(supabaseClient: client);
+
+    final result = await repository.cancelBookingWithFee(
+      bookingId: 'booking-1',
+      cancelledBy: 'client',
+      reason: 'free_cancel',
+    );
+
+    expect(result.isSuccess, isTrue);
+    expect(result.data!.status, BookingStatus.cancelledByClient);
+    expect(result.data!.paymentStatus, 'refunded');
+    expect(result.data!.cancelledBy, 'client-1');
+    expect(result.data!.cancellationFeeCents, 0);
+
+    final captured =
+        verify(
+              client.rpc<Map<String, dynamic>>(
+                'cancel_booking_with_fee',
+                params: captureAnyNamed('params'),
+              ),
+            ).captured.single
+            as Map<String, dynamic>;
+    expect(captured, {
+      'p_booking_id': 'booking-1',
+      'p_cancelled_by': 'client',
+      'p_reason': 'free_cancel',
+    });
+
+    // The whole flow is one RPC call: no direct booking or payment writes.
+    verifyNever(client.from('bookings'));
+    verifyNever(client.from('payments'));
+  });
+
+  test('cancelBookingWithFee maps the RPC state guard', () async {
+    final client = MockSupabaseClient();
+    when(
+      client.rpc<Map<String, dynamic>>(
+        'cancel_booking_with_fee',
+        params: anyNamed('params'),
+      ),
+    ).thenAnswer(
+      (_) => FakePostgrestFilterBuilder<Map<String, dynamic>>.error(
+        PostgrestException(
+          message: 'booking cannot be cancelled from status completed',
+        ),
+      ),
+    );
+    final repository = BookingRepository(supabaseClient: client);
+
+    final result = await repository.cancelBookingWithFee(
+      bookingId: 'booking-1',
+      cancelledBy: 'client',
+    );
+
+    expect(result.isError, isTrue);
+    expect(result.error!.message, 'This booking can no longer be cancelled');
+  });
+
+  test('cancelBookingWithFee maps an authorization failure', () async {
+    final client = MockSupabaseClient();
+    when(
+      client.rpc<Map<String, dynamic>>(
+        'cancel_booking_with_fee',
+        params: anyNamed('params'),
+      ),
+    ).thenAnswer(
+      (_) => FakePostgrestFilterBuilder<Map<String, dynamic>>.error(
+        PostgrestException(message: 'not allowed'),
+      ),
+    );
+    final repository = BookingRepository(supabaseClient: client);
+
+    final result = await repository.cancelBookingWithFee(
+      bookingId: 'booking-1',
+      cancelledBy: 'client',
+    );
+
+    expect(result.isError, isTrue);
+    expect(result.error!.message, 'You are not allowed to cancel this booking');
   });
 }

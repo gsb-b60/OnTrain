@@ -280,114 +280,49 @@ class BookingRepository {
     }
   }
 
-  /// Cancels a booking with fee calculation based on policy.
-  /// Returns the updated booking with fee info, and creates refund payment if applicable.
+  /// Cancels a booking and writes the fee fields plus the refund ledger row in
+  /// a single database transaction.
+  ///
+  /// Fee calculation lives in the `cancel_booking_with_fee` RPC so the client
+  /// cannot drift from the server or leave a half-written refund behind.
   Future<Result<Booking>> cancelBookingWithFee({
     required String bookingId,
     required String cancelledBy, // 'client' | 'pt' | 'admin'
     String? reason,
-    required CancellationPolicy policy,
   }) async {
     try {
-      // Fetch booking first
-      final bookingResponse = await _supabaseClient
-          .from('bookings')
-          .select('''
-            *,
-            pt_profiles!inner (
-              *,
-              profiles!inner (
-                id, email, full_name, avatar_url, phone, is_verified
-              )
-            ),
-            profiles!inner (
-              id, email, full_name, avatar_url, phone, is_verified
-            )
-          ''')
-          .eq('id', bookingId)
-          .single();
-
-      final booking = Booking.fromMap(bookingResponse);
-      final now = DateTime.now();
-
-      // Calculate fee
-      final (feeCents, reasonCode) = policy.calculateFee(
-        priceCents: booking.priceCents,
-        sessionStart: booking.startAt,
-        cancelledAt: now,
-        cancelledBy: cancelledBy,
+      final response = await _supabaseClient.rpc<Map<String, dynamic>>(
+        'cancel_booking_with_fee',
+        params: {
+          'p_booking_id': bookingId,
+          'p_cancelled_by': cancelledBy,
+          'p_reason': reason,
+        },
       );
 
-      final refundAmountCents = booking.priceCents - feeCents;
-
-      // Update booking with cancellation info
-      final status = cancelledBy == 'admin' ? 'cancelled_by_admin' : 'cancelled_by_$cancelledBy';
-      await _supabaseClient
-          .from('bookings')
-          .update({
-            'status': status,
-            'cancelled_by': cancelledBy,
-            'cancelled_at': now.toIso8601String(),
-            'cancellation_reason': reason ?? reasonCode,
-            'cancellation_fee_cents': feeCents,
-          })
-          .eq('id', bookingId);
-
-      // If there's a refund amount, create a refund payment record
-      if (refundAmountCents > 0) {
-        final paymentId = await _supabaseClient
-            .from('payments')
-            .insert({
-              'booking_id': bookingId,
-              'client_id': booking.clientId,
-              'amount_cents': refundAmountCents,
-              'platform_commission_cents': feeCents,
-              'pt_amount_cents': 0,
-              'payment_method': 'stripe',
-              'status': 'refunded',
-              'external_payment_id': 'refund_${DateTime.now().millisecondsSinceEpoch}',
-            })
-            .select('id')
-            .single()
-            .then((r) => r['id'] as String);
-
-        // Update payment_status on booking
-        await _supabaseClient
-            .from('bookings')
-            .update({'payment_status': 'refunded'})
-            .eq('id', bookingId);
-      } else if (feeCents >= booking.priceCents) {
-        // Full fee, no refund
-        await _supabaseClient
-            .from('bookings')
-            .update({'payment_status': 'no_refund'})
-            .eq('id', bookingId);
-      }
-
-      // Return updated booking
-      final updatedResponse = await _supabaseClient
-          .from('bookings')
-          .select('''
-            *,
-            pt_profiles!inner (
-              *,
-              profiles!inner (
-                id, email, full_name, avatar_url, phone, is_verified
-              )
-            ),
-            profiles!inner (
-              id, email, full_name, avatar_url, phone, is_verified
-            )
-          ''')
-          .eq('id', bookingId)
-          .single();
-
-      return Result.success(Booking.fromMap(updatedResponse));
+      return Result.success(Booking.fromMap(response));
     } catch (e) {
       return Result.failure(
-        RepoError(message: 'Error cancelling booking: $e', code: 500),
+        RepoError(message: _cancellationErrorMessage(e), code: 500),
       );
     }
+  }
+
+  String _cancellationErrorMessage(Object error) {
+    final message = error.toString();
+    if (message.contains('not authenticated')) {
+      return 'Login required to cancel a booking';
+    }
+    if (message.contains('booking not found')) {
+      return 'Booking not found';
+    }
+    if (message.contains('not allowed')) {
+      return 'You are not allowed to cancel this booking';
+    }
+    if (message.contains('cannot be cancelled')) {
+      return 'This booking can no longer be cancelled';
+    }
+    return 'Error cancelling booking: $error';
   }
 
   Future<Result<void>> markNoShowWithFee({
