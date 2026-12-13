@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:ontrain/UI/statusChip.dart';
 import 'package:ontrain/controller/authControlller.dart';
 import 'package:ontrain/controller/bookingController.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
@@ -133,10 +134,7 @@ class _SessionPageState extends State<SessionPage> {
                         itemCount: lists[pageIndex].length,
                         itemBuilder: (context, index) {
                           final booking = lists[pageIndex][index];
-                          return _BookingCard(
-                            booking: booking,
-                            accent: _accentForStatus(booking.status),
-                          );
+                          return _BookingCard(booking: booking);
                         },
                       );
               },
@@ -157,26 +155,6 @@ class _SessionPageState extends State<SessionPage> {
         return 'No cancelled sessions';
       default:
         return '';
-    }
-  }
-
-  Color _accentForStatus(BookingStatus status) {
-    switch (status) {
-      case BookingStatus.completed:
-        return AppColors.aquaTeal;
-      case BookingStatus.confirmed:
-      case BookingStatus.inProgress:
-        return AppColors.aquaTeal;
-      case BookingStatus.cancelledByClient:
-      case BookingStatus.cancelledByPt:
-        return AppColors.gray500;
-      case BookingStatus.disputed:
-        return Colors.orange;
-      case BookingStatus.noShowClient:
-      case BookingStatus.noShowPt:
-        return Colors.red;
-      default:
-        return AppColors.aquaTeal;
     }
   }
 }
@@ -239,10 +217,9 @@ class _TabButton extends StatelessWidget {
 }
 
 class _BookingCard extends StatelessWidget {
-  const _BookingCard({required this.booking, required this.accent});
+  const _BookingCard({required this.booking});
 
   final Booking booking;
-  final Color accent;
 
   @override
   Widget build(BuildContext context) {
@@ -279,9 +256,9 @@ class _BookingCard extends StatelessWidget {
                     ],
                   ),
                   const Spacer(),
-                  _StatusChip(
-                    label: _statusLabel(booking.status),
-                    color: accent,
+                  StatusChip(
+                    label: booking.status.displayName,
+                    color: booking.status.color,
                   ),
                 ],
               ),
@@ -449,68 +426,6 @@ class _BookingCard extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-
-  String _statusLabel(BookingStatus status) {
-    switch (status) {
-      case BookingStatus.pending:
-        return 'Pending';
-      case BookingStatus.confirmed:
-        return 'Upcoming';
-      case BookingStatus.inProgress:
-        return 'In Progress';
-      case BookingStatus.completed:
-        return 'Completed';
-      case BookingStatus.cancelledByClient:
-        return 'Cancelled by Client';
-      case BookingStatus.cancelledByPt:
-        return 'Cancelled by PT';
-      case BookingStatus.noShowClient:
-        return 'No Show (Client)';
-      case BookingStatus.noShowPt:
-        return 'No Show (PT)';
-      case BookingStatus.disputed:
-        return 'Disputed';
-      case BookingStatus.refunded:
-        return 'Refunded';
-      case BookingStatus.expired:
-        return 'Expired';
-    }
-  }
-}
-
-/// Small rounded badge used to label a session's status.
-class _StatusChip extends StatelessWidget {
-  const _StatusChip({required this.label, required this.color});
-
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color, width: 1),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.circle, size: 8, color: color),
-          const SizedBox(width: 6),
-          Text(
-            label,
-            style: TextStyle(
-              color: color,
-              fontSize: AppSizes.small - 2,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:ontrain/UI/statusChip.dart';
 import 'package:ontrain/controller/bookingController.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
 import 'package:ontrain/core/constrants/app_size.dart';
 import 'package:ontrain/data/object/dispute.dart';
-import 'package:ontrain/data/enum/disputeStatus.dart';
 import 'package:ontrain/model/stateEnum.dart';
 import 'package:provider/provider.dart';
 
@@ -83,11 +83,7 @@ class _DisputePageState extends State<DisputePage> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(
-                        Icons.gavel,
-                        size: 64,
-                        color: AppColors.gray500,
-                      ),
+                      Icon(Icons.gavel, size: 64, color: AppColors.gray500),
                       const SizedBox(height: 16),
                       Text(
                         'No disputes yet',
@@ -127,7 +123,10 @@ class _DisputeTile extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: ExpansionTile(
-        leading: _DisputeStatusIcon(status: dispute.status),
+        leading: StatusIcon(
+          color: dispute.status.color,
+          icon: dispute.status.icon,
+        ),
         title: Text(
           'Booking: ${dispute.bookingId.substring(0, 8)}...',
           style: const TextStyle(fontWeight: FontWeight.bold),
@@ -136,7 +135,10 @@ class _DisputeTile extends StatelessWidget {
           'Raised: ${dispute.createdAt != null ? "${dispute.createdAt!.day}/${dispute.createdAt!.month}/${dispute.createdAt!.year}" : 'Unknown'}',
           style: TextStyle(color: AppColors.gray500, fontSize: 12),
         ),
-        trailing: _DisputeStatusChip(status: dispute.status),
+        trailing: StatusChip(
+          label: dispute.status.displayName,
+          color: dispute.status.color,
+        ),
         children: [
           Padding(
             padding: const EdgeInsets.all(16),
@@ -175,92 +177,6 @@ class _DisputeTile extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _DisputeStatusIcon extends StatelessWidget {
-  const _DisputeStatusIcon({required this.status});
-
-  final DisputeStatus status;
-
-  @override
-  Widget build(BuildContext context) {
-    Color color;
-    IconData icon;
-    switch (status) {
-      case DisputeStatus.resolvedClient:
-        color = Colors.green;
-        icon = Icons.check_circle;
-        break;
-      case DisputeStatus.resolvedPt:
-        color = Colors.blue;
-        icon = Icons.check_circle;
-        break;
-      case DisputeStatus.resolvedSplit:
-        color = Colors.purple;
-        icon = Icons.check_circle;
-        break;
-      case DisputeStatus.refunded:
-        color = Colors.orange;
-        icon = Icons.money_off;
-        break;
-      default:
-        color = Colors.orange;
-        icon = Icons.hourglass_empty;
-    }
-    return CircleAvatar(
-      backgroundColor: color.withValues(alpha: 0.1),
-      child: Icon(icon, color: color, size: 20),
-    );
-  }
-}
-
-class _DisputeStatusChip extends StatelessWidget {
-  const _DisputeStatusChip({required this.status});
-
-  final DisputeStatus status;
-
-  @override
-  Widget build(BuildContext context) {
-    Color color;
-    String label;
-    switch (status) {
-      case DisputeStatus.resolvedClient:
-        color = Colors.green;
-        label = 'Resolved (Client)';
-        break;
-      case DisputeStatus.resolvedPt:
-        color = Colors.blue;
-        label = 'Resolved (PT)';
-        break;
-      case DisputeStatus.resolvedSplit:
-        color = Colors.purple;
-        label = 'Resolved (Split)';
-        break;
-      case DisputeStatus.refunded:
-        color = Colors.orange;
-        label = 'Refunded';
-        break;
-      default:
-        color = Colors.orange;
-        label = 'Open';
-    }
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: color,
-          fontSize: 10,
-          fontWeight: FontWeight.bold,
-        ),
       ),
     );
   }
