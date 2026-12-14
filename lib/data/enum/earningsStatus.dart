@@ -1,9 +1,12 @@
 enum EarningsStatus {
-  pending('pending', 'Chờ giải ngân'),
-  released('released', 'Đã giải ngân'),
-  paidOut('paid_out', 'Đã trả');
+  pending('pending', 'Pending'),
+  released('released', 'Released'),
+  paidOut('paid_out', 'Paid Out');
 
   final String dbValue;
+
+  /// Human-readable UI label. The single source of truth for every status
+  /// chip; do not duplicate these strings in widgets.
   final String displayName;
 
   const EarningsStatus(this.dbValue, this.displayName);

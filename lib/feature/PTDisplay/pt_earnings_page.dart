@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:ontrain/UI/statusChip.dart';
 import 'package:ontrain/controller/ptEarningsController.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
 import 'package:ontrain/core/constrants/app_size.dart';
 import 'package:ontrain/data/object/payout.dart';
 import 'package:ontrain/data/object/pt_earnings.dart';
-import 'package:ontrain/data/enum/earningsStatus.dart';
-import 'package:ontrain/data/enum/payoutStatus.dart';
 import 'package:ontrain/model/stateEnum.dart';
 import 'package:provider/provider.dart';
 
@@ -381,7 +380,10 @@ class _EarningsTile extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
-        leading: _EarningsStatusIcon(status: earning.status),
+        leading: StatusIcon(
+          color: earning.status.color,
+          icon: earning.status.icon,
+        ),
         title: Text(
           'Booking: ${earning.bookingId.substring(0, 8)}...',
           style: const TextStyle(fontWeight: FontWeight.w600),
@@ -409,78 +411,9 @@ class _EarningsTile extends StatelessWidget {
               ),
           ],
         ),
-        trailing: _EarningsStatusChip(status: earning.status),
-      ),
-    );
-  }
-}
-
-class _EarningsStatusIcon extends StatelessWidget {
-  const _EarningsStatusIcon({required this.status});
-
-  final EarningsStatus status;
-
-  @override
-  Widget build(BuildContext context) {
-    Color color;
-    IconData icon;
-    switch (status) {
-      case EarningsStatus.released:
-        color = AppColors.aquaTeal;
-        icon = Icons.check_circle;
-        break;
-      case EarningsStatus.paidOut:
-        color = Colors.green;
-        icon = Icons.account_balance_wallet;
-        break;
-      case EarningsStatus.pending:
-        color = Colors.orange;
-        icon = Icons.hourglass_empty;
-        break;
-    }
-    return CircleAvatar(
-      backgroundColor: color.withValues(alpha: 0.1),
-      child: Icon(icon, color: color, size: 20),
-    );
-  }
-}
-
-class _EarningsStatusChip extends StatelessWidget {
-  const _EarningsStatusChip({required this.status});
-
-  final EarningsStatus status;
-
-  @override
-  Widget build(BuildContext context) {
-    Color color;
-    String label;
-    switch (status) {
-      case EarningsStatus.released:
-        color = AppColors.aquaTeal;
-        label = 'Released';
-        break;
-      case EarningsStatus.paidOut:
-        color = Colors.green;
-        label = 'Paid Out';
-        break;
-      case EarningsStatus.pending:
-        color = Colors.orange;
-        label = 'Pending';
-        break;
-    }
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: color,
-          fontSize: 10,
-          fontWeight: FontWeight.bold,
+        trailing: StatusChip(
+          label: earning.status.displayName,
+          color: earning.status.color,
         ),
       ),
     );
@@ -497,7 +430,10 @@ class _PayoutTile extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
-        leading: _PayoutStatusIcon(status: payout.status),
+        leading: StatusIcon(
+          color: payout.status.color,
+          icon: payout.status.icon,
+        ),
         title: Text(
           '${NumberFormat('#,###').format(payout.amountCents)} VND',
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
@@ -524,94 +460,9 @@ class _PayoutTile extends StatelessWidget {
               ),
           ],
         ),
-        trailing: _PayoutStatusChip(status: payout.status),
-      ),
-    );
-  }
-}
-
-class _PayoutStatusIcon extends StatelessWidget {
-  const _PayoutStatusIcon({required this.status});
-
-  final PayoutStatus status;
-
-  @override
-  Widget build(BuildContext context) {
-    Color color;
-    IconData icon;
-    switch (status) {
-      case PayoutStatus.pending:
-        color = Colors.orange;
-        icon = Icons.hourglass_empty;
-        break;
-      case PayoutStatus.processing:
-        color = Colors.blue;
-        icon = Icons.sync;
-        break;
-      case PayoutStatus.completed:
-        color = Colors.green;
-        icon = Icons.check_circle;
-        break;
-      case PayoutStatus.failed:
-        color = Colors.red;
-        icon = Icons.error;
-        break;
-      case PayoutStatus.cancelled:
-        color = Colors.grey;
-        icon = Icons.cancel;
-        break;
-    }
-    return CircleAvatar(
-      backgroundColor: color.withValues(alpha: 0.1),
-      child: Icon(icon, color: color, size: 20),
-    );
-  }
-}
-
-class _PayoutStatusChip extends StatelessWidget {
-  const _PayoutStatusChip({required this.status});
-
-  final PayoutStatus status;
-
-  @override
-  Widget build(BuildContext context) {
-    Color color;
-    String label;
-    switch (status) {
-      case PayoutStatus.pending:
-        color = Colors.orange;
-        label = 'Pending';
-        break;
-      case PayoutStatus.processing:
-        color = Colors.blue;
-        label = 'Processing';
-        break;
-      case PayoutStatus.completed:
-        color = Colors.green;
-        label = 'Completed';
-        break;
-      case PayoutStatus.failed:
-        color = Colors.red;
-        label = 'Failed';
-        break;
-      case PayoutStatus.cancelled:
-        color = Colors.grey;
-        label = 'Cancelled';
-        break;
-    }
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color),
-      ),
-      child: Text(
-        label,
-        style: TextStyle(
-          color: color,
-          fontSize: 10,
-          fontWeight: FontWeight.bold,
+        trailing: StatusChip(
+          label: payout.status.displayName,
+          color: payout.status.color,
         ),
       ),
     );

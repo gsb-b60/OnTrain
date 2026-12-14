@@ -82,7 +82,7 @@ Controllers (`ChangeNotifierProvider`), constructed in dependency order:
 - Calendar uses `table_calendar`; styled with `AppColors.aquaTeal` (markers) and `AppColors.mintLight` (today highlight).
 - Specialty filtering matches the PT's `notes` ("Focus") field — there is no dedicated specialty column in the `PT` table. `filterBySpecialty(null)` clears it; the PT list shows an active-specialty chip (`PTListpage`).
 - `BookingScreen` renders an hour-slot grid for the selected day; tapping a free slot opens a confirm dialog and calls `Bookingcontroller.insertBooking(time)` (returns `Future<bool>`, guards null client/PT ids, surfaces failures via `error`). `YourSessionPage` now takes optional `booking`/`pt` params; `CancelAppoint` takes `bookingId`.
-- Session tabs (`sessionpage.dart`) filter a real `SessionState` and render a `_StatusChip` (colored dot + label) — don't fall back to the mock `Get*List()` methods in `sessiondisplaynoti.dart`/`ptlistpagenoti.dart`.
+- Session tabs (`sessionpage.dart`) filter the live `Bookingcontroller` lists (`completed`/`upcoming`/`cancelled`) and render the shared `StatusChip` from `lib/UI/statusChip.dart` — status labels come from the enum's `displayName`, never re-typed in widgets. Don't fall back to the mock `Get*List()` methods in `sessiondisplaynoti.dart`/`ptlistpagenoti.dart`.
 - Deprecated APIs are off limits: use `color.withValues(alpha:)` (not `withOpacity`) and `WidgetStateProperty` (not `MaterialStateProperty`). Don't add `print()` in shipped code (`avoid_print`). Async code must guard `BuildContext` with `mounted`/`context.mounted` after `await`.
 
 ## Supabase

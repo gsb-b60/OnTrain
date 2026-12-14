@@ -1,11 +1,14 @@
 enum DisputeStatus {
-  open('open', 'Đang mở'),
-  resolvedClient('resolved_client', 'Quyết định cho khách'),
-  resolvedPt('resolved_pt', 'Quyết định cho PT'),
-  resolvedSplit('resolved_split', 'Chia sẻ'),
-  refunded('refunded', 'Đã hoàn tiền');
+  open('open', 'Open'),
+  resolvedClient('resolved_client', 'Resolved (Client)'),
+  resolvedPt('resolved_pt', 'Resolved (PT)'),
+  resolvedSplit('resolved_split', 'Resolved (Split)'),
+  refunded('refunded', 'Refunded');
 
   final String dbValue;
+
+  /// Human-readable UI label. The single source of truth for every status
+  /// chip; do not duplicate these strings in widgets.
   final String displayName;
 
   const DisputeStatus(this.dbValue, this.displayName);

@@ -247,15 +247,15 @@ void main() {
   group('DisputeStatus enum', () {
     test('all values have correct dbValue and displayName', () {
       expect(DisputeStatus.open.dbValue, 'open');
-      expect(DisputeStatus.open.displayName, 'Đang mở');
+      expect(DisputeStatus.open.displayName, 'Open');
       expect(DisputeStatus.resolvedClient.dbValue, 'resolved_client');
-      expect(DisputeStatus.resolvedClient.displayName, 'Quyết định cho khách');
+      expect(DisputeStatus.resolvedClient.displayName, 'Resolved (Client)');
       expect(DisputeStatus.resolvedPt.dbValue, 'resolved_pt');
-      expect(DisputeStatus.resolvedPt.displayName, 'Quyết định cho PT');
+      expect(DisputeStatus.resolvedPt.displayName, 'Resolved (PT)');
       expect(DisputeStatus.resolvedSplit.dbValue, 'resolved_split');
-      expect(DisputeStatus.resolvedSplit.displayName, 'Chia sẻ');
+      expect(DisputeStatus.resolvedSplit.displayName, 'Resolved (Split)');
       expect(DisputeStatus.refunded.dbValue, 'refunded');
-      expect(DisputeStatus.refunded.displayName, 'Đã hoàn tiền');
+      expect(DisputeStatus.refunded.displayName, 'Refunded');
     });
 
     test('fromString parses correctly', () {
