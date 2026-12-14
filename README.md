@@ -1,78 +1,113 @@
 # OnTrain - Personal Trainer Booking App
 
-## What is OnTrain?
-OnTrain is a mobile application that connects fitness enthusiasts with certified Personal Trainers (PTs). Users can browse trainer profiles, book training sessions, and manage their fitness schedules all in one place.
+OnTrain connects fitness enthusiasts with certified Personal Trainers (PTs). Clients discover trainers, book sessions, review them and manage their schedule; PTs manage their sessions, earnings and payouts. The app is built with Flutter and backed by Supabase.
 
-## Key Features
+## Features
 
-### 🎯 For Clients
-- **Browse Trainers**: View a directory of available Personal Trainers with their specialties, contact information, and availability.
-- **Book Sessions**: Easily schedule training sessions with your preferred trainer through an intuitive calendar interface.
-- **Manage Schedule**: View upcoming and past sessions, cancel appointments, and track your fitness journey.
-- **Specialty Search**: Find trainers based on specific fitness goals (Weight Loss, Bodybuilding, Yoga, etc.).
-- **Profile Management**: Update your personal information and preferences.
+### For clients
 
-### 👨‍🏫 For Trainers
-- **Profile Visibility**: Showcase your specialties, certifications, and availability to potential clients.
-- **Session Management**: View and manage bookings from clients.
-- **Client Communication**: Direct contact information sharing for coordination.
+- **Browse trainers**: search by name and filter by specialty, gender, experience, age range and rating.
+- **Book sessions**: pick a service package and an available time slot from the trainer's calendar.
+- **Manage schedule**: view upcoming, completed, cancelled, disputed and no-show sessions; cancel with the configured fee policy.
+- **Favorites**: save trainers and keep them across restarts.
+- **Payments**: booked sessions create a held payment record and split the price into platform commission and PT earnings. There is no external payment gateway or payment settings screen yet.
+- **Reviews**: rate and review completed sessions.
+- **Notifications**: in-app notification list with unread badge and realtime updates, including deep links to bookings, disputes and payouts.
+- **Disputes**: open a dispute for a booking and follow its status.
+- **Profile management**: update personal information.
 
-## How It Works
+### For trainers
 
-### 1. Sign Up & Profile Creation
-- Create an account as either a **Client** or **Personal Trainer**.
-- Complete your profile with relevant details.
+- **Session management**: view sessions and their statuses.
+- **Earnings and payouts**: track available/pending earnings and request a payout.
+- **Trainer details**: view a trainer's headline, bio and experience before choosing a service package.
 
-### 2. Discovery
-- Browse the trainer directory or search by specialty.
-- View trainer profiles with detailed information.
+## Tech Stack
 
-### 3. Booking
-- Select an available time slot from the trainer's calendar.
-- Confirm your booking with one tap.
-
-### 4. Session Management
-- View all your scheduled sessions in a calendar view.
-- Receive reminders and manage cancellations.
-
-## App Sections
-
-### 🏠 Home Dashboard
-- Personalized welcome with user greeting.
-- Quick access to key features (Favorites, PTs, Gyms, Specialties, Records).
-- Interactive calendar showing upcoming sessions.
-
-### 👥 Trainer Directory
-- Filterable list of Personal Trainers.
-- Search by name or specialty.
-- View detailed trainer profiles.
-
-### 📅 Calendar View
-- Weekly/monthly calendar display.
-- Session markers for easy visualization.
-- Tap to view session details.
-
-### 👤 Profile Section
-- Personal information management.
-- Favorite trainers list.
-- Payment and privacy settings.
-- Help and support access.
-
-## Current Status
-- **Development Phase**: The app is currently in active development.
-- **Core Features**: Authentication, trainer browsing, and booking are functional.
-- **Work in Progress**: Reviews system, payment integration, and advanced filtering.
-
-## Technical Information
-- **Platform**: iOS and Android (Flutter cross-platform)
-- **Backend**: Supabase (Authentication & Database)
-- **Design**: Modern, teal-themed interface with intuitive navigation
+- **Framework**: Flutter 3.35.4 stable / Dart 3.9.2 (`sdk: ^3.9.2`)
+- **Backend**: Supabase (Auth, Postgres, Realtime)
+- **State management**: `provider` (`ChangeNotifier`)
+- **UI**: `table_calendar`, `intl`, Material 3-style components
+- **Tests**: `flutter_test`, `mockito`, `integration_test`
 
 ## Getting Started
-To use the app:
-1. Download from App Store or Google Play (coming soon).
-2. Create an account.
-3. Browse trainers and book your first session!
+
+### Prerequisites
+
+- Flutter 3.35.4 stable (Dart 3.9.2) and the toolchain for your target platform
+- A Supabase project with the OnTrain schema applied
+
+The app initializes Supabase with the project URL and publishable key hardcoded in `lib/main.dart`. To run against your own project, replace those two values (never commit a service-role key). The full schema is documented in [`docs/live-schema.md`](docs/live-schema.md); a fresh project currently needs that DDL applied manually because the versioned migrations in `supabase/migrations/` start at `0013` (tracked in issue #13). Supporting SQL and integration notes live in [`docs/database/`](docs/database/).
+
+### Install and run
+
+```bash
+flutter pub get
+flutter run
+```
+
+Use `flutter devices` to list available targets and `flutter run -d <device_id>` to pick one.
+
+### Tests
+
+```bash
+flutter test                    # unit + widget suite, no Supabase project needed
+flutter test test/feature/ptlistpage_filter_test.dart   # one file
+flutter test --name "search, specialty and filters combine"   # one test by name
+```
+
+End-to-end sign-in tests run on an Android device or emulator:
+
+```bash
+flutter test integration_test -d emulator-5554 \
+  --dart-define=E2E_EMAIL=<email> --dart-define=E2E_PASSWORD=<password>
+```
+
+Without `E2E_EMAIL`/`E2E_PASSWORD` the happy-path case is skipped and the remaining checks still run.
+
+Screenshot tests are local documentation tools (they are intentionally outside `test/` so CI skips them) and write PNGs to `docs/screenshots/`:
+
+```bash
+flutter test tool/screenshots/status_chip_screenshots_test.dart
+```
+
+### Analyze, format and build
+
+```bash
+flutter analyze
+dart format .
+flutter build apk --release
+flutter build web --release
+```
+
+CI runs the analyzer (errors only), the test suite with coverage, a Postgres migration/function test, and Android/web builds. See [`.github/workflows/ci.yml`](.github/workflows/ci.yml) and [`.github/workflows/e2e.yml`](.github/workflows/e2e.yml).
+
+## Project Structure
+
+```text
+lib/
+├── main.dart          # Supabase init, Provider tree, MaterialApp
+├── core/              # App colors/sizes, cancellation policy
+├── data/              # Domain models and enums
+├── model/             # Result<T>, RepoError, ViewState
+├── repo/              # Supabase data access (auth, bookings, payments, ...)
+├── controller/        # ChangeNotifier state holders
+├── feature/           # auth/, book/, PTDisplay/, profile/, specialties/
+├── UI/                # Shared widgets (HeaderBar, StatusChip, calendar)
+└── L10n/              # ARB files (localization not wired yet)
+```
+
+`CLAUDE.md` has the detailed architecture, provider dependency order, Supabase tables/RPCs and coding conventions. [`designPrinciple.md`](designPrinciple.md) describes the visual language.
+
+## Current Status
+
+The app is in active development and the core client and PT flows are functional. Remaining release blockers are tracked in the issue tracker:
+
+- **#7** — placeholder application ID (`com.example.ontrain`) and debug-keystore release signing
+- **#9** — hardcoded Supabase key, plaintext test credentials and repository hygiene
+- **#13** — initial schema exists only in `docs/live-schema.md`; migrations start at `0013`
+
+Localization is not wired yet (`lib/L10n/app_en.arb` is empty), and UI strings currently mix English and Vietnamese.
 
 ---
 
