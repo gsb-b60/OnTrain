@@ -225,9 +225,6 @@ class _BookingCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final pt = booking.pt;
     final displayName = pt?.name ?? 'Personal Trainer';
-    final displayNote = booking.clientNotes?.isNotEmpty == true
-        ? booking.clientNotes!
-        : 'Focus: ${pt?.notes ?? '...'}';
 
     return Column(
       children: [
@@ -245,7 +242,7 @@ class _BookingCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'PT. ${displayName}',
+                        'PT. $displayName',
                         style: TextStyle(
                           color: AppColors.aquaTeal,
                           fontSize: AppSizes.small,

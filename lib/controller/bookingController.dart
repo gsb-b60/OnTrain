@@ -5,14 +5,12 @@ import 'package:ontrain/controller/paymentController.dart';
 import 'package:ontrain/core/cancellation_policy.dart';
 import 'package:ontrain/data/object/booking.dart';
 import 'package:ontrain/data/object/dispute.dart';
-import 'package:ontrain/data/object/pt.dart';
 import 'package:ontrain/data/object/service_package.dart';
 import 'package:ontrain/data/object/time_slot.dart';
 import 'package:ontrain/data/enum/bookingStatus.dart';
 import 'package:ontrain/data/enum/cancelReason.dart';
 import 'package:ontrain/model/stateEnum.dart';
 import 'package:ontrain/repo/bookingRepository.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 class Bookingcontroller extends ChangeNotifier {
   final BookingRepository repository;

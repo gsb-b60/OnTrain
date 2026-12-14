@@ -1,19 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:ontrain/UI/favoriteBtn.dart';
-import 'package:ontrain/controller/authControlller.dart';
+import 'package:ontrain/UI/on_train_calendar.dart';
 import 'package:ontrain/controller/bookingController.dart';
-import 'package:ontrain/controller/calendarController.dart';
-import 'package:ontrain/controller/ptController.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
 import 'package:ontrain/core/constrants/app_size.dart';
 import 'package:ontrain/data/object/booking.dart';
 import 'package:ontrain/data/object/pt.dart';
-import 'package:ontrain/data/object/ptSession.dart';
 import 'package:ontrain/data/object/time_slot.dart';
-import 'package:ontrain/feature/book/yoursessionpage.dart';
 import 'package:provider/provider.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:table_calendar/table_calendar.dart';
 
 class BookingScreen extends StatefulWidget {
@@ -90,6 +85,7 @@ class _BookingScreenState extends State<BookingScreen> {
                         .fetchAvailableSlotsForPT(ptId: widget.pt.id, date: date);
                   },
                   onSlotTap: (slot) async {
+                    final bookingController = context.read<Bookingcontroller>();
                     final confirmed = await showDialog<bool>(
                       context: context,
                       builder: (context) => AlertDialog(
@@ -113,17 +109,17 @@ class _BookingScreenState extends State<BookingScreen> {
                         ],
                       ),
                     );
-                    if (confirmed != true || !mounted) return;
-                    final ok = await context
-                        .read<Bookingcontroller>()
-                        .createBookingFromSlot(slot.id);
-                    if (!mounted) return;
+                    if (confirmed != true || !context.mounted) return;
+                    final ok = await bookingController.createBookingFromSlot(
+                      slot.id,
+                    );
+                    if (!context.mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
                           ok
                               ? 'Session booked for ${DateFormat('HH:mm').format(slot.startAt)}'
-                              : 'Booking failed: ${context.read<Bookingcontroller>().error ?? 'unknown error'}',
+                              : 'Booking failed: ${bookingController.error ?? 'unknown error'}',
                         ),
                       ),
                     );
@@ -192,57 +188,12 @@ class _TableCalendarBookingState extends State<TableCalendarBooking> {
 
     return Column(
       children: [
-        TableCalendar(
-          eventLoader: (day) {
-            return widget.ptBookings
-                .where((session) => isSameDay(session.startAt, day))
-                .toList();
-          },
-          startingDayOfWeek: StartingDayOfWeek.monday,
-          weekNumbersVisible: true,
-          calendarStyle: CalendarStyle(
-            markerDecoration: BoxDecoration(
-              color: AppColors.aquaTeal,
-              shape: BoxShape.circle,
-            ),
-            markerSize: 6,
-            todayDecoration: BoxDecoration(
-              color: AppColors.mintLight,
-              shape: BoxShape.circle,
-            ),
-            selectedDecoration: BoxDecoration(
-              color: AppColors.aquaTeal,
-              shape: BoxShape.circle,
-            ),
-            defaultTextStyle: TextStyle(color: AppColors.black),
-            weekendTextStyle: TextStyle(color: AppColors.aquaTeal),
-            outsideTextStyle: TextStyle(color: Colors.grey),
-          ),
-          headerStyle: HeaderStyle(
-            formatButtonShowsNext: false,
-            formatButtonVisible: true,
-            titleCentered: true,
-            titleTextStyle: TextStyle(
-              color: AppColors.aquaTeal,
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-            ),
-            leftChevronIcon: Icon(
-              Icons.chevron_left,
-              color: AppColors.aquaTeal,
-            ),
-            rightChevronIcon: Icon(
-              Icons.chevron_right,
-              color: AppColors.aquaTeal,
-            ),
-            decoration: BoxDecoration(),
-          ),
+        OnTrainCalendar(
           focusedDay: _focusedDay,
-          firstDay: DateTime.utc(2010, 10, 16),
-          lastDay: DateTime.utc(2030, 3, 14),
-          headerVisible: true,
-          selectedDayPredicate: (day) => isSameDay(_selectedDay, day),
-          calendarFormat: _calendarFormat,
+          selectedDay: _selectedDay,
+          eventLoader: (day) => widget.ptBookings
+              .where((session) => isSameDay(session.startAt, day))
+              .toList(),
           onDaySelected: (selectedDay, focusedDay) {
             if (!isSameDay(_selectedDay, selectedDay)) {
               setState(() {
@@ -262,6 +213,7 @@ class _TableCalendarBookingState extends State<TableCalendarBooking> {
           onPageChanged: (focusedDay) {
             _focusedDay = focusedDay;
           },
+          calendarFormat: _calendarFormat,
         ),
         if (groupedSlots.isEmpty)
           Expanded(

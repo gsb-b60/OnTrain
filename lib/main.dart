@@ -1,6 +1,4 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:ontrain/controller/authControlller.dart';
 import 'package:ontrain/controller/bookingController.dart';
 import 'package:ontrain/controller/calendarController.dart';
@@ -10,12 +8,8 @@ import 'package:ontrain/controller/ptController.dart';
 import 'package:ontrain/controller/ptEarningsController.dart';
 import 'package:ontrain/controller/reviewController.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
-import 'package:ontrain/data/object/pt.dart';
 import 'package:ontrain/feature/PTDisplay/pt_earnings_page.dart';
 import 'package:ontrain/feature/auth/authGate.dart';
-import 'package:ontrain/feature/book/bookingScreen.dart';
-import 'package:ontrain/feature/auth/welcomeScreeen.dart';
-import 'package:ontrain/feature/auth/splashScreen.dart';
 import 'package:ontrain/repo/auth/authRepo.dart';
 import 'package:ontrain/repo/bookingRepository.dart';
 import 'package:ontrain/repo/earningsRepository.dart';
@@ -27,7 +21,6 @@ import 'package:ontrain/repo/ptRepository.dart';
 import 'package:ontrain/repo/reviewRepository.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:flutter_localization/flutter_localization.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -185,31 +178,5 @@ class MyApp extends StatelessWidget {
       home: AuthGateWay(),
       routes: {'/earnings': (context) => const PTEarningsPage()},
     );
-  }
-}
-
-class StartSplash extends StatefulWidget {
-  const StartSplash({super.key});
-
-  @override
-  State<StartSplash> createState() => _StartSplashState();
-}
-
-class _StartSplashState extends State<StartSplash> {
-  @override
-  void initState() {
-    super.initState();
-    Future.delayed(const Duration(milliseconds: 1000), () {
-      if (!mounted) return;
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (context) => WelcomeScreen()),
-      );
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return SplashScreen();
   }
 }

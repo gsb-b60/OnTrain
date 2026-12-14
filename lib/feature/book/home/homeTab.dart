@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:ontrain/UI/on_train_calendar.dart';
 import 'package:ontrain/controller/authControlller.dart';
 import 'package:ontrain/controller/notificationController.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
@@ -218,64 +219,12 @@ class _TableCalendarExState extends State<TableCalendarEx> {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        TableCalendar(
-          eventLoader: (day) {
-            if (ptSessions.any(
-              (session) => isSameDay(session.startTime, day),
-            )) {
-              return ptSessions
-                  .where((session) => isSameDay(session.startTime, day))
-                  .toList();
-            }
-
-            return [];
-          },
-
-          startingDayOfWeek: StartingDayOfWeek.monday,
-          weekNumbersVisible: true,
-          calendarStyle: CalendarStyle(
-            markerDecoration: BoxDecoration(
-              color: AppColors.aquaTeal,
-              shape: BoxShape.circle,
-            ),
-            markerSize: 6,
-            todayDecoration: BoxDecoration(
-              color: AppColors.mintLight,
-              shape: BoxShape.circle,
-            ),
-            selectedDecoration: BoxDecoration(
-              color: AppColors.aquaTeal,
-              shape: BoxShape.circle,
-            ),
-            defaultTextStyle: TextStyle(color: AppColors.black),
-            weekendTextStyle: TextStyle(color: AppColors.aquaTeal),
-            outsideTextStyle: TextStyle(color: Colors.grey),
-          ),
-          headerStyle: HeaderStyle(
-            formatButtonShowsNext: false,
-            formatButtonVisible: true,
-            titleCentered: true,
-            titleTextStyle: TextStyle(
-              color: AppColors.aquaTeal,
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-            ),
-            leftChevronIcon: Icon(
-              Icons.chevron_left,
-              color: AppColors.aquaTeal,
-            ),
-            rightChevronIcon: Icon(
-              Icons.chevron_right,
-              color: AppColors.aquaTeal,
-            ),
-            decoration: BoxDecoration(),
-          ),
-          headerVisible: true,
+        OnTrainCalendar(
           focusedDay: _focusedDay,
-          firstDay: DateTime.utc(2010, 10, 16),
-          lastDay: DateTime.utc(2030, 3, 14),
-          selectedDayPredicate: (day) => isSameDay(_selectedDay, day),
-          calendarFormat: _calendarFormat,
+          selectedDay: _selectedDay,
+          eventLoader: (day) => ptSessions
+              .where((session) => isSameDay(session.startTime, day))
+              .toList(),
           onDaySelected: (selectedDay, focusedDay) {
             if (!isSameDay(_selectedDay, selectedDay)) {
               setState(() {
@@ -294,6 +243,7 @@ class _TableCalendarExState extends State<TableCalendarEx> {
           onPageChanged: (focusedDay) {
             _focusedDay = focusedDay;
           },
+          calendarFormat: _calendarFormat,
         ),
         Expanded(
           child: Container(
