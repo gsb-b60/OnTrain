@@ -10,13 +10,13 @@ Flutter app for booking Personal Trainers (PTs). Clients browse PT profiles, boo
 - Active platforms: `android/`, `ios/`, `web/`, `windows/`, `macos/`, `linux/`
 - Default locale: `en` in `MaterialApp`; UI strings and most error messages mix English and Vietnamese
 - App ID/bundle: `com.example.ontrain` — still the placeholder ID tracked in issue #7
-- Entry point: `lib/main.dart` initializes Supabase, then `AuthGateWay` switches between `SignInScreen` and `HomePage` on auth-state changes
+- Entry point: `lib/main.dart` reads build-time config, initializes Supabase, then `AuthGateWay` switches between `SignInScreen` and `HomePage` on auth-state changes; a build without Supabase credentials starts on `ConfigErrorScreen`
 
 ## Common Commands
 
 ```bash
 flutter pub get                                   # Install dependencies
-flutter run                                       # Run on the connected device/emulator
+flutter run --dart-define-from-file=.env            # Run on the connected device/emulator
 flutter test                                      # Unit + widget tests (no Supabase needed)
 flutter test test/feature/ptlistpage_filter_test.dart   # One test file
 flutter test --name "search, specialty and filters combine"   # One test by name
@@ -33,6 +33,7 @@ dart run flutter_launcher_icons                   # Regenerate icons (config in 
 # E2E on a real Android device/emulator. Without E2E_EMAIL/E2E_PASSWORD the
 # happy-path case is skipped and the remaining sign-in checks still run.
 flutter test integration_test -d <device_id> \
+  --dart-define-from-file=.env \
   --dart-define=E2E_EMAIL=<email> --dart-define=E2E_PASSWORD=<password>
 
 # Screenshot tooling lives outside test/ so it never runs in CI. It writes
@@ -92,7 +93,7 @@ Controllers (`ChangeNotifierProvider`), constructed in dependency order:
 
 ## Supabase
 
-- Initialized at app start in `main.dart`; the project URL and publishable key are **hardcoded there** (issue #9 tracks moving/rotating them). No `--dart-define` configuration exists.
+- Initialized at app start in `main.dart` from `AppConfig.fromEnvironment` (`lib/core/config/app_config.dart`), which reads `SUPABASE_URL` / `SUPABASE_ANON_KEY` through `--dart-define` or `--dart-define-from-file=.env`. No URL or key is committed; a build without both values shows `ConfigErrorScreen`.
 - Tables queried by the app: `profiles`, `pt_profiles`, `bookings`, `service_packages`, `time_slots`, `payments`, `payouts`, `pt_earnings`, `reviews`, `favorites`, `notifications`, `disputes`, `platform_settings`.
 - RPCs: `create_booking`, `cancel_booking_with_fee`, `request_payout`.
 - `BookingRepository.fetchBookingByPTID` selects `*, pt_profiles!inner(*, profiles!inner(...)), profiles!inner(...)`; read that select before changing booking/client joins.
@@ -125,7 +126,7 @@ Controllers (`ChangeNotifierProvider`), constructed in dependency order:
 - `authControlller.dart` has a double-l typo in the filename (matches the import in `main.dart`).
 - `data/object/ptSession.dart` is an early calendar view model; `homeTab.dart` still uses it for demo events until the home calendar is backed by real bookings.
 - Several UI strings and most error messages are Vietnamese; `flutter_localization` is a dependency but `L10n/app_en.arb` is empty, so localization is not wired.
-- Release blockers are tracked in issues #7 (placeholder app ID + debug signing), #9 (hardcoded Supabase key, plaintext test credentials, repo hygiene) and #13 (initial schema exists only in `docs/live-schema.md`; committed migrations start at `0013`).
+- Release blockers are tracked in issues #7 (placeholder app ID + debug signing) and #13 (initial schema exists only in `docs/live-schema.md`; committed migrations start at `0013`). Test-account passwords are no longer stored in the repo; rotate them in Supabase if they were ever shared.
 
 ## Reading order for new contributors
 

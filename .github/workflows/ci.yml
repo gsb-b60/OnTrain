@@ -153,13 +153,29 @@ jobs:
 
       # Release builds are currently signed with the debug keystore, so no
       # signing secrets are needed here (tracked in issue #7).
+      #
+      # Runtime config comes from repository variables
+      # (Settings -> Secrets and variables -> Actions -> Variables). Without
+      # them the build still compiles, but the app boots into the setup screen.
       - name: Build Android APK
         if: matrix.target == 'android-apk'
-        run: flutter build apk --release
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+        run: >-
+          flutter build apk --release
+          --dart-define=SUPABASE_URL="$SUPABASE_URL"
+          --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
 
       - name: Build Web
         if: matrix.target == 'web'
-        run: flutter build web --release
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+        run: >-
+          flutter build web --release
+          --dart-define=SUPABASE_URL="$SUPABASE_URL"
+          --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4

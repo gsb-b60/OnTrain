@@ -1,6 +1,9 @@
 -- =============================================================
--- OnTrain Test Accounts & Data Setup
+-- OnTrain Test Accounts & Data Setup (local template)
 -- Run in Supabase SQL Editor to create test PT + Client + seed data
+--
+-- Never commit real credentials: replace <set-a-strong-password> below with
+-- a throwaway password you keep out of version control.
 -- =============================================================
 
 -- =============================================================
@@ -26,7 +29,7 @@ INSERT INTO auth.users (
     'authenticated',
     'authenticated',
     'pt1@test.com',
-    crypt('Test123456', gen_salt('bf')),
+    crypt('<set-a-strong-password>', gen_salt('bf')),
     now(),
     now(),
     now(),
@@ -55,7 +58,7 @@ INSERT INTO auth.users (
     'authenticated',
     'authenticated',
     'client1@test.com',
-    crypt('Test123456', gen_salt('bf')),
+    crypt('<set-a-strong-password>', gen_salt('bf')),
     now(),
     now(),
     now(),

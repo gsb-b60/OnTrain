@@ -54,9 +54,15 @@ jobs:
       # -d emulator-5554 pins the target: ubuntu runners also have Chrome
       # installed, and flutter would otherwise abort with "multiple devices
       # found" instead of picking the emulator.
+      # The app now reads SUPABASE_URL/SUPABASE_ANON_KEY at build time. This
+      # job is skipped on forks (and anywhere the repository variables are not
+      # configured) instead of running the suite against the setup screen.
       - name: Run sign-in E2E tests
+        if: ${{ vars.SUPABASE_URL != '' && vars.SUPABASE_ANON_KEY != '' }}
         uses: reactivecircus/android-emulator-runner@v2
         env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
           E2E_EMAIL: ${{ secrets.E2E_EMAIL }}
           E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
         with:
@@ -67,6 +73,8 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: >-
             flutter test integration_test -d emulator-5554 --ignore-timeouts
+            --dart-define=SUPABASE_URL="$SUPABASE_URL"
+            --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
             --dart-define=E2E_EMAIL="$E2E_EMAIL"
             --dart-define=E2E_PASSWORD="$E2E_PASSWORD"
             --reporter expanded

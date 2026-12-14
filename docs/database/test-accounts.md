@@ -1,28 +1,16 @@
 # Test Accounts
 
-Use these accounts for manual testing against the Supabase project. Passwords are hashed via Supabase Auth (not stored here).
+These accounts exist on the shared Supabase project for manual testing. **Passwords are not stored in this repository.** Ask the project owner for the current password (it is shared out of band), and rotate it in Supabase if it has ever been committed.
 
-## Client Accounts
+## Accounts
 
-| Email | Password | Role | Notes |
-|---|---|---|---|
-| `client1@test.com` | `Test123456` | `client` | Test client for booking flows |
-| `client2@test.com` | `Test123456` | `client` | Second client for multi-user tests |
-
-## PT (Personal Trainer) Accounts
-
-| Email | Password | Role | Notes |
-|---|---|---|---|
-| `pt1.ontrain@gmail.com` | `Test123456` | `pt` | Existing seeded PT (id: `11111111-1111-1111-1111-000000000001`) |
-| `pt2.ontrain@gmail.com` | `Test123456` | `pt` | Existing seeded PT |
-| `pt3.ontrain@gmail.com` | `Test123456` | `pt` | Existing seeded PT |
-| ... | ... | `pt` | 30+ seeded PT accounts (pt1 through pt36) |
-
-## Admin Account
-
-| Email | Password | Role | Notes |
-|---|---|---|---|
-| `admin@test.com` | `Test123456` | `admin` | Platform admin for moderation/dispute resolution |
+| Email | Role | Notes |
+|---|---|---|
+| `client1@test.com` | `client` | Test client for booking flows |
+| `client2@test.com` | `client` | Second client for multi-user tests |
+| `pt1.ontrain@gmail.com` | `pt` | Existing seeded PT (id: `11111111-1111-1111-1111-000000000001`) |
+| `pt2.ontrain@gmail.com` … `pt36.ontrain@gmail.com` | `pt` | 36 seeded PT accounts in total |
+| `admin@test.com` | `admin` | Platform admin for moderation/dispute resolution |
 
 ---
 
@@ -53,11 +41,12 @@ Use these accounts for manual testing against the Supabase project. Passwords ar
 
 ### Option 3: Via SQL (Bulk)
 ```sql
--- Run in Supabase SQL Editor
+-- Run in Supabase SQL Editor. Keep the password out of git: replace the
+-- placeholder below with a throwaway value you do not commit.
 INSERT INTO auth.users (id, email, encrypted_password, email_confirmed_at, role, created_at, updated_at)
 VALUES
-  (gen_random_uuid(), 'client1@test.com', crypt('Test123456', gen_salt('bf')), now(), 'authenticated', now(), now()),
-  (gen_random_uuid(), 'pt1@test.com', crypt('Test123456', gen_salt('bf')), now(), 'authenticated', now(), now());
+  (gen_random_uuid(), 'client1@test.com', crypt('<local-test-password>', gen_salt('bf')), now(), 'authenticated', now(), now()),
+  (gen_random_uuid(), 'pt1@test.com', crypt('<local-test-password>', gen_salt('bf')), now(), 'authenticated', now(), now());
 
 -- Then insert profiles
 INSERT INTO profiles (id, email, full_name, role, timezone, locale, is_verified)
@@ -69,6 +58,9 @@ FROM auth.users
 WHERE email IN ('client1@test.com', 'pt1@test.com');
 ```
 
+The full seed template (PT profile, service packages and time slots) is
+[`db-test-accounts.sql`](db-test-accounts.sql); it uses the same placeholder.
+
 ---
 
 ## Seeded Data Reference
@@ -79,7 +71,7 @@ The live database already contains 36 PT accounts:
 - All have corresponding `pt_profiles` rows with `status = 'active'`
 - Sample PT (id `11111111-1111-1111-1111-000000000001`):
   - `full_name`: "Nguyễn Văn Hùng"
-  - `headline`: "HLV Tang Co & Giảm Mỡ Chuyên Nghiệp"
+  - `headline`: "HLV Tăng Cơ & Giảm Mỡ Chuyên Nghiệp"
   - `city`: "Ho Chi Minh City"
   - `avg_rating`: 4.95
   - `total_reviews`: 38
