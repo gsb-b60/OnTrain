@@ -38,7 +38,6 @@ lib/
   data/
     enum/                    # UserRole, PTState, SessionState, ViewState
     object/                  # Domain models (PT, Booking, UserData, etc.)
-    datacreator.dart         # Mock/sample data for prototyping
   model/                     # Generic Result<T> + RepoError wrappers
   repo/                      # Supabase data access (auth/, ptRepository, bookingRepository)
     errorHandle/             # AuthException → RepoError translation (Vietnamese messages)
@@ -82,7 +81,7 @@ Controllers (`ChangeNotifierProvider`), constructed in dependency order:
 - Calendar uses `table_calendar`; styled with `AppColors.aquaTeal` (markers) and `AppColors.mintLight` (today highlight).
 - Specialty filtering matches the PT's `notes` ("Focus") field — there is no dedicated specialty column in the `PT` table. `filterBySpecialty(null)` clears it; the PT list shows an active-specialty chip (`PTListpage`).
 - `BookingScreen` renders an hour-slot grid for the selected day; tapping a free slot opens a confirm dialog and calls `Bookingcontroller.insertBooking(time)` (returns `Future<bool>`, guards null client/PT ids, surfaces failures via `error`). `YourSessionPage` now takes optional `booking`/`pt` params; `CancelAppoint` takes `bookingId`.
-- Session tabs (`sessionpage.dart`) filter the live `Bookingcontroller` lists (`completed`/`upcoming`/`cancelled`) and render the shared `StatusChip` from `lib/UI/statusChip.dart` — status labels come from the enum's `displayName`, never re-typed in widgets. Don't fall back to the mock `Get*List()` methods in `sessiondisplaynoti.dart`/`ptlistpagenoti.dart`.
+- Session tabs (`sessionpage.dart`) filter the live `Bookingcontroller` lists (`completed`/`upcoming`/`cancelled`) and render the shared `StatusChip` from `lib/UI/statusChip.dart` — status labels come from the enum's `displayName`, never re-typed in widgets.
 - Deprecated APIs are off limits: use `color.withValues(alpha:)` (not `withOpacity`) and `WidgetStateProperty` (not `MaterialStateProperty`). Don't add `print()` in shipped code (`avoid_print`). Async code must guard `BuildContext` with `mounted`/`context.mounted` after `await`.
 
 ## Supabase
@@ -96,14 +95,13 @@ Controllers (`ChangeNotifierProvider`), constructed in dependency order:
 
 - `lib/core/constrants/` is a misspelling of "constants" — kept for compatibility; do not create a parallel `constants/` folder.
 - `authControlller.dart` has a double-l typo in the filename (matches the import in `main.dart`).
-- `data/object/ptContrast.dart`, `data/object/ptReview.dart`, `data/object/ptSepecialties.dart`, `data/object/ptSession.dart` are early/WIP domain models.
-- `controller/specialtiesController.dart` is a near-empty stub.
+- `data/object/ptSession.dart` is an early/WIP domain model.
 - `lib/routes/` is a WIP placeholder.
 - `test/widget_test.dart` is the default Flutter counter test (boilerplate) — it imports `MyApp` but the app uses `AuthGateWay` and Supabase; it will fail without additional setup. Tests likely need a mocked Supabase client.
 - Several UI strings and most error messages are in Vietnamese; mixed with English throughout the codebase.
 - `flutter_localization` is in `pubspec.yaml` but `L10n/app_en.arb` is empty — localization is not yet wired.
-- Feature `book/` and feature `PTDisplay/` overlap: `book/searchPT/` has `ptlistpage.dart` and `filterpage.dart`; `feature/PTDisplay/` has its own `ptlistpage.dart` and `ptlistpagenoti.dart`. When editing PT list UIs, check both locations.
-- `flutter analyze` is at 0 errors / 0 warnings. The remaining `info`s are all `file_names` / `non_constant_identifier_names` lints on legacy WIP filenames (e.g., `authControlller.dart`, `welcomeScreeen.dart`, `bookingRepository.dart`) and dead model fields (`ptSepecialties.dart` `PTID`/`Notes`) — left as-is on purpose because renaming ripples across imports.
+- The PT list lives in `feature/PTDisplay/ptlistpage.dart`; its filter sheet is `feature/book/filterpage.dart` (there is no `book/searchPT/`).
+- `flutter analyze` is at 0 errors / 0 warnings. The remaining `info`s are `file_names` lints on legacy camelCase filenames (e.g., `authControlller.dart`, `bookingRepository.dart`, `homeTab.dart`) — left as-is on purpose because renaming ripples across imports.
 
 ## Reading order for new contributors
 

@@ -1,7 +1,6 @@
 import 'package:ontrain/core/cancellation_policy.dart';
 import 'package:ontrain/data/object/booking.dart';
 import 'package:ontrain/data/object/dispute.dart';
-import 'package:ontrain/data/object/payment.dart';
 import 'package:ontrain/data/object/pt.dart';
 import 'package:ontrain/data/object/service_package.dart';
 import 'package:ontrain/data/object/time_slot.dart';

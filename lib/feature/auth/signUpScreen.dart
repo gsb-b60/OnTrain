@@ -276,34 +276,8 @@ class SignupScreenState extends State<SignupScreen> {
                     SizedBox(height: 30),
                     Column(
                       children: [
-                        // Text("By continuing, you agree to"),
-                        // Text.rich(
-                        //   TextSpan(
-                        //     text: "Terms of Use",
-                        //     style: TextStyle(color: AppColors.aquaTeal),
-                        //     children: [
-                        //       TextSpan(
-                        //         text: " and ",
-                        //         style: TextStyle(color: AppColors.black),
-                        //       ),
-                        //       TextSpan(
-                        //         text: "Privacy Policy",
-                        //         style: TextStyle(color: AppColors.aquaTeal),
-                        //       ),
-                        //     ],
-                        //   ),
-                        // ),
                         GestureDetector(
-                          onTap: () => {
-                            // Navigator.push(
-                            //   context,
-                            //   MaterialPageRoute(
-                            //     builder: (context) => HomeScaff(),
-                            //   ),
-                            // ),
-                            signUp(),
-                          },
-
+                          onTap: () => signUp(),
                           child: Container(
                             decoration: BoxDecoration(
                               gradient: AppGradients.focus,
@@ -328,27 +302,6 @@ class SignupScreenState extends State<SignupScreen> {
                           ),
                         ),
                         Text("or sign up with"),
-                        // Row(
-                        //   mainAxisAlignment: MainAxisAlignment.center,
-                        //   children: [
-                        //     IconButton(
-                        //       onPressed: () {},
-                        //       icon: Icon(
-                        //         Icons.facebook,
-                        //         size: 40,
-                        //         color: AppColors.aquaTeal,
-                        //       ),
-                        //     ),
-                        //     IconButton(
-                        //       onPressed: () {},
-                        //       icon: Icon(
-                        //         Icons.g_mobiledata,
-                        //         size: 40,
-                        //         color: AppColors.aquaTeal,
-                        //       ),
-                        //     ),
-                        //   ],
-                        // ),
                         Text.rich(
                           TextSpan(
                             text: "Already have an account? ",

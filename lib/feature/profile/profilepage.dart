@@ -188,10 +188,10 @@ class ProfilePage extends StatelessWidget {
 }
 
 class SettingButton extends StatelessWidget {
-  IconData ico;
-  String title;
-  VoidCallback onCall;
-  SettingButton({
+  final IconData ico;
+  final String title;
+  final VoidCallback onCall;
+  const SettingButton({
     super.key,
     required this.ico,
     required this.title,

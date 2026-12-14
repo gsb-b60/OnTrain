@@ -17,9 +17,8 @@
 The project follows a layered architecture to separate concerns:
 
 1.  **Data Layer (`lib/data`):**
-    - **Models (`object/`):** Defines domain entities like `User`, `PT`, `PTSession`, `PTContrast` (Contract), etc.
+    - **Models (`object/`):** Defines domain entities like `User`, `PT`, `PTSession`, etc.
     - **Enums (`enum/`):** Defines application-specific enumerations like `UserRole`, `PTState`, `SessionState`.
-    - **Mock Data (`datacreator.dart`):** Provides sample data for development and testing.
 
 2.  **Repository Layer (`lib/repo`):**
     - Handles data fetching and persistence, primarily interacting with Supabase.
@@ -71,7 +70,7 @@ lib/
 - Supabase is used for backend services, with credentials initialized in `main.dart`.
 - Mock data is extensively used in `DataCreator` for UI prototyping.
 - Some features like "Specialties", "Records", and detailed "Review" logic appear to be in the early stages of implementation.
-- There are some minor typos in the codebase (e.g., `ptContrast` vs `PTContranst`, `constrants` vs `constants`) which should be addressed during refactoring.
+- There are some minor typos in the codebase (e.g., `constrants` vs `constants`) which should be addressed during refactoring.
 
 ## Getting Started
 To run the project:
