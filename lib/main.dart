@@ -7,9 +7,11 @@ import 'package:ontrain/controller/paymentController.dart';
 import 'package:ontrain/controller/ptController.dart';
 import 'package:ontrain/controller/ptEarningsController.dart';
 import 'package:ontrain/controller/reviewController.dart';
+import 'package:ontrain/core/config/app_config.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
 import 'package:ontrain/feature/PTDisplay/pt_earnings_page.dart';
 import 'package:ontrain/feature/auth/authGate.dart';
+import 'package:ontrain/feature/config/configErrorScreen.dart';
 import 'package:ontrain/repo/auth/authRepo.dart';
 import 'package:ontrain/repo/bookingRepository.dart';
 import 'package:ontrain/repo/earningsRepository.dart';
@@ -24,9 +26,18 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  const config = AppConfig.fromEnvironment;
+  if (!config.isConfigured) {
+    // Without credentials the auth client has no project to talk to; show
+    // setup instructions instead of starting an app that cannot sign in.
+    runApp(const MyApp(home: ConfigErrorScreen(config: config)));
+    return;
+  }
+
   await Supabase.initialize(
-    url: 'https://ctihmfzqfohihmsngcjl.supabase.co',
-    anonKey: 'sb_publishable_US5Qyssn7nDAUelzuMyKkQ_JyVQ5MCO',
+    url: config.supabaseUrl,
+    anonKey: config.supabaseAnonKey,
   );
 
   runApp(
@@ -161,7 +172,12 @@ Future<void> main() async {
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, this.home});
+
+  /// First screen. Defaults to the auth gateway; the startup configuration
+  /// check replaces it with the setup screen when credentials are missing.
+  final Widget? home;
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -175,7 +191,7 @@ class MyApp extends StatelessWidget {
           bodyMedium: TextStyle(fontSize: 14, color: Colors.black),
         ),
       ),
-      home: AuthGateWay(),
+      home: home ?? AuthGateWay(),
       routes: {'/earnings': (context) => const PTEarningsPage()},
     );
   }

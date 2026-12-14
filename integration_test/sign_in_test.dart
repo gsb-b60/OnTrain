@@ -9,8 +9,9 @@
 //
 // The happy-path test needs real credentials. Pass them at build time:
 //   flutter test integration_test -d emulator-5554 \
-//     --dart-define=E2E_EMAIL=client1@test.com \
-//     --dart-define=E2E_PASSWORD=Test123456
+//     --dart-define-from-file=.env \
+//     --dart-define=E2E_EMAIL=<seeded-test-account> \
+//     --dart-define=E2E_PASSWORD=<password-from-the-project-owner>
 //
 // When E2E_EMAIL / E2E_PASSWORD are not supplied the happy-path test is
 // skipped and the rest of the suite still runs.

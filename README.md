@@ -37,16 +37,26 @@ OnTrain connects fitness enthusiasts with certified Personal Trainers (PTs). Cli
 - Flutter 3.35.4 stable (Dart 3.9.2) and the toolchain for your target platform
 - A Supabase project with the OnTrain schema applied
 
-The app initializes Supabase with the project URL and publishable key hardcoded in `lib/main.dart`. To run against your own project, replace those two values (never commit a service-role key). The full schema is documented in [`docs/live-schema.md`](docs/live-schema.md); a fresh project currently needs that DDL applied manually because the versioned migrations in `supabase/migrations/` start at `0013` (tracked in issue #13). Supporting SQL and integration notes live in [`docs/database/`](docs/database/).
+### Configuration
+
+The app reads its Supabase credentials at build time; no project URL or key is committed. Copy the template and fill in your project values:
+
+```bash
+cp .env.example .env
+```
+
+`SUPABASE_URL` and `SUPABASE_ANON_KEY` can also be passed with `--dart-define`. A build without both values boots into a setup screen with these instructions. Use the publishable/anon key only — never ship a service-role key.
+
+The full schema is documented in [`docs/live-schema.md`](docs/live-schema.md); a fresh project currently needs that DDL applied manually because the versioned migrations in `supabase/migrations/` start at `0013` (tracked in issue #13). Supporting SQL and integration notes live in [`docs/database/`](docs/database/).
 
 ### Install and run
 
 ```bash
 flutter pub get
-flutter run
+flutter run --dart-define-from-file=.env
 ```
 
-Use `flutter devices` to list available targets and `flutter run -d <device_id>` to pick one.
+Use `flutter devices` to list available targets and `flutter run -d <device_id> --dart-define-from-file=.env` to pick one.
 
 ### Tests
 
@@ -60,6 +70,7 @@ End-to-end sign-in tests run on an Android device or emulator:
 
 ```bash
 flutter test integration_test -d emulator-5554 \
+  --dart-define-from-file=.env \
   --dart-define=E2E_EMAIL=<email> --dart-define=E2E_PASSWORD=<password>
 ```
 
@@ -80,7 +91,7 @@ flutter build apk --release
 flutter build web --release
 ```
 
-CI runs the analyzer (errors only), the test suite with coverage, a Postgres migration/function test, and Android/web builds. See [`.github/workflows/ci.yml`](.github/workflows/ci.yml) and [`.github/workflows/e2e.yml`](.github/workflows/e2e.yml).
+CI runs the analyzer (errors only), the test suite with coverage, a Postgres migration/function test, and Android/web builds. See [`.github/workflows/ci.yml`](.github/workflows/ci.yml) and [`.github/workflows/e2e.yml`](.github/workflows/e2e.yml). Builds and E2E tests read `SUPABASE_URL` / `SUPABASE_ANON_KEY` from repository variables; the E2E job is skipped when they are not configured.
 
 ## Project Structure
 
@@ -104,7 +115,7 @@ lib/
 The app is in active development and the core client and PT flows are functional. Remaining release blockers are tracked in the issue tracker:
 
 - **#7** — placeholder application ID (`com.example.ontrain`) and debug-keystore release signing
-- **#9** — hardcoded Supabase key, plaintext test credentials and repository hygiene
+- **#9** — repository hygiene is fixed; rotate the test-account passwords that were previously committed
 - **#13** — initial schema exists only in `docs/live-schema.md`; migrations start at `0013`
 
 Localization is not wired yet (`lib/L10n/app_en.arb` is empty), and UI strings currently mix English and Vietnamese.
