@@ -4,110 +4,134 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project: OnTrain
 
-Flutter mobile app for booking Personal Trainers (PTs). Users browse PT profiles, book training sessions, and manage schedules via a calendar view. Backend is Supabase (Auth + Postgres). State is managed with `provider` (`ChangeNotifier`).
+Flutter app for booking Personal Trainers (PTs). Clients browse PT profiles, book sessions, pay, review and dispute them; PTs manage their sessions, earnings and payouts. Backend is Supabase (Auth + Postgres + Realtime). State is managed with `provider` (`ChangeNotifier`).
 
-- SDK: Dart `^3.9.2`
-- Active platforms in tree: `android/`, `ios/`, `web/`, `windows/`, `macos/`, `linux/`
-- Default locale: `en`; UI strings are Vietnamese in places (errors, comments)
-- App ID/bundle: `com.example.ontrain` (see `android/app/build.gradle`)
+- SDK: Dart `^3.9.2`; CI pins Flutter `3.35.4` stable (`.github/workflows/ci.yml`)
+- Active platforms: `android/`, `ios/`, `web/`, `windows/`, `macos/`, `linux/`
+- Default locale: `en` in `MaterialApp`; UI strings and most error messages mix English and Vietnamese
+- App ID/bundle: `com.example.ontrain` — still the placeholder ID tracked in issue #7
+- Entry point: `lib/main.dart` initializes Supabase, then `AuthGateWay` switches between `SignInScreen` and `HomePage` on auth-state changes
 
 ## Common Commands
 
 ```bash
-flutter pub get            # Install dependencies
-flutter run                # Run on connected device/emulator
-flutter analyze            # Static analysis (uses flutter_lints via analysis_options.yaml)
-flutter test               # Run all tests in test/
-flutter test test/widget_test.dart   # Run a single test file
-flutter test --name "test name"      # Run a single test by name
-flutter build apk          # Build Android
-flutter build ios          # Build iOS
-dart run flutter_launcher_icons      # Regenerate app icons (configured in pubspec.yaml)
+flutter pub get                                   # Install dependencies
+flutter run                                       # Run on the connected device/emulator
+flutter test                                      # Unit + widget tests (no Supabase needed)
+flutter test test/feature/ptlistpage_filter_test.dart   # One test file
+flutter test --name "search, specialty and filters combine"   # One test by name
+flutter analyze                                   # Static analysis / lint entry point
+dart format .                                     # Format (CI check is advisory today)
+flutter build apk --release                       # Android build
+flutter build web --release                       # Web build
+dart run flutter_launcher_icons                   # Regenerate icons (config in pubspec.yaml)
 ```
 
-There is no separate lint task — `flutter analyze` is the lint entry point.
+### Integration and screenshot tests
+
+```bash
+# E2E on a real Android device/emulator. Without E2E_EMAIL/E2E_PASSWORD the
+# happy-path case is skipped and the remaining sign-in checks still run.
+flutter test integration_test -d <device_id> \
+  --dart-define=E2E_EMAIL=<email> --dart-define=E2E_PASSWORD=<password>
+
+# Screenshot tooling lives outside test/ so it never runs in CI. It writes
+# PNGs into docs/screenshots/ using the Flutter test renderer.
+flutter test tool/screenshots/status_chip_screenshots_test.dart
+```
+
+There is no separate lint task. CI runs `flutter analyze --no-fatal-infos --no-fatal-warnings` (fails on errors only), `flutter test --coverage`, a Postgres migration/function test, and Android/web builds.
 
 ## Architecture
 
-Layered structure under `lib/`. Controllers depend on repositories; repositories depend on Supabase; features consume controllers via `provider`. Dependencies are wired up in `main.dart` using `MultiProvider`.
+Layered structure under `lib/`. Controllers depend on repositories; repositories depend on Supabase; features consume controllers via `provider`. Dependencies are wired in `main.dart` using `MultiProvider`.
 
 ```
 lib/
-  main.dart                  # Supabase init + Provider tree composition
-  core/constrants/           # AppColors, AppGradients, AppSizes (note: typo "constrants")
+  main.dart                  # Supabase init + Provider tree composition + MaterialApp
+  core/
+    constrants/              # AppColors, AppGradients, AppSizes (note: typo "constrants")
+    cancellation_policy.dart # Free-cancel window / late / no-show fee calculation
   data/
-    enum/                    # UserRole, PTState, SessionState, ViewState
-    object/                  # Domain models (PT, Booking, UserData, etc.)
-  model/                     # Generic Result<T> + RepoError wrappers
-  repo/                      # Supabase data access (auth/, ptRepository, bookingRepository)
-    errorHandle/             # AuthException → RepoError translation (Vietnamese messages)
+    enum/                    # BookingStatus, PaymentStatus, PayoutStatus, ... (displayName lives here)
+    object/                  # Domain models (PT, Booking, Payment, Review, ...)
+  model/                     # Result<T>, RepoError, ViewState
+  repo/                      # Supabase data access
+    auth/                    # Authrepo
+    errorHandle/             # AuthException -> RepoError (Vietnamese messages)
   controller/                # ChangeNotifier-based state holders
-  feature/                   # UI screens grouped by domain
-    auth/                    # splash, welcome, signIn, signUp, authGate
-    book/                    # booking screen, calendar home, sessions, PT CV
-      home/                  # home page with TableCalendar
-      searchPT/              # PT list + filter
-      sessiondisplay/        # session list / detail
-    PTDisplay/               # PT list/grid pages (note: separate from book/searchPT)
-    profile/                 # user profile view/edit
-    specialties/             # PT specialties screen
-  UI/                        # Cross-feature shared widgets (HeaderBar, FavoriteIconBtn)
-  L10n/                      # Localization ARB files (currently empty app_en.arb)
-  routes/                    # Navigation routing (WIP)
+  feature/
+    auth/                    # authGate, signInScreen, signUpScreen
+    book/                    # booking, PT CV, filters, sessions, cancellation, review, dispute, notifications
+      home/                  # HomePage + HomeTab (calendar dashboard)
+      sessiondisplay/        # session list / tabs
+    PTDisplay/               # PT list and PT earnings page
+    profile/                 # profile view/edit
+    specialties/             # specialty picker
+  UI/                        # Shared widgets: HeaderBar, favoriteBtn, statusChip, on_train_calendar
+  L10n/app_en.arb            # Empty; localization is not wired yet
 ```
+
+There is no router package: screens are opened with `Navigator.push`, and `main.dart` declares one named route, `/earnings`.
 
 ### Provider tree (`main.dart`)
 
 Repositories (plain `Provider`):
-- `Authrepo`
-- `Ptrepository`
-- `BookingRepository`
+`Authrepo`, `Ptrepository`, `BookingRepository`, `PaymentRepository`, `EarningsRepository`, `PayoutRepository`, `NotificationRepository`, `ReviewRepository`, `FavoriteRepository`.
 
 Controllers (`ChangeNotifierProvider`), constructed in dependency order:
-1. `AuthController(repo)` — manages `signIn`/`signUp`/`signOut`, fetches `UserData` from the `profile` table, exposes `ViewState` (`idle`/`loading`/`success`/`error`)
-2. `Calendarcontroller` — calendar focus + bookings-for-selected-date filter (uses `table_calendar`'s `isSameDay`)
-3. `Bookingcontroller(repo, authController, calendarController)` — fetches/inserts bookings, tracks `_ptID` for the currently viewed PT
-4. `PTController(repo, authController, bookingController)` — list, search (`filterByName`/`clearFilter`), specialty filter (`filterBySpecialty`/`currentSpecialty`), favorite toggle, selected PT; calls `initController()` on creation which preloads PTs
 
-`AuthGateWay` (root widget) listens to `Supabase.instance.client.auth.onAuthStateChange` and switches between `SignInScreen` and `HomePage`.
-
-### Key conventions
-
-- All UI must use `AppColors` and `AppGradients` from `lib/core/constrants/app_colors.dart`. Primary brand: `aquaTeal` (#50C9C3). Primary buttons use `AppGradients.focus`. Headers use `AppGradients.brand` or solid `aquaTeal`. See `designPrinciple.md` for the full design system.
-- Sizes from `lib/core/constrants/app_size.dart` — `AppSizes.padding` (16), `radius` (12), `semiLarge` (24), `large` (32).
-- Repository return type: `Future<Result<T>>` (see `lib/model/result.dart`). `Result<T>` has `data`/`error`, with `isSuccess`/`isError` getters. Repositories map Supabase errors to `RepoError` (see `repo/errorHandle/authErrorHandle.dart` for auth-specific mapping).
-- Domain models use `fromMap` / `toMap` factories for Supabase JSON interop (e.g., `Booking.fromMap`, `PT.fromMap`).
-- Shared widgets live in `lib/UI/` (e.g., `HeaderBar`, `FavoriteIconBtn`).
-- Calendar uses `table_calendar`; styled with `AppColors.aquaTeal` (markers) and `AppColors.mintLight` (today highlight).
-- Specialty filtering matches the PT's `notes` ("Focus") field — there is no dedicated specialty column in the `PT` table. `filterBySpecialty(null)` clears it; the PT list shows an active-specialty chip (`PTListpage`).
-- `BookingScreen` renders an hour-slot grid for the selected day; tapping a free slot opens a confirm dialog and calls `Bookingcontroller.insertBooking(time)` (returns `Future<bool>`, guards null client/PT ids, surfaces failures via `error`). `YourSessionPage` now takes optional `booking`/`pt` params; `CancelAppoint` takes `bookingId`.
-- Session tabs (`sessionpage.dart`) filter the live `Bookingcontroller` lists (`completed`/`upcoming`/`cancelled`) and render the shared `StatusChip` from `lib/UI/statusChip.dart` — status labels come from the enum's `displayName`, never re-typed in widgets.
-- Deprecated APIs are off limits: use `color.withValues(alpha:)` (not `withOpacity`) and `WidgetStateProperty` (not `MaterialStateProperty`). Don't add `print()` in shipped code (`avoid_print`). Async code must guard `BuildContext` with `mounted`/`context.mounted` after `await`.
+1. `AuthController(repo)` — `signIn`/`signUp`/`signOut`, fetches `UserData` from `profiles`, exposes `ViewState` (`idle`/`loading`/`success`/`error`)
+2. `Calendarcontroller()` — calendar focus + bookings-for-selected-date filter (uses `table_calendar`'s `isSameDay`)
+3. `Paymentcontroller(repository, authController)` — payment records for bookings
+4. `Bookingcontroller(repository, authController, calendarController, paymentController)` — fetches slots/bookings, creates bookings and held payments, cancels with fee
+5. `PTEarningsController(earningsRepository, payoutRepository, authController)` — balances, earnings history, payouts
+6. `NotificationController(repository, authController)` — list, unread badge, realtime subscription
+7. `ReviewController(repository, authController)` — PT reviews
+8. `PTController(repo, favoriteRepository, authController, bookingController)` — paginated list, name search, specialty + advanced filters, favorites, selected PT; calls `initController()` on creation
 
 ## Supabase
 
-- Initialized at app start in `main.dart` — URL and `anonKey` are **hardcoded there** (commit-worthy, low-privilege anon key, but be aware they ship in the binary).
-- Tables touched: `profile` (auth user profile rows, keyed by `auth.users.id`), `PT`, `Booking`.
-- `BookingRepository.fetchBookingByPTID` joins `*, PT(*), client(*)`. `Authrepo.getCurrentUser` does `.from("profile").select().eq('id', user.id).single()`.
-- `Authrepo.signUp` inserts into `profile` with `role: role.dbValue` (i.e., `"Client"` or `"PT"`).
+- Initialized at app start in `main.dart`; the project URL and publishable key are **hardcoded there** (issue #9 tracks moving/rotating them). No `--dart-define` configuration exists.
+- Tables queried by the app: `profiles`, `pt_profiles`, `bookings`, `service_packages`, `time_slots`, `payments`, `payouts`, `pt_earnings`, `reviews`, `favorites`, `notifications`, `disputes`, `platform_settings`.
+- RPCs: `create_booking`, `cancel_booking_with_fee`, `request_payout`.
+- `BookingRepository.fetchBookingByPTID` selects `*, pt_profiles!inner(*, profiles!inner(...)), profiles!inner(...)`; read that select before changing booking/client joins.
+- `Ptrepository.getPTsWithLimit` filters `pt_profiles.status = 'active'` and joins the owner row through `profiles!pt_profiles_id_fkey`.
+- `Authrepo.getCurrentUser` does `.from('profiles').select().eq('id', user.id).single()`; `Authrepo.signUp` inserts `profiles` with `role: role.dbValue` (`"Client"` or `"PT"`).
+
+## Key conventions
+
+- All UI must use `AppColors` / `AppGradients` from `lib/core/constrants/app_colors.dart` and sizes from `app_size.dart`. Primary brand is `aquaTeal` (#50C9C3); see `designPrinciple.md`.
+- Repository return type is `Future<Result<T>>` (see `lib/model/result.dart`), with `data`/`error` and `isSuccess`/`isError`. A null payload is a successful `Result` for void writes. Map Supabase errors to `RepoError` (`repo/errorHandle/authErrorHandle.dart` for auth).
+- Domain models use `fromMap` / `toMap` for Supabase JSON interop.
+- Status labels come from the enum's `displayName` and are rendered through the shared `StatusChip`/`StatusIcon` in `lib/UI/statusChip.dart`; never re-type status strings in widgets.
+- Shared widgets live in `lib/UI/`; the calendar shell is `lib/UI/on_train_calendar.dart` and is used by both `HomeTab` and `BookingScreen`.
+- Specialty filtering matches `PT.bio` or `PT.headline` (there is no specialty column on `pt_profiles`); name search matches `fullName` or `headline`. `filterBySpecialty(null)` clears the specialty; the PT list shows an active-specialty chip.
+- The PT list lives in `feature/PTDisplay/ptlistpage.dart`; its filter page is `feature/book/filterpage.dart` and returns a `PTFilter`.
+- `BookingScreen` renders an hour-slot grid; booking writes go through `Bookingcontroller.createBooking` / `insertBooking` and the `create_booking` RPC. `CancelAppoint` takes a `bookingId` and calls `cancelBookingWithFee`, which delegates fee calculation to the RPC (mirrored by `core/cancellation_policy.dart` for previews/tests).
+- Session tabs (`sessionpage.dart`) filter the live `Bookingcontroller` lists (`completed`/`upcoming`/`cancelled`/`disputed`/`noShow`).
+- Deprecated APIs are off limits: use `color.withValues(alpha:)` (not `withOpacity`) and `WidgetStateProperty` (not `MaterialStateProperty`). No `print()` in shipped code (`avoid_print`). Guard `BuildContext` with `mounted`/`context.mounted` after `await`.
+
+## Testing
+
+- `test/` holds the 169-test unit/widget suite; it uses the fakes/mocks in `test/test_utils/` and does not need a live Supabase project.
+- `integration_test/sign_in_test.dart` boots the real app and needs a device and, for the happy path, real credentials.
+- `tool/screenshots/*_test.dart` are local documentation tools that render widgets and write before/after PNGs to `docs/screenshots/`. Keep new ones outside `test/` so CI does not run them.
+- Analyzer state at the time of writing: 0 errors, 0 warnings, 41 `file_names`/deprecation infos. These are pre-existing; CI does not fail on them.
 
 ## Known issues / things to know
 
 - `lib/core/constrants/` is a misspelling of "constants" — kept for compatibility; do not create a parallel `constants/` folder.
 - `authControlller.dart` has a double-l typo in the filename (matches the import in `main.dart`).
-- `data/object/ptSession.dart` is an early/WIP domain model.
-- `lib/routes/` is a WIP placeholder.
-- `test/widget_test.dart` is the default Flutter counter test (boilerplate) — it imports `MyApp` but the app uses `AuthGateWay` and Supabase; it will fail without additional setup. Tests likely need a mocked Supabase client.
-- Several UI strings and most error messages are in Vietnamese; mixed with English throughout the codebase.
-- `flutter_localization` is in `pubspec.yaml` but `L10n/app_en.arb` is empty — localization is not yet wired.
-- The PT list lives in `feature/PTDisplay/ptlistpage.dart`; its filter sheet is `feature/book/filterpage.dart` (there is no `book/searchPT/`).
-- `flutter analyze` is at 0 errors / 0 warnings. The remaining `info`s are `file_names` lints on legacy camelCase filenames (e.g., `authControlller.dart`, `bookingRepository.dart`, `homeTab.dart`) — left as-is on purpose because renaming ripples across imports.
+- `data/object/ptSession.dart` is an early calendar view model; `homeTab.dart` still uses it for demo events until the home calendar is backed by real bookings.
+- Several UI strings and most error messages are Vietnamese; `flutter_localization` is a dependency but `L10n/app_en.arb` is empty, so localization is not wired.
+- Release blockers are tracked in issues #7 (placeholder app ID + debug signing), #9 (hardcoded Supabase key, plaintext test credentials, repo hygiene) and #13 (initial schema exists only in `docs/live-schema.md`; committed migrations start at `0013`).
 
 ## Reading order for new contributors
 
-1. `lib/main.dart` — Provider wiring and Supabase init
+1. `lib/main.dart` — Supabase init, Provider wiring, named route
 2. `lib/model/result.dart` and `lib/model/error.dart` — error envelope
 3. `lib/feature/auth/authGate.dart` — auth-driven routing
-4. One repository (e.g., `repo/auth/authRepo.dart`) + its controller (`controller/authControlller.dart`)
+4. One repository (e.g. `repo/auth/authRepo.dart`) + its controller (`controller/authControlller.dart`)
 5. `lib/core/constrants/app_colors.dart` + `designPrinciple.md` — visual language
-6. A representative feature screen (e.g., `lib/feature/book/home/homepage.dart`)
+6. A representative feature screen (e.g. `lib/feature/book/home/homepage.dart`)

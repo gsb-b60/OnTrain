@@ -46,4 +46,5 @@
 - [ ] No generated/build output committed (`build/`, `android/build/`, `.dart_tool/`)
 - [ ] New/changed public widgets documented or self-explanatory
 - [ ] Migrations included if schema changed (`supabase/migrations/`)
+- [ ] `README.md` / `CLAUDE.md` updated if commands, paths, tables or architecture changed
 - [ ] Breaking changes described above and in the PR title (`!:` prefix if applicable)
