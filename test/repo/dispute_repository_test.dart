@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
 import 'package:ontrain/repo/bookingRepository.dart';
+import 'package:ontrain/repo/disputeRepository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../test_utils/fake_supabase.dart';
@@ -24,7 +25,7 @@ void main() {
     final client = MockSupabaseClient();
     when(client.from('disputes')).thenAnswer((_) => query);
 
-    final repository = BookingRepository(supabaseClient: client);
+    final repository = DisputeRepository(supabaseClient: client);
     final result = await repository.fetchDisputesByUser('client-1');
 
     expect(result.isSuccess, isTrue);
@@ -44,10 +45,24 @@ void main() {
     final client = MockSupabaseClient();
     when(client.from('disputes')).thenAnswer((_) => query);
 
-    final repository = BookingRepository(supabaseClient: client);
+    final repository = DisputeRepository(supabaseClient: client);
     final result = await repository.fetchDisputesByUser('client-1');
 
     expect(result.isError, isTrue);
     expect(result.error!.message, contains('raised_by'));
+  });
+
+  test('BookingRepository keeps forwarding dispute queries', () async {
+    final rows = <Map<String, dynamic>>[_disputeRow()];
+    final filter = FakePostgrestFilterBuilder<PostgrestList>(rows);
+    final query = FakeSupabaseQueryBuilder(filter);
+    final client = MockSupabaseClient();
+    when(client.from('disputes')).thenAnswer((_) => query);
+
+    final repository = BookingRepository(supabaseClient: client);
+    final result = await repository.fetchDisputesByUser('client-1');
+
+    expect(result.isSuccess, isTrue);
+    expect(result.data!.single.id, 'dispute-1');
   });
 }
