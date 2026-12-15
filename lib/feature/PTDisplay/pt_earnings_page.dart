@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:ontrain/UI/statusChip.dart';
 import 'package:ontrain/controller/ptEarningsController.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
-import 'package:ontrain/core/constrants/app_size.dart';
-import 'package:ontrain/data/object/payout.dart';
-import 'package:ontrain/data/object/pt_earnings.dart';
+import 'package:ontrain/feature/PTDisplay/widgets/earnings_balance_card.dart';
+import 'package:ontrain/feature/PTDisplay/widgets/earnings_empty_state.dart';
+import 'package:ontrain/feature/PTDisplay/widgets/earnings_section_header.dart';
+import 'package:ontrain/feature/PTDisplay/widgets/earnings_tile.dart';
+import 'package:ontrain/feature/PTDisplay/widgets/payout_request_dialog.dart';
+import 'package:ontrain/feature/PTDisplay/widgets/payout_tile.dart';
 import 'package:ontrain/model/stateEnum.dart';
 import 'package:provider/provider.dart';
 
@@ -83,7 +85,7 @@ class _PTEarningsPageState extends State<PTEarningsPage> {
                         mainAxisAlignment: MainAxisAlignment.end,
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          _BalanceCard(
+                          EarningsBalanceCard(
                             label: 'Available Balance',
                             amount: controller.availableBalance,
                             color: AppColors.aquaTeal,
@@ -92,7 +94,7 @@ class _PTEarningsPageState extends State<PTEarningsPage> {
                           Row(
                             children: [
                               Expanded(
-                                child: _BalanceCard(
+                                child: EarningsBalanceCard(
                                   label: 'Pending',
                                   amount: controller.pendingBalance,
                                   color: Colors.orange,
@@ -100,7 +102,7 @@ class _PTEarningsPageState extends State<PTEarningsPage> {
                               ),
                               const SizedBox(width: 12),
                               Expanded(
-                                child: _BalanceCard(
+                                child: EarningsBalanceCard(
                                   label: 'Paid Out',
                                   amount: controller.paidOutBalance,
                                   color: Colors.grey,
@@ -160,12 +162,12 @@ class _PTEarningsPageState extends State<PTEarningsPage> {
                               ],
                             ),
                           ),
-                        _SectionHeader(
+                        EarningsSectionHeader(
                           title: 'Earnings History',
                           count: controller.earningsHistory.length,
                         ),
                         if (controller.earningsHistory.isEmpty)
-                          _EmptyState(message: 'No earnings yet')
+                          const EarningsEmptyState(message: 'No earnings yet')
                         else
                           ListView.builder(
                             shrinkWrap: true,
@@ -173,16 +175,18 @@ class _PTEarningsPageState extends State<PTEarningsPage> {
                             itemCount: controller.earningsHistory.length,
                             itemBuilder: (context, index) {
                               final earning = controller.earningsHistory[index];
-                              return _EarningsTile(earning: earning);
+                              return EarningsTile(earning: earning);
                             },
                           ),
                         const SizedBox(height: 24),
-                        _SectionHeader(
+                        EarningsSectionHeader(
                           title: 'Payout History',
                           count: controller.payoutHistory.length,
                         ),
                         if (controller.payoutHistory.isEmpty)
-                          _EmptyState(message: 'No payouts requested yet')
+                          const EarningsEmptyState(
+                            message: 'No payouts requested yet',
+                          )
                         else
                           ListView.builder(
                             shrinkWrap: true,
@@ -190,7 +194,7 @@ class _PTEarningsPageState extends State<PTEarningsPage> {
                             itemCount: controller.payoutHistory.length,
                             itemBuilder: (context, index) {
                               final payout = controller.payoutHistory[index];
-                              return _PayoutTile(payout: payout);
+                              return PayoutTile(payout: payout);
                             },
                           ),
                       ],
@@ -209,261 +213,15 @@ class _PTEarningsPageState extends State<PTEarningsPage> {
     BuildContext context,
     PTEarningsController controller,
   ) {
-    showDialog(
+    showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Request Payout'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Available: ${NumberFormat('#,###').format(controller.availableBalance)} VND',
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-            Text(
-              'Min: ${NumberFormat('#,###').format(controller.minPayoutAmount)} VND',
-              style: TextStyle(color: AppColors.gray700),
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'The full available balance will be requested and paid to the '
-              'bank account saved in your PT profile.',
-            ),
-            if (controller.error != null && controller.state == ViewState.error)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text(
-                  controller.error!,
-                  style: const TextStyle(color: Colors.red, fontSize: 12),
-                ),
-              ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () async {
-              Navigator.pop(context);
-              await controller.requestPayout();
-            },
-            child: const Text('Request'),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _BalanceCard extends StatelessWidget {
-  const _BalanceCard({
-    required this.label,
-    required this.amount,
-    required this.color,
-  });
-
-  final String label;
-  final int amount;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.light,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: TextStyle(
-              color: color,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            '${NumberFormat('#,###').format(amount)} VND',
-            style: TextStyle(
-              color: color,
-              fontSize: AppSizes.semiLarge,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({required this.title, required this.count});
-
-  final String title;
-  final int count;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            title,
-            style: TextStyle(
-              color: AppColors.aquaTeal,
-              fontSize: AppSizes.medium,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: AppColors.aquaTeal.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text(
-              '$count',
-              style: const TextStyle(
-                color: AppColors.aquaTeal,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _EmptyState extends StatelessWidget {
-  const _EmptyState({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(32),
-      child: Center(
-        child: Text(
-          message,
-          style: TextStyle(color: AppColors.gray500, fontSize: 16),
-        ),
-      ),
-    );
-  }
-}
-
-class _EarningsTile extends StatelessWidget {
-  const _EarningsTile({required this.earning});
-
-  final PTEarnings earning;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: ListTile(
-        leading: StatusIcon(
-          color: earning.status.color,
-          icon: earning.status.icon,
-        ),
-        title: Text(
-          'Booking: ${earning.bookingId.substring(0, 8)}...',
-          style: const TextStyle(fontWeight: FontWeight.w600),
-        ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 4),
-            Text(
-              'Gross: ${NumberFormat('#,###').format(earning.amountCents)} VND',
-              style: const TextStyle(fontSize: 12),
-            ),
-            Text(
-              'Net: ${NumberFormat('#,###').format(earning.netAmountCents)} VND',
-              style: TextStyle(
-                color: AppColors.aquaTeal,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            if (earning.createdAt != null)
-              Text(
-                DateFormat('dd/MM/yyyy HH:mm').format(earning.createdAt!),
-                style: TextStyle(color: AppColors.gray500, fontSize: 11),
-              ),
-          ],
-        ),
-        trailing: StatusChip(
-          label: earning.status.displayName,
-          color: earning.status.color,
-        ),
-      ),
-    );
-  }
-}
-
-class _PayoutTile extends StatelessWidget {
-  const _PayoutTile({required this.payout});
-
-  final Payout payout;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: ListTile(
-        leading: StatusIcon(
-          color: payout.status.color,
-          icon: payout.status.icon,
-        ),
-        title: Text(
-          '${NumberFormat('#,###').format(payout.amountCents)} VND',
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-        ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const SizedBox(height: 4),
-            Text(payout.bankName, style: const TextStyle(fontSize: 12)),
-            if (payout.requestedAt != null)
-              Text(
-                'Requested: ${DateFormat('dd/MM/yyyy HH:mm').format(payout.requestedAt!)}',
-                style: TextStyle(color: AppColors.gray500, fontSize: 11),
-              ),
-            if (payout.processedAt != null)
-              Text(
-                'Processed: ${DateFormat('dd/MM/yyyy HH:mm').format(payout.processedAt!)}',
-                style: TextStyle(color: AppColors.aquaTeal, fontSize: 11),
-              ),
-            if (payout.failureReason != null)
-              Text(
-                'Failed: ${payout.failureReason}',
-                style: const TextStyle(color: Colors.red, fontSize: 11),
-              ),
-          ],
-        ),
-        trailing: StatusChip(
-          label: payout.status.displayName,
-          color: payout.status.color,
-        ),
+      builder: (context) => PayoutRequestDialog(
+        availableBalance: controller.availableBalance,
+        minPayoutAmount: controller.minPayoutAmount,
+        error: controller.state == ViewState.error ? controller.error : null,
+        onRequestPayout: () async {
+          await controller.requestPayout();
+        },
       ),
     );
   }
