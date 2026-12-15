@@ -151,8 +151,9 @@ jobs:
         if: matrix.target == 'android-apk'
         run: yes | flutter doctor --android-licenses || true
 
-      # Release builds are currently signed with the debug keystore, so no
-      # signing secrets are needed here (tracked in issue #7).
+      # Release artifacts are signed with the debug keystore unless an upload
+      # key is configured in android/key.properties (not present on CI). This
+      # keeps PR builds working; store uploads need the real key (issue #7).
       #
       # Runtime config comes from repository variables
       # (Settings -> Secrets and variables -> Actions -> Variables). Without

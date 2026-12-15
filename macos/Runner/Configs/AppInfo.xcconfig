@@ -8,7 +8,7 @@
 PRODUCT_NAME = ontrain
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.example.ontrain
+PRODUCT_BUNDLE_IDENTIFIER = com.gsb.ontrain
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2025 com.example. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2025 GSB. All rights reserved.
