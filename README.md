@@ -88,8 +88,26 @@ flutter test tool/screenshots/status_chip_screenshots_test.dart
 flutter analyze
 dart format .
 flutter build apk --release
+flutter build appbundle --release
 flutter build web --release
 ```
+
+### Release builds and signing
+
+The application ID / bundle ID is `com.gsb.ontrain` on Android, iOS, macOS and Linux. Android release builds read the upload key from `android/key.properties`:
+
+```bash
+keytool -genkeypair -v -keystore android/upload-keystore.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000
+
+cp android/key.properties.example android/key.properties
+# edit android/key.properties with the passwords you entered above
+
+flutter build appbundle --release --dart-define-from-file=.env
+```
+
+`storeFile` in `key.properties` is resolved relative to `android/` unless it is an absolute path. Keep `upload-keystore.jks` and its passwords out of git (they are gitignored) and back them up somewhere safe — losing the upload key blocks updates to an existing Play listing.
+
+When `android/key.properties` is missing, Gradle falls back to the debug keystore and prints a warning, so local and CI builds still work; an artifact signed that way cannot be uploaded to Google Play. iOS builds additionally need a development team selected in Xcode; the bundle ID is already `com.gsb.ontrain`.
 
 CI runs the analyzer (errors only), the test suite with coverage, a Postgres migration/function test, and Android/web builds. See [`.github/workflows/ci.yml`](.github/workflows/ci.yml) and [`.github/workflows/e2e.yml`](.github/workflows/e2e.yml). Builds and E2E tests read `SUPABASE_URL` / `SUPABASE_ANON_KEY` from repository variables; the E2E job is skipped when they are not configured.
 
@@ -114,7 +132,7 @@ lib/
 
 The app is in active development and the core client and PT flows are functional. Remaining release blockers are tracked in the issue tracker:
 
-- **#7** — placeholder application ID (`com.example.ontrain`) and debug-keystore release signing
+- **#7** — application ID is now `com.gsb.ontrain`; release signing reads `android/key.properties`, so the upload keystore still needs to be created before publishing (see [Release builds and signing](#release-builds-and-signing))
 - **#9** — repository hygiene is fixed; rotate the test-account passwords that were previously committed
 - **#13** — initial schema exists only in `docs/live-schema.md`; migrations start at `0013`
 

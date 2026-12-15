@@ -9,7 +9,7 @@ Flutter app for booking Personal Trainers (PTs). Clients browse PT profiles, boo
 - SDK: Dart `^3.9.2`; CI pins Flutter `3.35.4` stable (`.github/workflows/ci.yml`)
 - Active platforms: `android/`, `ios/`, `web/`, `windows/`, `macos/`, `linux/`
 - Default locale: `en` in `MaterialApp`; UI strings and most error messages mix English and Vietnamese
-- App ID/bundle: `com.example.ontrain` — still the placeholder ID tracked in issue #7
+- App ID/bundle: `com.gsb.ontrain` on all platforms; Android release signing reads the gitignored `android/key.properties` (falls back to the debug keystore with a warning when absent, so store uploads need the real key)
 - Entry point: `lib/main.dart` reads build-time config, initializes Supabase, then `AuthGateWay` switches between `SignInScreen` and `HomePage` on auth-state changes; a build without Supabase credentials starts on `ConfigErrorScreen`
 
 ## Common Commands
