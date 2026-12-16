@@ -70,7 +70,7 @@ lib/
     profile/                 # profile view/edit
     specialties/             # specialty picker
   UI/                        # Shared widgets: HeaderBar, favoriteBtn, statusChip, on_train_calendar
-  L10n/app_en.arb            # Empty; localization is not wired yet
+  L10n/                      # English/Vietnamese ARB catalogs and generated localizations
 ```
 
 There is no router package: screens are opened with `Navigator.push`, and `main.dart` declares one named route, `/earnings`.
@@ -127,7 +127,7 @@ Controllers (`ChangeNotifierProvider`), constructed in dependency order:
 - `lib/core/constrants/` is a misspelling of "constants" — kept for compatibility; do not create a parallel `constants/` folder.
 - `authControlller.dart` has a double-l typo in the filename (matches the import in `main.dart`).
 - `data/object/ptSession.dart` is an early calendar view model; `homeTab.dart` still uses it for demo events until the home calendar is backed by real bookings.
-- Several UI strings and most error messages are Vietnamese; `flutter_localization` is a dependency but `L10n/app_en.arb` is empty, so localization is not wired.
+- UI localization is wired through `lib/L10n/` and `l10n.yaml`; English and Vietnamese catalogs are generated into committed `app_localizations*.dart` files. Use `context.l10n` in widgets and keep repository/controller error contracts stable unless a UI translation is explicitly required.
 - Release blockers are tracked in issues #7 (placeholder app ID + debug signing) and #13 (initial schema exists only in `docs/live-schema.md`; committed migrations start at `0013`). Test-account passwords are no longer stored in the repo; rotate them in Supabase if they were ever shared.
 
 ## Reading order for new contributors

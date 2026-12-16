@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ontrain/L10n/l10n.dart';
 import 'package:ontrain/controller/reviewController.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
 import 'package:ontrain/core/constrants/app_size.dart';
@@ -9,7 +10,7 @@ class ReviewPage extends StatefulWidget {
     super.key,
     required this.bookingId,
     required this.ptId,
-    this.ptName = 'Personal Trainer',
+    this.ptName = '',
   });
 
   final String bookingId;
@@ -32,10 +33,11 @@ class _ReviewPageState extends State<ReviewPage> {
   }
 
   Future<void> _submitReview() async {
+    final l10n = context.l10n;
     if (_selectedRating == 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select a rating')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.reviewSelectRating)));
       return;
     }
 
@@ -58,7 +60,7 @@ class _ReviewPageState extends State<ReviewPage> {
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(reviewController.error ?? 'Failed to submit review'),
+          content: Text(reviewController.error ?? l10n.reviewFailed),
           backgroundColor: Colors.red,
         ),
       );
@@ -68,19 +70,20 @@ class _ReviewPageState extends State<ReviewPage> {
   }
 
   void _showThankYouDialog() {
+    final l10n = context.l10n;
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
-        title: const Text('Thank You!'),
-        content: const Text('Your review has been submitted successfully.'),
+        title: Text(l10n.reviewThankYouTitle),
+        content: Text(l10n.reviewThankYouBody),
         actions: [
           TextButton(
             onPressed: () {
               Navigator.pop(context); // Close dialog
               Navigator.pop(context, true); // Return true to previous screen
             },
-            child: const Text('OK'),
+            child: Text(l10n.reviewOk),
           ),
         ],
       ),
@@ -89,6 +92,10 @@ class _ReviewPageState extends State<ReviewPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final ptName = widget.ptName.isEmpty
+        ? l10n.commonPersonalTrainer
+        : widget.ptName;
     return Scaffold(
       body: Column(
         children: [
@@ -99,9 +106,9 @@ class _ReviewPageState extends State<ReviewPage> {
             height: 75,
             child: Stack(
               children: [
-                const Center(
+                Center(
                   child: Text(
-                    'Review',
+                    l10n.reviewTitle,
                     style: TextStyle(
                       color: AppColors.light,
                       fontWeight: FontWeight.bold,
@@ -114,7 +121,11 @@ class _ReviewPageState extends State<ReviewPage> {
                     alignment: Alignment.centerLeft,
                     child: IconButton(
                       onPressed: () => Navigator.pop(context),
-                      icon: const Icon(Icons.arrow_back_ios, color: AppColors.light),
+                      tooltip: l10n.commonBack,
+                      icon: const Icon(
+                        Icons.arrow_back_ios,
+                        color: AppColors.light,
+                      ),
                     ),
                   ),
                 ),
@@ -128,7 +139,7 @@ class _ReviewPageState extends State<ReviewPage> {
                 children: [
                   const SizedBox(height: 20),
                   Text(
-                    'Review Your Personal Trainer',
+                    l10n.reviewHeading,
                     style: TextStyle(
                       color: AppColors.aquaTeal,
                       fontSize: AppSizes.medium,
@@ -144,21 +155,19 @@ class _ReviewPageState extends State<ReviewPage> {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    widget.ptName,
+                    ptName,
                     style: TextStyle(
                       color: AppColors.aquaTeal,
                       fontSize: AppSizes.medium,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  Text(
-                    'IFBBQ',
-                    style: TextStyle(color: AppColors.gray700),
-                  ),
+                  Text('IFBBQ', style: TextStyle(color: AppColors.gray700)),
                   const SizedBox(height: 24),
                   _RatingSelector(
                     selectedRating: _selectedRating,
-                    onChanged: (rating) => setState(() => _selectedRating = rating),
+                    onChanged: (rating) =>
+                        setState(() => _selectedRating = rating),
                   ),
                   const SizedBox(height: 24),
                   _CommentField(controller: _commentController),
@@ -166,7 +175,9 @@ class _ReviewPageState extends State<ReviewPage> {
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
-                      onPressed: _isSubmitting || _selectedRating == 0 ? null : _submitReview,
+                      onPressed: _isSubmitting || _selectedRating == 0
+                          ? null
+                          : _submitReview,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.aquaTeal,
                         padding: const EdgeInsets.symmetric(vertical: 15),
@@ -180,11 +191,13 @@ class _ReviewPageState extends State<ReviewPage> {
                               width: 20,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                valueColor: AlwaysStoppedAnimation(AppColors.light),
+                                valueColor: AlwaysStoppedAnimation(
+                                  AppColors.light,
+                                ),
                               ),
                             )
-                          : const Text(
-                              'Submit Review',
+                          : Text(
+                              l10n.reviewSubmit,
                               style: TextStyle(
                                 color: AppColors.light,
                                 fontWeight: FontWeight.w500,
@@ -262,7 +275,7 @@ class _CommentField extends StatelessWidget {
         controller: controller,
         maxLines: 5,
         decoration: InputDecoration(
-          hintText: 'Write your review here (optional)...',
+          hintText: context.l10n.reviewCommentHint,
           filled: true,
           fillColor: AppColors.greyAqua,
           border: OutlineInputBorder(

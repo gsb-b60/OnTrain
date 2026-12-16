@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:ontrain/L10n/l10n.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
 
 /// Confirmation dialog for requesting a payout of the full available balance.
@@ -22,25 +23,24 @@ class PayoutRequestDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final format = NumberFormat('#,###');
     return AlertDialog(
-      title: const Text('Request Payout'),
+      title: Text(l10n.earningsRequestPayout),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Available: ${NumberFormat('#,###').format(availableBalance)} VND',
+            l10n.payoutDialogAvailable(format.format(availableBalance)),
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
           Text(
-            'Min: ${NumberFormat('#,###').format(minPayoutAmount)} VND',
+            l10n.payoutDialogMin(format.format(minPayoutAmount)),
             style: TextStyle(color: AppColors.gray700),
           ),
           const SizedBox(height: 16),
-          const Text(
-            'The full available balance will be requested and paid to the '
-            'bank account saved in your PT profile.',
-          ),
+          Text(l10n.payoutDialogDescription),
           if (error != null)
             Padding(
               padding: const EdgeInsets.only(top: 8),
@@ -54,14 +54,14 @@ class PayoutRequestDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(l10n.commonCancel),
         ),
         ElevatedButton(
           onPressed: () async {
             Navigator.pop(context);
             await onRequestPayout();
           },
-          child: const Text('Request'),
+          child: Text(l10n.payoutDialogRequest),
         ),
       ],
     );

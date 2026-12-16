@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:ontrain/L10n/l10n.dart';
 import 'package:ontrain/UI/on_train_calendar.dart';
 import 'package:ontrain/controller/authControlller.dart';
 import 'package:ontrain/controller/notificationController.dart';
@@ -18,6 +19,7 @@ class HomeTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Column(
       children: [
         Padding(
@@ -46,14 +48,15 @@ class HomeTab extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Text(
-                                "Hi, WelcomeBack",
+                                l10n.homeGreeting,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(color: AppColors.aquaTeal),
                               ),
                               Consumer<AuthController>(
                                 builder: (context, authController, child) {
                                   return Text(
-                                    authController.user?.name ?? 'Loading...',
+                                    authController.user?.name ??
+                                        l10n.homeLoading,
                                     overflow: TextOverflow.ellipsis,
                                   );
                                 },
@@ -84,7 +87,7 @@ class HomeTab extends StatelessWidget {
               Row(
                 children: [
                   Text(
-                    "Category",
+                    l10n.homeCategory,
                     style: TextStyle(
                       color: AppColors.aquaTeal,
                       fontWeight: FontWeight.bold,
@@ -98,12 +101,12 @@ class HomeTab extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
                   CateBtn(
-                    title: "Favorite",
+                    title: l10n.homeCategoryFavorite,
                     ico: Icons.favorite,
                     onCall: () {},
                   ),
                   CateBtn(
-                    title: "PT",
+                    title: l10n.homeCategoryPt,
                     ico: Icons.person,
                     onCall: () {
                       Navigator.push(
@@ -115,21 +118,25 @@ class HomeTab extends StatelessWidget {
                       );
                     },
                   ),
-                  CateBtn(title: "GYM", ico: Icons.map, onCall: () {}),
                   CateBtn(
-                    title: "Specialties",
+                    title: l10n.homeCategoryGym,
+                    ico: Icons.map,
+                    onCall: () {},
+                  ),
+                  CateBtn(
+                    title: l10n.homeCategorySpecialties,
                     ico: Icons.school,
                     onCall: () {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => SpecialtiesScreen(),
+                          builder: (context) => const SpecialtiesScreen(),
                         ),
                       );
                     },
                   ),
                   CateBtn(
-                    title: "Records",
+                    title: l10n.homeCategoryRecords,
                     ico: Icons.receipt_long,
                     onCall: () {},
                   ),
@@ -152,14 +159,15 @@ class _NotificationBell extends StatelessWidget {
     return Consumer<NotificationController>(
       builder: (context, controller, child) {
         final unread = controller.unreadCount;
+        final l10n = context.l10n;
         return IconButton(
           onPressed: () => Navigator.push(
             context,
             MaterialPageRoute(builder: (context) => const NotificationsPage()),
           ),
           tooltip: unread > 0
-              ? 'Notifications, $unread unread'
-              : 'Notifications',
+              ? l10n.notificationsTooltipUnread('$unread')
+              : l10n.notificationsTooltip,
           icon: Badge(
             label: Text(unread > 9 ? '9+' : '$unread'),
             isLabelVisible: unread > 0,

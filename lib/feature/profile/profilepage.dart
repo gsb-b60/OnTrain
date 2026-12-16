@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ontrain/L10n/l10n.dart';
 import 'package:ontrain/controller/authControlller.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
 import 'package:ontrain/core/constrants/app_size.dart';
@@ -14,6 +15,7 @@ class ProfilePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       body: Column(
         children: [
@@ -30,7 +32,7 @@ class ProfilePage extends StatelessWidget {
                       height: 70,
                       child: Center(
                         child: Text(
-                          "Profile",
+                          l10n.profileTitle,
                           style: TextStyle(
                             fontSize: AppSizes.medium,
                             fontWeight: FontWeight.bold,
@@ -113,7 +115,7 @@ class ProfilePage extends StatelessWidget {
                 SizedBox(height: 30),
                 SettingButton(
                   ico: Icons.person,
-                  title: "Profile",
+                  title: l10n.profileTitle,
                   onCall: () => {
                     Navigator.push(
                       context,
@@ -130,7 +132,7 @@ class ProfilePage extends StatelessWidget {
                     }
                     return SettingButton(
                       ico: Icons.account_balance_wallet,
-                      title: "My Earnings",
+                      title: l10n.profileMyEarnings,
                       onCall: () => {
                         Navigator.push(
                           context,
@@ -144,32 +146,32 @@ class ProfilePage extends StatelessWidget {
                 ),
                 SettingButton(
                   ico: Icons.favorite,
-                  title: "Favorite",
+                  title: l10n.profileFavorite,
                   onCall: () => {},
                 ),
                 SettingButton(
                   ico: Icons.payment,
-                  title: "Payment",
+                  title: l10n.profilePayment,
                   onCall: () => {},
                 ),
                 SettingButton(
                   ico: Icons.privacy_tip,
-                  title: "Private",
+                  title: l10n.profilePrivate,
                   onCall: () => {},
                 ),
                 SettingButton(
                   ico: Icons.settings,
-                  title: "Settings",
+                  title: l10n.profileSettings,
                   onCall: () => {},
                 ),
                 SettingButton(
                   ico: Icons.question_mark,
-                  title: "Helps",
+                  title: l10n.profileHelps,
                   onCall: () => {},
                 ),
                 SettingButton(
                   ico: Icons.logout,
-                  title: "Log Out",
+                  title: l10n.profileLogOut,
                   onCall: () => {
                     context.read<AuthController>().signOut(),
                     Navigator.of(context).pushAndRemoveUntil(

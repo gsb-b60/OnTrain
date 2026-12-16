@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ontrain/L10n/l10n.dart';
 import 'package:ontrain/controller/authControlller.dart';
 import 'package:ontrain/controller/notificationController.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
@@ -44,6 +45,7 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final List<Widget> pages = [
       const HomeTab(),
       const PTListpage(),
@@ -63,15 +65,15 @@ class _HomePageState extends State<HomePage> {
             },
             indicatorColor: AppColors.aquaTeal,
             destinations: [
-              const NavigationDestination(
-                selectedIcon: Icon(Icons.home),
-                icon: Icon(Icons.home_outlined),
-                label: 'Home',
+              NavigationDestination(
+                selectedIcon: const Icon(Icons.home),
+                icon: const Icon(Icons.home_outlined),
+                label: l10n.navHome,
               ),
-              const NavigationDestination(
-                selectedIcon: Icon(Icons.person_search),
-                icon: Icon(Icons.person_search_outlined),
-                label: 'Find PT',
+              NavigationDestination(
+                selectedIcon: const Icon(Icons.person_search),
+                icon: const Icon(Icons.person_search_outlined),
+                label: l10n.navFindPt,
               ),
               NavigationDestination(
                 selectedIcon: Badge(
@@ -87,12 +89,12 @@ class _HomePageState extends State<HomePage> {
                   isLabelVisible: notificationController.unreadCount > 0,
                   child: const Icon(Icons.calendar_month_outlined),
                 ),
-                label: 'Sessions',
+                label: l10n.navSessions,
               ),
-              const NavigationDestination(
-                selectedIcon: Icon(Icons.person),
-                icon: Icon(Icons.person_outline),
-                label: 'Profile',
+              NavigationDestination(
+                selectedIcon: const Icon(Icons.person),
+                icon: const Icon(Icons.person_outline),
+                label: l10n.navProfile,
               ),
             ],
           );

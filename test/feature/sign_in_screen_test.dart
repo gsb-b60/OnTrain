@@ -138,7 +138,7 @@ void main() {
     expect(repo.lastEmail, 'client@ontrain.test');
     expect(repo.lastPassword, 'secret123');
     expect(controller.state, ViewState.success);
-    expect(find.text('Đăng nhập thành công!'), findsOneWidget);
+    expect(find.text('Signed in successfully!'), findsOneWidget);
   });
 
   testWidgets('shows the repository error and stays signed out on failure', (

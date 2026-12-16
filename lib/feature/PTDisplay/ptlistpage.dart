@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:ontrain/L10n/filter_labels.dart';
+import 'package:ontrain/L10n/l10n.dart';
 import 'package:ontrain/controller/ptController.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
 import 'package:ontrain/core/constrants/app_size.dart';
 import 'package:ontrain/data/object/pt_filter.dart';
 import 'package:ontrain/feature/book/filterpage.dart';
 import 'package:ontrain/feature/book/ptcvpage.dart';
+import 'package:ontrain/feature/specialties/specialty_catalog.dart';
 import 'package:ontrain/model/stateEnum.dart';
 import 'package:provider/provider.dart';
 
@@ -63,6 +66,7 @@ class _PTListpageState extends State<PTListpage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       body: Column(
         children: [
@@ -77,7 +81,7 @@ class _PTListpageState extends State<PTListpage> {
                       height: 65,
                       child: Center(
                         child: Text(
-                          "Personal Trainer",
+                          l10n.ptListTitle,
                           style: TextStyle(
                             color: AppColors.light,
                             fontSize: AppSizes.semiLarge,
@@ -94,6 +98,7 @@ class _PTListpageState extends State<PTListpage> {
                             onPressed: () {
                               Navigator.pop(context);
                             },
+                            tooltip: l10n.commonBack,
                             icon: Icon(
                               Icons.arrow_back_ios,
                               color: AppColors.light,
@@ -120,13 +125,12 @@ class _PTListpageState extends State<PTListpage> {
                             filled: true,
                             fillColor: AppColors.light,
                             hint: Text(
-                              "Seach ....",
+                              l10n.ptListSearchHint,
                               style: TextStyle(
                                 color: AppColors.aquaTeal,
                                 fontSize: AppSizes.medium,
                               ),
                             ),
-                            // icon: Icon(Icons.search)
                           ),
                         ),
                       ),
@@ -140,7 +144,7 @@ class _PTListpageState extends State<PTListpage> {
                           foregroundColor: AppColors.aquaTeal,
                         ),
                         icon: const Icon(Icons.tune),
-                        tooltip: "Filters",
+                        tooltip: l10n.filtersTooltip,
                       ),
                     ),
                   ],
@@ -162,7 +166,9 @@ class _PTListpageState extends State<PTListpage> {
                         children: [
                           Flexible(
                             child: Text(
-                              "Specialty: $specialty",
+                              l10n.specialtyChip(
+                                localizedSpecialtyTitle(l10n, specialty),
+                              ),
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 color: AppColors.light,
@@ -180,7 +186,7 @@ class _PTListpageState extends State<PTListpage> {
                               color: AppColors.light,
                             ),
                             visualDensity: VisualDensity.compact,
-                            tooltip: "Clear specialty filter",
+                            tooltip: l10n.clearSpecialtyTooltip,
                           ),
                         ],
                       ),
@@ -210,7 +216,7 @@ class _PTListpageState extends State<PTListpage> {
                           const SizedBox(width: 6),
                           Flexible(
                             child: Text(
-                              filter.summary,
+                              filter.localizedSummary(l10n),
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 color: AppColors.light,
@@ -226,7 +232,7 @@ class _PTListpageState extends State<PTListpage> {
                               color: AppColors.light,
                             ),
                             visualDensity: VisualDensity.compact,
-                            tooltip: "Clear filters",
+                            tooltip: l10n.clearFiltersTooltip,
                           ),
                         ],
                       ),
@@ -404,6 +410,7 @@ class _PTPaginationControls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
@@ -414,10 +421,10 @@ class _PTPaginationControls extends StatelessWidget {
                 ? controller.loadPreviousPage
                 : null,
             icon: const Icon(Icons.chevron_left),
-            tooltip: 'Previous page',
+            tooltip: l10n.paginationPrevious,
           ),
           Text(
-            'Page ${controller.currentPage + 1}',
+            l10n.paginationPage('${controller.currentPage + 1}'),
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
           IconButton(
@@ -425,7 +432,7 @@ class _PTPaginationControls extends StatelessWidget {
                 ? controller.loadNextPage
                 : null,
             icon: const Icon(Icons.chevron_right),
-            tooltip: 'Next page',
+            tooltip: l10n.paginationNext,
           ),
         ],
       ),
@@ -443,6 +450,7 @@ class _PTListError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppSizes.padding),
@@ -451,10 +459,10 @@ class _PTListError extends StatelessWidget {
           children: [
             const Icon(Icons.cloud_off, size: 64, color: AppColors.gray400),
             const SizedBox(height: 12),
-            const Text(
-              "Couldn't load trainers",
+            Text(
+              l10n.ptListErrorTitle,
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: const TextStyle(
                 color: AppColors.gray700,
                 fontSize: AppSizes.regular,
                 fontWeight: FontWeight.w600,
@@ -462,7 +470,7 @@ class _PTListError extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              message ?? 'Check your connection and try again.',
+              message ?? l10n.ptListErrorFallback,
               textAlign: TextAlign.center,
               maxLines: 4,
               overflow: TextOverflow.ellipsis,
@@ -472,7 +480,7 @@ class _PTListError extends StatelessWidget {
             FilledButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh, size: 18),
-              label: const Text('Try again'),
+              label: Text(l10n.ptListTryAgain),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColors.aquaTeal,
                 foregroundColor: AppColors.light,
@@ -494,6 +502,7 @@ class _EmptyPTList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -505,9 +514,7 @@ class _EmptyPTList extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            hasFilters
-                ? 'No trainers match these filters'
-                : 'No trainers available yet',
+            hasFilters ? l10n.ptListEmptyFiltered : l10n.ptListEmpty,
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: AppColors.gray700,
@@ -520,7 +527,7 @@ class _EmptyPTList extends StatelessWidget {
             TextButton.icon(
               onPressed: onClearFilters,
               icon: const Icon(Icons.filter_alt_off, size: 18),
-              label: const Text('Clear filters'),
+              label: Text(l10n.clearFilters),
               style: TextButton.styleFrom(foregroundColor: AppColors.aquaTeal),
             ),
           ],

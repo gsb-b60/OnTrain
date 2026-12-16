@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:ontrain/L10n/l10n.dart';
 import 'package:ontrain/UI/favoriteBtn.dart';
 import 'package:ontrain/UI/on_train_calendar.dart';
 import 'package:ontrain/controller/bookingController.dart';
@@ -31,6 +32,7 @@ class _BookingScreenState extends State<BookingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       body: Column(
         children: [
@@ -46,6 +48,7 @@ class _BookingScreenState extends State<BookingScreen> {
                       onPressed: () {
                         Navigator.pop(context);
                       },
+                      tooltip: l10n.commonBack,
                       icon: Icon(Icons.arrow_back_ios, color: AppColors.light),
                     ),
                     Expanded(
@@ -80,31 +83,40 @@ class _BookingScreenState extends State<BookingScreen> {
                   ptBookings: bookingController.ptBookings,
                   slotsForDate: bookingController.slotsForDate,
                   onDateSelected: (date) {
-                    context
-                        .read<Bookingcontroller>()
-                        .fetchAvailableSlotsForPT(ptId: widget.pt.id, date: date);
+                    context.read<Bookingcontroller>().fetchAvailableSlotsForPT(
+                      ptId: widget.pt.id,
+                      date: date,
+                    );
                   },
                   onSlotTap: (slot) async {
                     final bookingController = context.read<Bookingcontroller>();
+                    final l10n = context.l10n;
+                    final price = slot.servicePackage != null
+                        ? (slot.servicePackage!.priceCents / 100)
+                              .toStringAsFixed(0)
+                        : '?';
                     final confirmed = await showDialog<bool>(
                       context: context,
                       builder: (context) => AlertDialog(
-                        title: const Text('Confirm booking'),
+                        title: Text(l10n.bookingConfirmTitle),
                         content: Text(
-                          'Book ${DateFormat('HH:mm').format(slot.startAt)} - '
-                          '${DateFormat('HH:mm').format(slot.endAt)} with '
-                          '${slot.servicePackage?.name ?? 'this package'} '
-                          '(${slot.servicePackage != null ? (slot.servicePackage!.priceCents / 100).toStringAsFixed(0) : '?'} VND) '
-                          'on ${DateFormat('dd/MM/yyyy').format(slot.startAt)}?',
+                          l10n.bookingConfirmMessage(
+                            DateFormat('HH:mm').format(slot.startAt),
+                            DateFormat('HH:mm').format(slot.endAt),
+                            slot.servicePackage?.name ??
+                                l10n.bookingThisPackage,
+                            price,
+                            DateFormat('dd/MM/yyyy').format(slot.startAt),
+                          ),
                         ),
                         actions: [
                           TextButton(
                             onPressed: () => Navigator.pop(context, false),
-                            child: const Text('Cancel'),
+                            child: Text(l10n.commonCancel),
                           ),
                           TextButton(
                             onPressed: () => Navigator.pop(context, true),
-                            child: const Text('Confirm'),
+                            child: Text(l10n.commonConfirm),
                           ),
                         ],
                       ),
@@ -118,8 +130,13 @@ class _BookingScreenState extends State<BookingScreen> {
                       SnackBar(
                         content: Text(
                           ok
-                              ? 'Session booked for ${DateFormat('HH:mm').format(slot.startAt)}'
-                              : 'Booking failed: ${bookingController.error ?? 'unknown error'}',
+                              ? l10n.bookingSuccessSnack(
+                                  DateFormat('HH:mm').format(slot.startAt),
+                                )
+                              : l10n.bookingFailedSnack(
+                                  bookingController.error ??
+                                      l10n.commonUnknownError,
+                                ),
                         ),
                       ),
                     );
@@ -180,9 +197,10 @@ class _TableCalendarBookingState extends State<TableCalendarBooking> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final groupedSlots = <String, List<TimeSlot>>{};
     for (final slot in widget.slotsForDate) {
-      final pkgName = slot.servicePackage?.name ?? 'General';
+      final pkgName = slot.servicePackage?.name ?? l10n.bookingGeneralPackage;
       groupedSlots.putIfAbsent(pkgName, () => []).add(slot);
     }
 
@@ -228,7 +246,7 @@ class _TableCalendarBookingState extends State<TableCalendarBooking> {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'No available slots for this day',
+                    l10n.bookingSlotsEmpty,
                     style: TextStyle(
                       color: AppColors.gray700,
                       fontSize: AppSizes.medium,
@@ -293,11 +311,12 @@ class BookingBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final pkg = slot.servicePackage;
     final priceText = pkg != null
-        ? '${(pkg.priceCents / 100).toStringAsFixed(0)} VND'
+        ? l10n.vndAmount((pkg.priceCents / 100).toStringAsFixed(0))
         : '';
-    final durationText = '${slot.durationMinutes} min';
+    final durationText = l10n.bookingDurationMinutes('${slot.durationMinutes}');
 
     return Material(
       child: InkWell(
@@ -337,16 +356,18 @@ class BookingBlock extends StatelessWidget {
               Text(
                 durationText,
                 style: TextStyle(
-                  color: isBooked ? AppColors.gray500 : AppColors.light.withValues(alpha: 0.8),
+                  color: isBooked
+                      ? AppColors.gray500
+                      : AppColors.light.withValues(alpha: 0.8),
                   fontSize: 11,
                 ),
               ),
               if (isBooked)
-                const Padding(
-                  padding: EdgeInsets.only(top: 4),
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
                   child: Text(
-                    'Booked',
-                    style: TextStyle(
+                    l10n.bookingBooked,
+                    style: const TextStyle(
                       color: Colors.red,
                       fontSize: 11,
                       fontWeight: FontWeight.bold,

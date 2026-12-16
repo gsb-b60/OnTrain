@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:ontrain/L10n/enum_labels.dart';
+import 'package:ontrain/L10n/l10n.dart';
 import 'package:ontrain/UI/statusChip.dart';
 import 'package:ontrain/controller/authControlller.dart';
 import 'package:ontrain/controller/bookingController.dart';
@@ -44,6 +46,7 @@ class _SessionPageState extends State<SessionPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       body: Column(
         children: [
@@ -55,7 +58,7 @@ class _SessionPageState extends State<SessionPage> {
                 decoration: BoxDecoration(color: AppColors.aquaTeal),
                 child: Center(
                   child: Text(
-                    'All Appointment',
+                    l10n.sessionsTitle,
                     style: TextStyle(
                       color: AppColors.light,
                       fontSize: AppSizes.medium,
@@ -76,7 +79,7 @@ class _SessionPageState extends State<SessionPage> {
                         builder: (context) => const DisputePage(),
                       ),
                     ),
-                    tooltip: 'Disputes',
+                    tooltip: l10n.disputesTitle,
                     icon: const Icon(Icons.gavel, color: AppColors.light),
                   ),
                 ),
@@ -92,19 +95,19 @@ class _SessionPageState extends State<SessionPage> {
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
                     _TabButton(
-                      label: 'Completed',
+                      label: l10n.sessionsCompletedTab,
                       count: controller.completed.length,
                       isSelected: pageIndex == 0,
                       onTap: () => _changePage(0),
                     ),
                     _TabButton(
-                      label: 'Upcoming',
+                      label: l10n.sessionsUpcomingTab,
                       count: controller.upcoming.length,
                       isSelected: pageIndex == 1,
                       onTap: () => _changePage(1),
                     ),
                     _TabButton(
-                      label: 'Cancelled',
+                      label: l10n.sessionsCancelledTab,
                       count: controller.cancelled.length,
                       isSelected: pageIndex == 2,
                       onTap: () => _changePage(2),
@@ -125,7 +128,7 @@ class _SessionPageState extends State<SessionPage> {
                 return lists[pageIndex].isEmpty
                     ? Center(
                         child: Text(
-                          _emptyMessage(pageIndex),
+                          _emptyMessage(pageIndex, l10n),
                           style: TextStyle(color: AppColors.gray700),
                         ),
                       )
@@ -145,14 +148,14 @@ class _SessionPageState extends State<SessionPage> {
     );
   }
 
-  String _emptyMessage(int index) {
+  String _emptyMessage(int index, AppLocalizations l10n) {
     switch (index) {
       case 0:
-        return 'No completed sessions yet';
+        return l10n.sessionsEmptyCompleted;
       case 1:
-        return 'No upcoming sessions';
+        return l10n.sessionsEmptyUpcoming;
       case 2:
-        return 'No cancelled sessions';
+        return l10n.sessionsEmptyCancelled;
       default:
         return '';
     }
@@ -223,8 +226,9 @@ class _BookingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final pt = booking.pt;
-    final displayName = pt?.name ?? 'Personal Trainer';
+    final ptName = pt?.name ?? l10n.commonPersonalTrainer;
 
     return Column(
       children: [
@@ -242,7 +246,7 @@ class _BookingCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'PT. $displayName',
+                        l10n.sessionPtPrefix(ptName),
                         style: TextStyle(
                           color: AppColors.aquaTeal,
                           fontSize: AppSizes.small,
@@ -254,7 +258,7 @@ class _BookingCard extends StatelessWidget {
                   ),
                   const Spacer(),
                   StatusChip(
-                    label: booking.status.displayName,
+                    label: booking.status.label(l10n),
                     color: booking.status.color,
                   ),
                 ],
@@ -296,7 +300,7 @@ class _BookingCard extends StatelessWidget {
                       ),
                       child: Center(
                         child: Text(
-                          'ReBook',
+                          l10n.sessionRebook,
                           style: TextStyle(
                             fontSize: AppSizes.small,
                             fontWeight: FontWeight.w400,
@@ -313,7 +317,7 @@ class _BookingCard extends StatelessWidget {
                           builder: (context) => ReviewPage(
                             bookingId: booking.id!,
                             ptId: booking.pt?.id ?? '',
-                            ptName: booking.pt?.name ?? 'Personal Trainer',
+                            ptName: ptName,
                           ),
                         ),
                       ),
@@ -326,7 +330,7 @@ class _BookingCard extends StatelessWidget {
                         ),
                         child: Center(
                           child: Text(
-                            'Review',
+                            l10n.sessionReview,
                             style: TextStyle(
                               fontSize: AppSizes.small,
                               fontWeight: FontWeight.w400,
@@ -354,7 +358,7 @@ class _BookingCard extends StatelessWidget {
                         ),
                         child: Center(
                           child: Text(
-                            'Details',
+                            l10n.sessionDetails,
                             style: TextStyle(
                               fontSize: AppSizes.small,
                               fontWeight: FontWeight.w500,
@@ -390,7 +394,7 @@ class _BookingCard extends StatelessWidget {
                               builder: (context) => ReviewPage(
                                 bookingId: booking.id!,
                                 ptId: booking.pt?.id ?? '',
-                                ptName: booking.pt?.name ?? 'Personal Trainer',
+                                ptName: ptName,
                               ),
                             ),
                           );
@@ -408,7 +412,7 @@ class _BookingCard extends StatelessWidget {
                         ),
                         child: Center(
                           child: Text(
-                            'Add Review',
+                            l10n.sessionAddReview,
                             style: TextStyle(
                               fontSize: AppSizes.small,
                               fontWeight: FontWeight.w400,

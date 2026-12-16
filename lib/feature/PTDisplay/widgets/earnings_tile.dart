@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:ontrain/L10n/enum_labels.dart';
+import 'package:ontrain/L10n/l10n.dart';
 import 'package:ontrain/UI/statusChip.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
 import 'package:ontrain/data/object/pt_earnings.dart';
@@ -13,6 +15,8 @@ class EarningsTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final format = NumberFormat('#,###');
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
@@ -21,7 +25,7 @@ class EarningsTile extends StatelessWidget {
           icon: earning.status.icon,
         ),
         title: Text(
-          'Booking: ${earning.bookingId.substring(0, 8)}...',
+          l10n.earningsBookingRef(earning.bookingId.substring(0, 8)),
           style: const TextStyle(fontWeight: FontWeight.w600),
         ),
         subtitle: Column(
@@ -29,11 +33,11 @@ class EarningsTile extends StatelessWidget {
           children: [
             const SizedBox(height: 4),
             Text(
-              'Gross: ${NumberFormat('#,###').format(earning.amountCents)} VND',
+              l10n.earningsGross(format.format(earning.amountCents)),
               style: const TextStyle(fontSize: 12),
             ),
             Text(
-              'Net: ${NumberFormat('#,###').format(earning.netAmountCents)} VND',
+              l10n.earningsNet(format.format(earning.netAmountCents)),
               style: TextStyle(
                 color: AppColors.aquaTeal,
                 fontSize: 12,
@@ -48,7 +52,7 @@ class EarningsTile extends StatelessWidget {
           ],
         ),
         trailing: StatusChip(
-          label: earning.status.displayName,
+          label: earning.status.label(l10n),
           color: earning.status.color,
         ),
       ),

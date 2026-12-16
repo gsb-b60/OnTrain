@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:ontrain/L10n/enum_labels.dart';
+import 'package:ontrain/L10n/l10n.dart';
 import 'package:ontrain/controller/bookingController.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
 import 'package:ontrain/core/constrants/app_size.dart';
@@ -26,37 +28,43 @@ class _CancelAppointState extends State<CancelAppoint> {
   }
 
   Future<void> _handleCancel() async {
+    final l10n = context.l10n;
     if (_selectedReason == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select a reason')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.cancelSelectReason)));
       return;
     }
 
     setState(() => _isSubmitting = true);
 
     final bookingController = context.read<Bookingcontroller>();
-    final (success, feeCents, refundCents) = await bookingController.cancelBooking(
-      bookingId: widget.bookingId,
-      uiReason: _selectedReason!,
-      customReason: _customReasonController.text.trim().isNotEmpty
-          ? _customReasonController.text.trim()
-          : null,
-    );
+    final (success, feeCents, refundCents) = await bookingController
+        .cancelBooking(
+          bookingId: widget.bookingId,
+          uiReason: _selectedReason!,
+          customReason: _customReasonController.text.trim().isNotEmpty
+              ? _customReasonController.text.trim()
+              : null,
+        );
 
     if (!mounted) return;
 
     if (success) {
+      final feeAmount =
+          '${feeCents ~/ 100}.${(feeCents % 100).toString().padLeft(2, '0')}';
+      final refundAmount =
+          '${refundCents ~/ 100}.${(refundCents % 100).toString().padLeft(2, '0')}';
       final feeText = feeCents > 0
-          ? 'Fee: ${feeCents ~/ 100}.${(feeCents % 100).toString().padLeft(2, '0')} VND'
-          : 'No fee';
+          ? l10n.cancelFee(feeAmount)
+          : l10n.cancelNoFee;
       final refundText = refundCents > 0
-          ? 'Refund: ${refundCents ~/ 100}.${(refundCents % 100).toString().padLeft(2, '0')} VND'
-          : 'No refund';
+          ? l10n.cancelRefund(refundAmount)
+          : l10n.cancelNoRefund;
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Booking cancelled. $feeText. $refundText'),
+          content: Text(l10n.cancelSuccessSnack(feeText, refundText)),
           backgroundColor: AppColors.aquaTeal,
         ),
       );
@@ -64,7 +72,7 @@ class _CancelAppointState extends State<CancelAppoint> {
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(bookingController.error ?? 'Cancellation failed'),
+          content: Text(bookingController.error ?? l10n.cancelFailed),
           backgroundColor: Colors.red,
         ),
       );
@@ -75,6 +83,7 @@ class _CancelAppointState extends State<CancelAppoint> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       body: SingleChildScrollView(
         child: Column(
@@ -86,9 +95,9 @@ class _CancelAppointState extends State<CancelAppoint> {
               height: 75,
               child: Stack(
                 children: [
-                  const Center(
+                  Center(
                     child: Text(
-                      'Cancel appointment',
+                      l10n.cancelTitle,
                       style: TextStyle(
                         color: AppColors.light,
                         fontWeight: FontWeight.bold,
@@ -101,7 +110,11 @@ class _CancelAppointState extends State<CancelAppoint> {
                       alignment: Alignment.centerLeft,
                       child: IconButton(
                         onPressed: () => Navigator.pop(context),
-                        icon: const Icon(Icons.arrow_back_ios, color: AppColors.light),
+                        tooltip: l10n.commonBack,
+                        icon: const Icon(
+                          Icons.arrow_back_ios,
+                          color: AppColors.light,
+                        ),
                       ),
                     ),
                   ),
@@ -114,7 +127,7 @@ class _CancelAppointState extends State<CancelAppoint> {
                 children: [
                   const SizedBox(height: 16),
                   Text(
-                    'Are you sure you want to cancel this appointment?',
+                    l10n.cancelPrompt,
                     style: TextStyle(
                       fontSize: AppSizes.medium,
                       fontWeight: FontWeight.w500,
@@ -124,11 +137,12 @@ class _CancelAppointState extends State<CancelAppoint> {
                   const SizedBox(height: 24),
                   _ReasonSelector(
                     selectedReason: _selectedReason,
-                    onChanged: (reason) => setState(() => _selectedReason = reason),
+                    onChanged: (reason) =>
+                        setState(() => _selectedReason = reason),
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'It is ok to cancel if you announce soon enough',
+                    l10n.cancelOkSoon,
                     style: TextStyle(color: AppColors.aquaTeal),
                     textAlign: TextAlign.center,
                   ),
@@ -147,7 +161,7 @@ class _CancelAppointState extends State<CancelAppoint> {
                       controller: _customReasonController,
                       maxLines: 5,
                       decoration: InputDecoration(
-                        hintText: 'Enter additional reason (optional)...',
+                        hintText: l10n.cancelCustomHint,
                         filled: true,
                         fillColor: AppColors.greyAqua,
                         border: OutlineInputBorder(
@@ -177,11 +191,13 @@ class _CancelAppointState extends State<CancelAppoint> {
                               width: 20,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
-                                valueColor: AlwaysStoppedAnimation(AppColors.light),
+                                valueColor: AlwaysStoppedAnimation(
+                                  AppColors.light,
+                                ),
                               ),
                             )
-                          : const Text(
-                              'Cancel Appointment',
+                          : Text(
+                              l10n.cancelSubmit,
                               style: TextStyle(
                                 color: AppColors.light,
                                 fontWeight: FontWeight.w500,
@@ -212,17 +228,20 @@ class _ReasonSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: CancelReason.values.map((reason) {
-        return RadioListTile<CancelReason>(
-          title: Text(reason.displayName),
-          value: reason,
-          groupValue: selectedReason,
-          onChanged: onChanged,
-          activeColor: AppColors.aquaTeal,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-        );
-      }).toList(),
+    final l10n = context.l10n;
+    return RadioGroup<CancelReason>(
+      groupValue: selectedReason,
+      onChanged: onChanged,
+      child: Column(
+        children: CancelReason.values.map((reason) {
+          return RadioListTile<CancelReason>(
+            title: Text(reason.label(l10n)),
+            value: reason,
+            activeColor: AppColors.aquaTeal,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+          );
+        }).toList(),
+      ),
     );
   }
 }
@@ -232,6 +251,7 @@ class _FeePreviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     // In a real implementation, this would show calculated fee based on
     // booking time and policy. For now, show policy info.
     return Container(
@@ -249,7 +269,7 @@ class _FeePreviewCard extends StatelessWidget {
               Icon(Icons.info_outline, color: AppColors.aquaTeal, size: 20),
               const SizedBox(width: 8),
               Text(
-                'Cancellation Policy',
+                l10n.cancelPolicyTitle,
                 style: TextStyle(
                   color: AppColors.aquaTeal,
                   fontWeight: FontWeight.bold,
@@ -259,12 +279,9 @@ class _FeePreviewCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          const Text(
-            '• Free cancellation: > 24 hours before session\n'
-            '• Late cancellation (≤ 24h): 50% fee\n'
-            '• No-show: 100% fee (no refund)\n'
-            '• Admin cancellation: No fee',
-            style: TextStyle(fontSize: 13, height: 1.5),
+          Text(
+            l10n.cancelPolicyDetails,
+            style: const TextStyle(fontSize: 13, height: 1.5),
           ),
         ],
       ),

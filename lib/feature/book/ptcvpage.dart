@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ontrain/L10n/l10n.dart';
 import 'package:ontrain/UI/favoriteBtn.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
 import 'package:ontrain/core/constrants/app_size.dart';
@@ -12,6 +13,7 @@ class PTCVPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       body: Stack(
         children: [
@@ -31,6 +33,7 @@ class PTCVPage extends StatelessWidget {
                               onPressed: () {
                                 Navigator.pop(context);
                               },
+                              tooltip: l10n.commonBack,
                               icon: Icon(
                                 Icons.arrow_back_ios,
                                 color: AppColors.light,
@@ -122,10 +125,10 @@ class PTCVPage extends StatelessWidget {
                                   //   "IFBBQ natural",
                                   //   style: TextStyle(color: AppColors.light),
                                   // ),
-Text(
-  pt.phoneNumber ?? '',
-  style: TextStyle(color: AppColors.light),
-),
+                                  Text(
+                                    pt.phoneNumber ?? '',
+                                    style: TextStyle(color: AppColors.light),
+                                  ),
                                   Row(
                                     children: [
                                       // Container(
@@ -259,7 +262,7 @@ Text(
                       TextSpan(
                         children: [
                           TextSpan(
-                            text: "Focus : ",
+                            text: l10n.ptcvFocusLabel,
                             style: TextStyle(fontWeight: FontWeight.bold),
                           ),
                           TextSpan(text: pt.notes ?? "..."),
@@ -328,7 +331,7 @@ Text(
                   borderRadius: BorderRadius.circular(30),
                 ),
                 child: Text(
-                  "Booking",
+                  l10n.ptcvBooking,
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: AppSizes.small,

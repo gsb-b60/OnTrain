@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:ontrain/L10n/l10n.dart';
 import 'package:ontrain/controller/ptEarningsController.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
 import 'package:ontrain/feature/PTDisplay/widgets/earnings_balance_card.dart';
@@ -29,6 +30,7 @@ class _PTEarningsPageState extends State<PTEarningsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       body: Consumer<PTEarningsController>(
         builder: (context, controller, child) {
@@ -42,13 +44,13 @@ class _PTEarningsPageState extends State<PTEarningsPage> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    controller.error ?? 'Error loading earnings',
+                    controller.error ?? l10n.earningsError,
                     style: TextStyle(color: AppColors.red),
                   ),
                   const SizedBox(height: 16),
                   ElevatedButton(
                     onPressed: () => controller.fetchEarningsSummary(),
-                    child: const Text('Retry'),
+                    child: Text(l10n.commonRetry),
                   ),
                 ],
               ),
@@ -69,8 +71,8 @@ class _PTEarningsPageState extends State<PTEarningsPage> {
                       start: 20,
                       bottom: 16,
                     ),
-                    title: const Text(
-                      'Earnings',
+                    title: Text(
+                      l10n.earningsTitle,
                       style: TextStyle(
                         color: AppColors.light,
                         fontWeight: FontWeight.bold,
@@ -86,7 +88,7 @@ class _PTEarningsPageState extends State<PTEarningsPage> {
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           EarningsBalanceCard(
-                            label: 'Available Balance',
+                            label: l10n.earningsAvailableBalance,
                             amount: controller.availableBalance,
                             color: AppColors.aquaTeal,
                           ),
@@ -95,7 +97,7 @@ class _PTEarningsPageState extends State<PTEarningsPage> {
                             children: [
                               Expanded(
                                 child: EarningsBalanceCard(
-                                  label: 'Pending',
+                                  label: l10n.earningsPending,
                                   amount: controller.pendingBalance,
                                   color: Colors.orange,
                                 ),
@@ -103,7 +105,7 @@ class _PTEarningsPageState extends State<PTEarningsPage> {
                               const SizedBox(width: 12),
                               Expanded(
                                 child: EarningsBalanceCard(
-                                  label: 'Paid Out',
+                                  label: l10n.earningsPaidOut,
                                   amount: controller.paidOutBalance,
                                   color: Colors.grey,
                                 ),
@@ -123,7 +125,7 @@ class _PTEarningsPageState extends State<PTEarningsPage> {
                           color: AppColors.light,
                         ),
                         onPressed: () => _showPayoutDialog(context, controller),
-                        tooltip: 'Request Payout',
+                        tooltip: l10n.earningsRequestPayout,
                       ),
                   ],
                 ),
@@ -152,8 +154,14 @@ class _PTEarningsPageState extends State<PTEarningsPage> {
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Text(
-                                    'Minimum payout: ${NumberFormat('#,###').format(controller.minPayoutAmount)} VND. '
-                                    'Your available balance: ${NumberFormat('#,###').format(controller.availableBalance)} VND',
+                                    l10n.earningsMinimumHint(
+                                      NumberFormat(
+                                        '#,###',
+                                      ).format(controller.minPayoutAmount),
+                                      NumberFormat(
+                                        '#,###',
+                                      ).format(controller.availableBalance),
+                                    ),
                                     style: const TextStyle(
                                       color: Colors.orange,
                                     ),
@@ -163,11 +171,11 @@ class _PTEarningsPageState extends State<PTEarningsPage> {
                             ),
                           ),
                         EarningsSectionHeader(
-                          title: 'Earnings History',
+                          title: l10n.earningsHistory,
                           count: controller.earningsHistory.length,
                         ),
                         if (controller.earningsHistory.isEmpty)
-                          const EarningsEmptyState(message: 'No earnings yet')
+                          EarningsEmptyState(message: l10n.earningsEmpty)
                         else
                           ListView.builder(
                             shrinkWrap: true,
@@ -180,13 +188,11 @@ class _PTEarningsPageState extends State<PTEarningsPage> {
                           ),
                         const SizedBox(height: 24),
                         EarningsSectionHeader(
-                          title: 'Payout History',
+                          title: l10n.payoutHistory,
                           count: controller.payoutHistory.length,
                         ),
                         if (controller.payoutHistory.isEmpty)
-                          const EarningsEmptyState(
-                            message: 'No payouts requested yet',
-                          )
+                          EarningsEmptyState(message: l10n.payoutsEmpty)
                         else
                           ListView.builder(
                             shrinkWrap: true,
