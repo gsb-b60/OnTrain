@@ -7,6 +7,7 @@ import 'package:ontrain/controller/paymentController.dart';
 import 'package:ontrain/controller/ptController.dart';
 import 'package:ontrain/controller/ptEarningsController.dart';
 import 'package:ontrain/controller/reviewController.dart';
+import 'package:ontrain/L10n/l10n.dart';
 import 'package:ontrain/core/config/app_config.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
 import 'package:ontrain/feature/PTDisplay/pt_earnings_page.dart';
@@ -181,7 +182,9 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      supportedLocales: const [Locale('en')],
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      onGenerateTitle: (context) => context.l10n.appTitle,
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         brightness: Brightness.light,
