@@ -192,6 +192,15 @@
       }
     }
   },
+  "sessionClientPrefix": "Client: {name}",
+  "@sessionClientPrefix": {
+    "description": "Client name label on a session card shown to a trainer.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "sessionRebook": "ReBook",
   "sessionReview": "Review",
   "sessionDetails": "Details",

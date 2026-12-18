@@ -79,6 +79,47 @@ void main() {
     ]);
     expect(built.filter.callsTo(#maybeSingle), hasLength(1));
     verify(built.client.from('bookings')).called(1);
+
+    final select = built.query.selectedColumns.single;
+    expect(select, contains('profiles!pt_profiles_id_fkey'));
+    expect(select, contains('profiles!bookings_client_id_fkey'));
+  });
+
+  test(
+    'fetchBookingByPTID filters by trainer and maps client and PT',
+    () async {
+      final built = _buildRepository([_bookingRow()]);
+
+      final result = await built.repository.fetchBookingByPTID('pt-1');
+
+      expect(result.isSuccess, isTrue);
+      expect(result.data, hasLength(1));
+      expect(result.data!.single.pt?.fullName, 'Nguyễn Văn Hưng');
+      expect(result.data!.single.client?.fullName, 'Test Client');
+      expect(built.filter.callsTo(#eq), [
+        ['pt_id', 'pt-1'],
+      ]);
+      expect(
+        built.query.selectedColumns.single,
+        contains('profiles!bookings_client_id_fkey'),
+      );
+    },
+  );
+
+  test('fetchBookingsByClientId filters by client and maps profiles', () async {
+    final built = _buildRepository([_bookingRow()]);
+
+    final result = await built.repository.fetchBookingsByClientId('client-1');
+
+    expect(result.isSuccess, isTrue);
+    expect(result.data!.single.client?.fullName, 'Test Client');
+    expect(built.filter.callsTo(#eq), [
+      ['client_id', 'client-1'],
+    ]);
+    expect(
+      built.query.selectedColumns.single,
+      contains('profiles!pt_profiles_id_fkey'),
+    );
   });
 
   test(

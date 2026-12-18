@@ -9,6 +9,7 @@ import 'package:ontrain/data/object/service_package.dart';
 import 'package:ontrain/data/object/time_slot.dart';
 import 'package:ontrain/data/enum/bookingStatus.dart';
 import 'package:ontrain/data/enum/cancelReason.dart';
+import 'package:ontrain/data/enum/userRole.dart';
 import 'package:ontrain/model/stateEnum.dart';
 import 'package:ontrain/repo/bookingRepository.dart';
 
@@ -76,6 +77,26 @@ class Bookingcontroller extends ChangeNotifier {
     }
     notifyListeners();
     return _bookings;
+  }
+
+  bool get _isPt => authController.user?.role == UserRole.pt;
+
+  /// Bookings that belong to the signed-in account's role. Trainers see the
+  /// bookings where they are the PT; clients see the bookings they made.
+  List<Booking> get sessionBookings => _isPt ? _ptBookings : _bookings;
+
+  /// Loads the sessions visible to the signed-in user.
+  ///
+  /// Trainers can only select rows where they are the PT, so they use
+  /// [fetchBookingsForPT]; clients use [fetchBookingsForClient].
+  Future<List<Booking>> fetchBookingsForCurrentUser() async {
+    final user = authController.user;
+    final userId = user?.id;
+    if (userId == null) return [];
+    if (user?.role == UserRole.pt) {
+      return fetchBookingsForPT(userId);
+    }
+    return fetchBookingsForClient(userId);
   }
 
   /// Finds a booking for a deep link, preferring the already-loaded lists.
@@ -234,31 +255,36 @@ class Bookingcontroller extends ChangeNotifier {
     }
   }
 
-  List<Booking> get upcoming => _bookings
-      .where((b) =>
-          (b.status == BookingStatus.confirmed ||
-              b.status == BookingStatus.inProgress) &&
-          b.startAt.isAfter(DateTime.now()))
+  List<Booking> get upcoming => sessionBookings
+      .where(
+        (b) =>
+            (b.status == BookingStatus.confirmed ||
+                b.status == BookingStatus.inProgress) &&
+            b.startAt.isAfter(DateTime.now()),
+      )
       .toList();
 
-  List<Booking> get completed => _bookings
+  List<Booking> get completed => sessionBookings
       .where((b) => b.status == BookingStatus.completed)
       .toList();
 
-  List<Booking> get cancelled => _bookings
-      .where((b) =>
-          b.status == BookingStatus.cancelledByClient ||
-          b.status == BookingStatus.cancelledByPt)
+  List<Booking> get cancelled => sessionBookings
+      .where(
+        (b) =>
+            b.status == BookingStatus.cancelledByClient ||
+            b.status == BookingStatus.cancelledByPt,
+      )
       .toList();
 
-  List<Booking> get disputed => _bookings
-      .where((b) => b.status == BookingStatus.disputed)
-      .toList();
+  List<Booking> get disputed =>
+      sessionBookings.where((b) => b.status == BookingStatus.disputed).toList();
 
-  List<Booking> get noShow => _bookings
-      .where((b) =>
-          b.status == BookingStatus.noShowClient ||
-          b.status == BookingStatus.noShowPt)
+  List<Booking> get noShow => sessionBookings
+      .where(
+        (b) =>
+            b.status == BookingStatus.noShowClient ||
+            b.status == BookingStatus.noShowPt,
+      )
       .toList();
 
   /// Returns true when the booking was inserted successfully, so the UI can
@@ -318,12 +344,18 @@ class Bookingcontroller extends ChangeNotifier {
     required CancelReason uiReason,
     String? customReason,
   }) async {
-    final clientId = authController.user?.id;
-    if (clientId == null) {
+    final user = authController.user;
+    final userId = user?.id;
+    if (userId == null) {
       _error = 'Login required';
       notifyListeners();
       return (false, 0, 0);
     }
+    final cancelledBy = switch (user?.role) {
+      UserRole.pt => 'pt',
+      UserRole.admin => 'admin',
+      _ => 'client',
+    };
 
     _state = ViewState.loading;
     _error = null;
@@ -335,7 +367,7 @@ class Bookingcontroller extends ChangeNotifier {
 
     final result = await repository.cancelBookingWithFee(
       bookingId: bookingId,
-      cancelledBy: 'client',
+      cancelledBy: cancelledBy,
       reason: reasonText,
     );
 
@@ -345,7 +377,7 @@ class Bookingcontroller extends ChangeNotifier {
       final refundCents = booking.priceCents - feeCents;
 
       _state = ViewState.success;
-      await fetchBookingsForClient(clientId);
+      await fetchBookingsForCurrentUser();
       notifyListeners();
       return (true, feeCents, refundCents);
     } else {
@@ -358,8 +390,8 @@ class Bookingcontroller extends ChangeNotifier {
 
   /// Marks a booking as no-show (100% fee).
   Future<bool> markNoShow(String bookingId, String noShowBy) async {
-    final clientId = authController.user?.id;
-    if (clientId == null) {
+    final userId = authController.user?.id;
+    if (userId == null) {
       _error = 'Login required';
       notifyListeners();
       return false;
@@ -383,7 +415,7 @@ class Bookingcontroller extends ChangeNotifier {
 
     if (result.isSuccess) {
       _state = ViewState.success;
-      await fetchBookingsForClient(clientId);
+      await fetchBookingsForCurrentUser();
       notifyListeners();
       return true;
     } else {
@@ -400,8 +432,8 @@ class Bookingcontroller extends ChangeNotifier {
     required String againstUserId,
     required String reason,
   }) async {
-    final clientId = authController.user?.id;
-    if (clientId == null) {
+    final userId = authController.user?.id;
+    if (userId == null) {
       _error = 'Login required';
       notifyListeners();
       return false;
@@ -413,14 +445,14 @@ class Bookingcontroller extends ChangeNotifier {
 
     final result = await repository.createDispute(
       bookingId: bookingId,
-      raisedBy: clientId,
+      raisedBy: userId,
       againstUserId: againstUserId,
       reason: reason,
     );
 
     if (result.isSuccess) {
       _state = ViewState.success;
-      await fetchBookingsForClient(clientId);
+      await fetchBookingsForCurrentUser();
       notifyListeners();
       return true;
     } else {

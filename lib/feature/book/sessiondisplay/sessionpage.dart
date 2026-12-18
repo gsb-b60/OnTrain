@@ -9,6 +9,7 @@ import 'package:ontrain/core/constrants/app_colors.dart';
 import 'package:ontrain/core/constrants/app_size.dart';
 import 'package:ontrain/data/object/booking.dart';
 import 'package:ontrain/data/enum/bookingStatus.dart';
+import 'package:ontrain/data/enum/userRole.dart';
 import 'package:ontrain/feature/book/cancelsess.dart';
 import 'package:ontrain/feature/book/dispute_page.dart';
 import 'package:ontrain/feature/book/review.dart';
@@ -24,18 +25,42 @@ class SessionPage extends StatefulWidget {
 
 class _SessionPageState extends State<SessionPage> {
   int pageIndex = 1;
+  AuthController? _authController;
+  String? _loadedUserKey;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       final authController = context.read<AuthController>();
-      final bookingController = context.read<Bookingcontroller>();
-      final clientId = authController.user?.id;
-      if (clientId != null) {
-        bookingController.fetchBookingsForClient(clientId);
-      }
+      _authController = authController;
+      authController.addListener(_handleAuthChanged);
+      _loadSessionsIfNeeded();
     });
+  }
+
+  void _handleAuthChanged() => _loadSessionsIfNeeded();
+
+  /// Loads the role-scoped booking list once the signed-in user is available,
+  /// so a cold start that resolves the profile after this page mounts still
+  /// fills the tabs.
+  void _loadSessionsIfNeeded() {
+    if (!mounted) return;
+    final user = _authController?.user;
+    if (user == null) return;
+    final userId = user.id;
+    if (userId == null) return;
+    final userKey = '$userId:${user.role.dbValue}';
+    if (_loadedUserKey == userKey) return;
+    _loadedUserKey = userKey;
+    context.read<Bookingcontroller>().fetchBookingsForCurrentUser();
+  }
+
+  @override
+  void dispose() {
+    _authController?.removeListener(_handleAuthChanged);
+    super.dispose();
   }
 
   void _changePage(int index) {
@@ -47,6 +72,9 @@ class _SessionPageState extends State<SessionPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final isPt = context.select<AuthController, bool>(
+      (authController) => authController.user?.role == UserRole.pt,
+    );
     return Scaffold(
       body: Column(
         children: [
@@ -137,7 +165,7 @@ class _SessionPageState extends State<SessionPage> {
                         itemCount: lists[pageIndex].length,
                         itemBuilder: (context, index) {
                           final booking = lists[pageIndex][index];
-                          return _BookingCard(booking: booking);
+                          return _BookingCard(booking: booking, isPt: isPt);
                         },
                       );
               },
@@ -220,15 +248,24 @@ class _TabButton extends StatelessWidget {
 }
 
 class _BookingCard extends StatelessWidget {
-  const _BookingCard({required this.booking});
+  const _BookingCard({required this.booking, required this.isPt});
 
   final Booking booking;
+  final bool isPt;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final pt = booking.pt;
     final ptName = pt?.name ?? l10n.commonPersonalTrainer;
+    final client = booking.client;
+    final clientName = client?.name ?? l10n.roleClient;
+    final counterpartLabel = isPt
+        ? l10n.sessionClientPrefix(clientName)
+        : l10n.sessionPtPrefix(ptName);
+    final subtitle = isPt
+        ? (client?.email.trim() ?? '')
+        : (pt?.headline.trim() ?? '');
 
     return Column(
       children: [
@@ -246,14 +283,14 @@ class _BookingCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        l10n.sessionPtPrefix(ptName),
+                        counterpartLabel,
                         style: TextStyle(
                           color: AppColors.aquaTeal,
                           fontSize: AppSizes.small,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      Text('IFBBQ'),
+                      if (subtitle.isNotEmpty) Text(subtitle),
                     ],
                   ),
                   const Spacer(),
@@ -290,7 +327,7 @@ class _BookingCard extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  if (booking.status == BookingStatus.completed)
+                  if (!isPt && booking.status == BookingStatus.completed)
                     Container(
                       height: 35,
                       width: 150,
@@ -308,7 +345,8 @@ class _BookingCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                  if (booking.status == BookingStatus.completed &&
+                  if (!isPt &&
+                      booking.status == BookingStatus.completed &&
                       booking.id != null)
                     GestureDetector(
                       onTap: () => Navigator.push(
@@ -383,8 +421,9 @@ class _BookingCard extends StatelessWidget {
                       },
                       icon: Icon(Icons.cancel, color: AppColors.aquaTeal),
                     ),
-                  if (booking.status == BookingStatus.cancelledByClient ||
-                      booking.status == BookingStatus.cancelledByPt)
+                  if (!isPt &&
+                      (booking.status == BookingStatus.cancelledByClient ||
+                          booking.status == BookingStatus.cancelledByPt))
                     GestureDetector(
                       onTap: () {
                         if (booking.id != null) {

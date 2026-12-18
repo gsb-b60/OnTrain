@@ -335,6 +335,11 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String sessionClientPrefix(String name) {
+    return 'Khách hàng: $name';
+  }
+
+  @override
   String get sessionRebook => 'Đặt lại';
 
   @override
