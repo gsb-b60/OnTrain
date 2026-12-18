@@ -123,7 +123,7 @@ lib/
 ├── controller/        # ChangeNotifier state holders
 ├── feature/           # auth/, book/, PTDisplay/, profile/, specialties/
 ├── UI/                # Shared widgets (HeaderBar, StatusChip, calendar)
-└── L10n/              # ARB files (localization not wired yet)
+└── L10n/              # English/Vietnamese ARB catalogs and generated localizations
 ```
 
 `CLAUDE.md` has the detailed architecture, provider dependency order, Supabase tables/RPCs and coding conventions. [`designPrinciple.md`](designPrinciple.md) describes the visual language.
@@ -136,7 +136,7 @@ The app is in active development and the core client and PT flows are functional
 - **#9** — repository hygiene is fixed; rotate the test-account passwords that were previously committed
 - **#13** — initial schema exists only in `docs/live-schema.md`; migrations start at `0013`
 
-Localization is not wired yet (`lib/L10n/app_en.arb` is empty), and UI strings currently mix English and Vietnamese.
+Localization is wired through Flutter's generated `AppLocalizations` catalogs. English (`en`) and Vietnamese (`vi`) are supported; screen copy uses `context.l10n`, with source catalogs in `lib/L10n/` and configuration in `l10n.yaml`. Generated Dart localization files are committed so analyzer and CI builds use the same catalog.
 
 ---
 

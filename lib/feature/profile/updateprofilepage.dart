@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ontrain/L10n/l10n.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
 import 'package:ontrain/core/constrants/app_size.dart';
 
@@ -7,6 +8,7 @@ class ProfileUpdatePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       body: Column(
         children: [
@@ -22,7 +24,7 @@ class ProfileUpdatePage extends StatelessWidget {
                       height: 65,
                       child: Center(
                         child: Text(
-                          "Profile",
+                          l10n.profileTitle,
                           style: TextStyle(
                             fontSize: AppSizes.medium,
                             fontWeight: FontWeight.bold,
@@ -38,6 +40,7 @@ class ProfileUpdatePage extends StatelessWidget {
                           onPressed: () {
                             Navigator.pop(context);
                           },
+                          tooltip: l10n.commonBack,
                           icon: Icon(
                             Icons.arrow_back_ios,
                             color: AppColors.light,
@@ -85,7 +88,7 @@ class ProfileUpdatePage extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
                 Text(
-                  "Full Name",
+                  l10n.updateFullName,
                   style: TextStyle(
                     fontSize: AppSizes.small,
                     fontWeight: FontWeight.w700,
@@ -93,7 +96,7 @@ class ProfileUpdatePage extends StatelessWidget {
                 ),
                 TextOutput(),
                 Text(
-                  "Phone Number",
+                  l10n.updatePhoneNumber,
                   style: TextStyle(
                     fontSize: AppSizes.small,
                     fontWeight: FontWeight.w700,
@@ -101,7 +104,7 @@ class ProfileUpdatePage extends StatelessWidget {
                 ),
                 TextOutput(),
                 Text(
-                  "Email",
+                  l10n.commonEmailLabel,
                   style: TextStyle(
                     fontSize: AppSizes.small,
                     fontWeight: FontWeight.w700,
@@ -109,7 +112,7 @@ class ProfileUpdatePage extends StatelessWidget {
                 ),
                 TextOutput(),
                 Text(
-                  "Date of Birth",
+                  l10n.commonDateOfBirthLabel,
                   style: TextStyle(
                     fontSize: AppSizes.small,
                     fontWeight: FontWeight.w700,
@@ -117,7 +120,6 @@ class ProfileUpdatePage extends StatelessWidget {
                 ),
                 TextOutput(),
                 Container(
-
                   width: double.infinity,
                   decoration: BoxDecoration(
                     color: AppColors.aquaTeal,
@@ -127,7 +129,7 @@ class ProfileUpdatePage extends StatelessWidget {
                   margin: EdgeInsets.symmetric(horizontal: 30, vertical: 30),
                   child: Center(
                     child: Text(
-                      "Cancel Appointment",
+                      l10n.cancelSubmit,
                       style: TextStyle(
                         color: AppColors.light,
                         fontWeight: FontWeight.w500,

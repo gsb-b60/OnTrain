@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:ontrain/L10n/filter_labels.dart';
+import 'package:ontrain/L10n/l10n.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
 import 'package:ontrain/core/constrants/app_size.dart';
 import 'package:ontrain/data/object/pt_filter.dart';
@@ -70,6 +72,7 @@ class _FilterpageState extends State<Filterpage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       body: Column(
         children: [
@@ -81,7 +84,7 @@ class _FilterpageState extends State<Filterpage> {
               children: [
                 Center(
                   child: Text(
-                    "Filters",
+                    l10n.filtersTitle,
                     style: TextStyle(
                       color: AppColors.light,
                       fontWeight: FontWeight.bold,
@@ -94,7 +97,7 @@ class _FilterpageState extends State<Filterpage> {
                   child: IconButton(
                     onPressed: () => Navigator.pop(context),
                     icon: Icon(Icons.arrow_back_ios, color: AppColors.light),
-                    tooltip: "Back",
+                    tooltip: l10n.commonBack,
                   ),
                 ),
               ],
@@ -111,19 +114,19 @@ class _FilterpageState extends State<Filterpage> {
                     child: TextButton.icon(
                       onPressed: _reset,
                       icon: const Icon(Icons.restart_alt, size: 18),
-                      label: const Text("Reset"),
+                      label: Text(l10n.filtersReset),
                       style: TextButton.styleFrom(
                         foregroundColor: AppColors.aquaTeal,
                       ),
                     ),
                   ),
-                  _sectionTitle("Gender"),
+                  _sectionTitle(l10n.filtersGender),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
                     children: [
                       _choiceChip(
-                        label: "Male",
+                        label: l10n.genderMale,
                         selected: _genders.contains(PTFilter.genderMale),
                         onSelected: (selected) => setState(() {
                           selected
@@ -132,7 +135,7 @@ class _FilterpageState extends State<Filterpage> {
                         }),
                       ),
                       _choiceChip(
-                        label: "Female",
+                        label: l10n.genderFemale,
                         selected: _genders.contains(PTFilter.genderFemale),
                         onSelected: (selected) => setState(() {
                           selected
@@ -147,10 +150,10 @@ class _FilterpageState extends State<Filterpage> {
                     children: [
                       const Icon(Icons.star, color: AppColors.warning),
                       const SizedBox(width: 8),
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          "Top rated (4.5 stars and up)",
-                          style: TextStyle(fontWeight: FontWeight.w600),
+                          l10n.filtersTopRated,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
                       ),
                       Switch(
@@ -162,14 +165,14 @@ class _FilterpageState extends State<Filterpage> {
                     ],
                   ),
                   const Divider(height: 32),
-                  _sectionTitle("Work experience"),
+                  _sectionTitle(l10n.filtersExperience),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
                     children: PTExperienceRange.values
                         .map(
                           (range) => _choiceChip(
-                            label: range.label,
+                            label: range.localizedLabel(l10n),
                             selected: _experienceRanges.contains(range),
                             onSelected: (selected) => setState(() {
                               selected
@@ -183,7 +186,7 @@ class _FilterpageState extends State<Filterpage> {
                   const Divider(height: 32),
                   Row(
                     children: [
-                      _sectionTitle("Age"),
+                      _sectionTitle(l10n.filtersAge),
                       const Spacer(),
                       Switch(
                         value: _ageEnabled,
@@ -210,15 +213,15 @@ class _FilterpageState extends State<Filterpage> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text("${_ageRange.start.round()} years"),
-                          Text("${_ageRange.end.round()} years"),
+                          Text(l10n.yearsCount('${_ageRange.start.round()}')),
+                          Text(l10n.yearsCount('${_ageRange.end.round()}')),
                         ],
                       ),
                     ),
                   ] else
-                    const Text(
-                      "Turn on to filter by age.",
-                      style: TextStyle(color: AppColors.gray500),
+                    Text(
+                      l10n.filtersAgeHint,
+                      style: const TextStyle(color: AppColors.gray500),
                     ),
                 ],
               ),
@@ -249,7 +252,7 @@ class _FilterpageState extends State<Filterpage> {
                   ),
                 ),
                 child: Text(
-                  "Apply Filters",
+                  l10n.filtersApply,
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: AppSizes.medium,

@@ -1,69 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:ontrain/L10n/l10n.dart';
 import 'package:ontrain/UI/headerBar.dart';
 import 'package:ontrain/controller/ptController.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
 import 'package:ontrain/core/constrants/app_size.dart';
 import 'package:ontrain/feature/PTDisplay/ptlistpage.dart';
+import 'package:ontrain/feature/specialties/specialty_catalog.dart';
 import 'package:provider/provider.dart';
 
-class Specialty {
-  final String title;
-  final String description;
-  final IconData icon;
-
-  Specialty({
-    required this.title,
-    required this.description,
-    required this.icon,
-  });
-}
-
 class SpecialtiesScreen extends StatelessWidget {
-  SpecialtiesScreen({super.key});
-
-  final List<Specialty> specialties = [
-    Specialty(
-      title: "Weight Loss",
-      description:
-          "Programs focused on fat burning and healthy weight reduction.",
-      icon: Icons.fitness_center,
-    ),
-    Specialty(
-      title: "Bodybuilding",
-      description:
-          "Muscle hypertrophy and strength training for peak physique.",
-      icon: Icons.accessibility_new,
-    ),
-    Specialty(
-      title: "Yoga & Flexibility",
-      description: "Enhance your range of motion and find inner peace.",
-      icon: Icons.self_improvement,
-    ),
-    Specialty(
-      title: "Cardio & HIIT",
-      description: "High-intensity interval training to boost heart health.",
-      icon: Icons.speed,
-    ),
-    Specialty(
-      title: "Nutrition Coaching",
-      description: "Personalized meal plans and dietary guidance.",
-      icon: Icons.restaurant,
-    ),
-    Specialty(
-      title: "Rehabilitation",
-      description:
-          "Recover from injuries with specialized corrective exercises.",
-      icon: Icons.healing,
-    ),
-  ];
+  const SpecialtiesScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       backgroundColor: AppColors.light,
       body: Column(
         children: [
-          const HeaderBar(title: "Specialties"),
+          HeaderBar(title: l10n.specialtiesTitle),
           Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: 24.0,
@@ -76,7 +31,7 @@ class SpecialtiesScreen extends StatelessWidget {
                 TextField(
                   decoration: InputDecoration(
                     border: InputBorder.none,
-                    hintText: 'Search specialties...',
+                    hintText: l10n.specialtiesSearchHint,
                     fillColor: AppColors.greyAqua,
                     hintStyle: const TextStyle(color: AppColors.aquaTeal),
                     filled: true,
@@ -100,7 +55,7 @@ class SpecialtiesScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 24),
                 Text(
-                  "Browse Categories",
+                  l10n.specialtiesBrowse,
                   style: TextStyle(
                     fontSize: AppSizes.medium,
                     fontWeight: FontWeight.bold,
@@ -119,9 +74,9 @@ class SpecialtiesScreen extends StatelessWidget {
                 mainAxisSpacing: 16,
                 childAspectRatio: 0.85,
               ),
-              itemCount: specialties.length,
+              itemCount: specialtyCatalog.length,
               itemBuilder: (context, index) {
-                final specialty = specialties[index];
+                final specialty = specialtyCatalog[index];
                 return GestureDetector(
                   onTap: () {
                     context.read<PTController>().filterBySpecialty(
@@ -168,7 +123,7 @@ class SpecialtiesScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          specialty.title,
+                          specialty.localizedTitle(l10n),
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             fontWeight: FontWeight.bold,
@@ -178,7 +133,7 @@ class SpecialtiesScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          specialty.description,
+                          specialty.localizedDescription(l10n),
                           textAlign: TextAlign.center,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -206,9 +161,9 @@ class SpecialtiesScreen extends StatelessWidget {
                   gradient: AppGradients.focus,
                   borderRadius: BorderRadius.circular(24),
                 ),
-                child: const Center(
+                child: Center(
                   child: Text(
-                    "Back to Home",
+                    l10n.specialtiesBackHome,
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,

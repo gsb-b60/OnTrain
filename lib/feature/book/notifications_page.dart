@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart' hide Notification;
+import 'package:ontrain/L10n/l10n.dart';
 import 'package:ontrain/controller/bookingController.dart';
 import 'package:ontrain/controller/notificationController.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
@@ -30,9 +31,10 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Notifications'),
+        title: Text(l10n.notificationsTitle),
         backgroundColor: AppColors.aquaTeal,
         foregroundColor: AppColors.light,
         actions: [
@@ -41,9 +43,9 @@ class _NotificationsPageState extends State<NotificationsPage> {
               if (controller.unreadCount > 0) {
                 return TextButton(
                   onPressed: () => controller.markAllAsRead(),
-                  child: const Text(
-                    'Mark all read',
-                    style: TextStyle(color: AppColors.light),
+                  child: Text(
+                    l10n.notificationsMarkAllRead,
+                    style: const TextStyle(color: AppColors.light),
                   ),
                 );
               }
@@ -54,7 +56,8 @@ class _NotificationsPageState extends State<NotificationsPage> {
       ),
       body: Consumer<NotificationController>(
         builder: (context, controller, child) {
-          if (controller.state == ViewState.loading && controller.notifications.isEmpty) {
+          if (controller.state == ViewState.loading &&
+              controller.notifications.isEmpty) {
             return const Center(child: CircularProgressIndicator());
           }
 
@@ -64,7 +67,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    controller.error ?? 'Error loading notifications',
+                    controller.error ?? l10n.notificationsError,
                     style: TextStyle(color: AppColors.red),
                   ),
                   const SizedBox(height: 16),
@@ -73,7 +76,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                       controller.fetchNotifications();
                       controller.fetchUnreadCount();
                     },
-                    child: const Text('Retry'),
+                    child: Text(l10n.commonRetry),
                   ),
                 ],
               ),
@@ -92,7 +95,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'No notifications yet',
+                    l10n.notificationsEmpty,
                     style: TextStyle(
                       color: AppColors.gray700,
                       fontSize: AppSizes.medium,
@@ -125,7 +128,10 @@ class _NotificationsPageState extends State<NotificationsPage> {
     );
   }
 
-  Future<void> _handleNotificationTap(BuildContext context, ontrain_notification.Notification notification) async {
+  Future<void> _handleNotificationTap(
+    BuildContext context,
+    ontrain_notification.Notification notification,
+  ) async {
     // Navigate based on notification type and data
     final type = notification.type;
 
@@ -150,14 +156,14 @@ class _NotificationsPageState extends State<NotificationsPage> {
       case 'booking_cancelled':
       case 'booking_completed':
       case 'no_show':
-        final booking = await context
-            .read<Bookingcontroller>()
-            .findBookingById(bookingId);
+        final booking = await context.read<Bookingcontroller>().findBookingById(
+          bookingId,
+        );
         if (!context.mounted) return;
         if (booking == null) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('This booking is no longer available.'),
+            SnackBar(
+              content: Text(context.l10n.notificationsBookingUnavailable),
             ),
           );
           return;
@@ -180,10 +186,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
 }
 
 class _NotificationTile extends StatelessWidget {
-  const _NotificationTile({
-    required this.notification,
-    required this.onTap,
-  });
+  const _NotificationTile({required this.notification, required this.onTap});
 
   final ontrain_notification.Notification notification;
   final VoidCallback onTap;
@@ -192,7 +195,9 @@ class _NotificationTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
-      color: notification.isRead ? AppColors.light : AppColors.aquaTeal.withValues(alpha: 0.05),
+      color: notification.isRead
+          ? AppColors.light
+          : AppColors.aquaTeal.withValues(alpha: 0.05),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
@@ -213,7 +218,9 @@ class _NotificationTile extends StatelessWidget {
                           child: Text(
                             notification.title,
                             style: TextStyle(
-                              fontWeight: notification.isRead ? FontWeight.w500 : FontWeight.bold,
+                              fontWeight: notification.isRead
+                                  ? FontWeight.w500
+                                  : FontWeight.bold,
                               fontSize: AppSizes.small + 2,
                               color: AppColors.black,
                             ),
@@ -240,11 +247,10 @@ class _NotificationTile extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      DateFormat('dd/MM/yyyy HH:mm').format(notification.createdAt),
-                      style: TextStyle(
-                        color: AppColors.gray500,
-                        fontSize: 11,
-                      ),
+                      DateFormat(
+                        'dd/MM/yyyy HH:mm',
+                      ).format(notification.createdAt),
+                      style: TextStyle(color: AppColors.gray500, fontSize: 11),
                     ),
                   ],
                 ),

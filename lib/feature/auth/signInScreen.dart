@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ontrain/L10n/l10n.dart';
 import 'package:ontrain/UI/headerBar.dart';
 import 'package:ontrain/controller/authControlller.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
@@ -33,25 +34,28 @@ class _SignInScreenState extends State<SignInScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            authController.error ?? result.error?.message ?? 'Sign in failed',
+            authController.error ??
+                result.error?.message ??
+                context.l10n.signInFailed,
           ),
         ),
       );
     } else {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Đăng nhập thành công!')));
+      ).showSnackBar(SnackBar(content: Text(context.l10n.signInSuccess)));
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthController>();
+    final l10n = context.l10n;
     return Scaffold(
       body: SingleChildScrollView(
         child: Column(
           children: [
-            HeaderBar(title: "Sign In", enableBackButton: false),
+            HeaderBar(title: l10n.signInTitle, enableBackButton: false),
             Container(
               padding: EdgeInsets.symmetric(horizontal: 24),
               child: Column(
@@ -60,7 +64,7 @@ class _SignInScreenState extends State<SignInScreen> {
 
                 children: [
                   Text(
-                    "Welcome",
+                    l10n.signInWelcome,
                     style: TextStyle(
                       fontSize: AppSizes.large,
                       fontWeight: FontWeight.bold,
@@ -85,7 +89,7 @@ class _SignInScreenState extends State<SignInScreen> {
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            'EMAIL',
+                            l10n.signInEmailLabel,
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
@@ -100,7 +104,7 @@ class _SignInScreenState extends State<SignInScreen> {
                         controller: emailController,
                         decoration: InputDecoration(
                           border: InputBorder.none,
-                          hintText: 'Enter your email',
+                          hintText: l10n.signInEmailHint,
                           hintStyle: TextStyle(color: AppColors.aquaTeal),
                           fillColor: AppColors.greyAqua,
                           filled: true,
@@ -124,7 +128,7 @@ class _SignInScreenState extends State<SignInScreen> {
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            'Password',
+                            l10n.commonPasswordLabel,
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
@@ -140,7 +144,7 @@ class _SignInScreenState extends State<SignInScreen> {
                         obscureText: isHidden,
                         decoration: InputDecoration(
                           border: InputBorder.none,
-                          hintText: 'Enter your password',
+                          hintText: l10n.commonPasswordHint,
                           fillColor: AppColors.greyAqua,
                           hintStyle: TextStyle(color: AppColors.aquaTeal),
                           filled: true,
@@ -150,16 +154,6 @@ class _SignInScreenState extends State<SignInScreen> {
                                 isHidden = !isHidden;
                               });
                             },
-                            // onTapUp: (_) {
-                            //   setState(() {
-                            //     isHidden = true;
-                            //   });
-                            // },
-                            // onTapCancel: () {
-                            //   setState(() {
-                            //     isHidden = true;
-                            //   });
-                            // },
                             child: Icon(Icons.visibility),
                           ),
                         ),
@@ -207,7 +201,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                     ),
                                   )
                                 : Text(
-                                    'Sign In',
+                                    l10n.signInTitle,
                                     key: const ValueKey('signin'),
                                     style: TextStyle(
                                       fontSize: AppSizes.medium,
@@ -223,11 +217,11 @@ class _SignInScreenState extends State<SignInScreen> {
                         // scaling; RichText does neither.
                         child: Text.rich(
                           TextSpan(
-                            text: "Don't have an account? ",
+                            text: l10n.signInNoAccount,
                             style: TextStyle(color: AppColors.black),
                             children: [
                               TextSpan(
-                                text: "Sign Up",
+                                text: l10n.signInSignUpLink,
                                 style: TextStyle(
                                   color: AppColors.aquaTeal,
                                   fontWeight: FontWeight.bold,

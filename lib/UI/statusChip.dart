@@ -10,7 +10,7 @@ import 'package:ontrain/data/enum/payoutStatus.dart';
 ///
 /// Sessions, disputes, earnings and payouts all render their status through
 /// this widget so the look and spacing stay identical, and the text always
-/// comes from the status enum's `displayName`.
+/// comes from the localized status enum label (`enum.label(l10n)`).
 class StatusChip extends StatelessWidget {
   const StatusChip({
     super.key,
@@ -19,7 +19,7 @@ class StatusChip extends StatelessWidget {
     this.icon,
   });
 
-  /// Text shown inside the badge. Pass the enum's `displayName`.
+  /// Text shown inside the badge. Pass the enum's localized label.
   final String label;
 
   /// Border, icon and text colour.

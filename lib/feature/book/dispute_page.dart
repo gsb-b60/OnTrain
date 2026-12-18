@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:ontrain/L10n/enum_labels.dart';
+import 'package:ontrain/L10n/l10n.dart';
 import 'package:ontrain/UI/statusChip.dart';
 import 'package:ontrain/controller/bookingController.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
@@ -37,9 +39,10 @@ class _DisputePageState extends State<DisputePage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Disputes'),
+        title: Text(l10n.disputesTitle),
         backgroundColor: AppColors.aquaTeal,
         foregroundColor: AppColors.light,
       ),
@@ -56,13 +59,13 @@ class _DisputePageState extends State<DisputePage> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    controller.error ?? 'Error loading disputes',
+                    controller.error ?? l10n.disputesError,
                     style: TextStyle(color: AppColors.red),
                   ),
                   const SizedBox(height: 16),
                   ElevatedButton(
                     onPressed: _loadDisputes,
-                    child: const Text('Retry'),
+                    child: Text(l10n.commonRetry),
                   ),
                 ],
               ),
@@ -86,7 +89,7 @@ class _DisputePageState extends State<DisputePage> {
                       Icon(Icons.gavel, size: 64, color: AppColors.gray500),
                       const SizedBox(height: 16),
                       Text(
-                        'No disputes yet',
+                        l10n.disputesEmpty,
                         style: TextStyle(
                           color: AppColors.gray700,
                           fontSize: AppSizes.medium,
@@ -120,6 +123,11 @@ class _DisputeTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final createdAt = dispute.createdAt;
+    final raisedDate = createdAt != null
+        ? '${createdAt.day}/${createdAt.month}/${createdAt.year}'
+        : l10n.disputeUnknown;
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: ExpansionTile(
@@ -128,15 +136,15 @@ class _DisputeTile extends StatelessWidget {
           icon: dispute.status.icon,
         ),
         title: Text(
-          'Booking: ${dispute.bookingId.substring(0, 8)}...',
+          l10n.disputeBookingRef(dispute.bookingId.substring(0, 8)),
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         subtitle: Text(
-          'Raised: ${dispute.createdAt != null ? "${dispute.createdAt!.day}/${dispute.createdAt!.month}/${dispute.createdAt!.year}" : 'Unknown'}',
+          l10n.disputeRaised(raisedDate),
           style: TextStyle(color: AppColors.gray500, fontSize: 12),
         ),
         trailing: StatusChip(
-          label: dispute.status.displayName,
+          label: dispute.status.label(l10n),
           color: dispute.status.color,
         ),
         children: [
@@ -145,17 +153,17 @@ class _DisputeTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Reason:',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                Text(
+                  l10n.disputeReasonLabel,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 4),
                 Text(dispute.reason),
                 const SizedBox(height: 16),
                 if (dispute.resolutionNotes != null) ...[
-                  const Text(
-                    'Resolution:',
-                    style: TextStyle(fontWeight: FontWeight.bold),
+                  Text(
+                    l10n.disputeResolutionLabel,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 4),
                   Text(dispute.resolutionNotes!),
@@ -163,13 +171,17 @@ class _DisputeTile extends StatelessWidget {
                 ],
                 if (dispute.resolvedAt != null) ...[
                   Text(
-                    'Resolved: ${DateFormat('dd/MM/yyyy HH:mm').format(dispute.resolvedAt!)}',
+                    l10n.disputeResolved(
+                      DateFormat(
+                        'dd/MM/yyyy HH:mm',
+                      ).format(dispute.resolvedAt!),
+                    ),
                     style: TextStyle(color: AppColors.gray500, fontSize: 12),
                   ),
                 ],
                 if (dispute.resolvedBy != null) ...[
                   Text(
-                    'Resolved by: ${dispute.resolvedBy}',
+                    l10n.disputeResolvedBy('${dispute.resolvedBy}'),
                     style: TextStyle(color: AppColors.gray500, fontSize: 12),
                   ),
                 ],

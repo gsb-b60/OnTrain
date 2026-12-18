@@ -2,6 +2,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:ontrain/L10n/l10n.dart';
+import 'package:ontrain/L10n/enum_labels.dart';
 import 'package:ontrain/UI/headerBar.dart';
 import 'package:ontrain/controller/authControlller.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
@@ -25,12 +27,11 @@ class SignupScreenState extends State<SignupScreen> {
   final emailController = TextEditingController();
   final nameController = TextEditingController();
   void signUp() async {
+    final l10n = context.l10n;
     if (selectedRole == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Hãy điền đầy đủ thông tin và chọn loại tài khoản'),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.signUpMissingInfo)));
       return;
     }
     final authController = context.read<AuthController>();
@@ -47,16 +48,16 @@ class SignupScreenState extends State<SignupScreen> {
     if (result.isSuccess) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Đăng ký thành công!')));
+      ).showSnackBar(SnackBar(content: Text(l10n.signUpSuccess)));
       Navigator.pop(context);
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Đăng ký thất bại: ${authController.error ?? result.error?.message ?? 'Unknown error'}',
-          ),
-        ),
-      );
+      final error =
+          authController.error ??
+          result.error?.message ??
+          l10n.commonUnknownError;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.signUpFailed(error))));
     }
   }
 
@@ -113,10 +114,11 @@ class SignupScreenState extends State<SignupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       body: Column(
         children: [
-          HeaderBar(title: "Sign up"),
+          HeaderBar(title: l10n.signUpTitle),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 20),
@@ -125,7 +127,7 @@ class SignupScreenState extends State<SignupScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      "Enter your name",
+                      l10n.signUpNameLabel,
                       style: TextStyle(
                         fontSize: AppSizes.small,
                         fontWeight: FontWeight.w700,
@@ -144,12 +146,12 @@ class SignupScreenState extends State<SignupScreen> {
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide.none,
                         ),
-                        hintText: 'your name',
+                        hintText: l10n.signUpNameHint,
                         hintStyle: TextStyle(color: AppColors.aquaTeal),
                       ),
                     ),
                     Text(
-                      "Password",
+                      l10n.commonPasswordLabel,
                       style: TextStyle(
                         fontSize: AppSizes.small,
                         fontWeight: FontWeight.w700,
@@ -162,7 +164,7 @@ class SignupScreenState extends State<SignupScreen> {
                       controller: passwordControlller,
                       decoration: InputDecoration(
                         border: InputBorder.none,
-                        hintText: 'Enter your password',
+                        hintText: l10n.commonPasswordHint,
                         fillColor: AppColors.greyAqua,
                         hintStyle: TextStyle(color: AppColors.aquaTeal),
                         filled: true,
@@ -172,22 +174,12 @@ class SignupScreenState extends State<SignupScreen> {
                               isHidden = !isHidden;
                             });
                           },
-                          // onTapUp: (_) {
-                          //   setState(() {
-                          //     isHidden = true;
-                          //   });
-                          // },
-                          // onTapCancel: () {
-                          //   setState(() {
-                          //     isHidden = true;
-                          //   });
-                          // },
                           child: Icon(Icons.visibility),
                         ),
                       ),
                     ),
                     Text(
-                      "Email",
+                      l10n.commonEmailLabel,
                       style: TextStyle(
                         fontSize: AppSizes.small,
                         fontWeight: FontWeight.w700,
@@ -207,12 +199,12 @@ class SignupScreenState extends State<SignupScreen> {
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide.none,
                         ),
-                        hintText: 'your email',
+                        hintText: l10n.signUpEmailHint,
                         hintStyle: TextStyle(color: AppColors.aquaTeal),
                       ),
                     ),
                     Text(
-                      "Date of Birth",
+                      l10n.commonDateOfBirthLabel,
                       style: TextStyle(
                         fontSize: AppSizes.small,
                         fontWeight: FontWeight.w700,
@@ -247,7 +239,7 @@ class SignupScreenState extends State<SignupScreen> {
                     Row(
                       children: [
                         Text(
-                          "Account Type",
+                          l10n.signUpAccountTypeLabel,
                           style: TextStyle(
                             fontSize: AppSizes.small,
                             fontWeight: FontWeight.w700,
@@ -258,11 +250,11 @@ class SignupScreenState extends State<SignupScreen> {
                         SizedBox(width: 20),
                         DropdownButton<UserRole>(
                           value: selectedRole,
-                          hint: Text("Select role"),
+                          hint: Text(l10n.signUpSelectRoleHint),
                           items: UserRole.selectableRoles.map((UserRole role) {
                             return DropdownMenuItem<UserRole>(
                               value: role,
-                              child: Text(role.displayName),
+                              child: Text(role.label(l10n)),
                             );
                           }).toList(),
                           onChanged: (UserRole? newValue) {
@@ -291,7 +283,7 @@ class SignupScreenState extends State<SignupScreen> {
                             ),
                             child: Center(
                               child: Text(
-                                "Sign Up",
+                                l10n.signUpButton,
                                 style: TextStyle(
                                   fontSize: AppSizes.medium,
                                   fontWeight: FontWeight.bold,
@@ -301,14 +293,14 @@ class SignupScreenState extends State<SignupScreen> {
                             ),
                           ),
                         ),
-                        Text("or sign up with"),
+                        Text(l10n.signUpOrWith),
                         Text.rich(
                           TextSpan(
-                            text: "Already have an account? ",
+                            text: l10n.signUpHaveAccount,
                             style: TextStyle(color: AppColors.black),
                             children: [
                               TextSpan(
-                                text: "Log In",
+                                text: l10n.signUpLogInLink,
                                 style: TextStyle(
                                   color: AppColors.aquaTeal,
                                   fontWeight: FontWeight.bold,

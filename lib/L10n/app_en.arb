@@ -1,0 +1,594 @@
+{
+  "@@locale": "en",
+  "appTitle": "OnTrain",
+
+  "commonBack": "Back",
+  "commonCancel": "Cancel",
+  "commonConfirm": "Confirm",
+  "commonRetry": "Retry",
+  "commonPersonalTrainer": "Personal Trainer",
+  "commonUnknownError": "Unknown error",
+  "commonPasswordLabel": "Password",
+  "commonPasswordHint": "Enter your password",
+  "commonEmailLabel": "Email",
+  "commonDateOfBirthLabel": "Date of Birth",
+  "vndAmount": "{amount} VND",
+  "@vndAmount": {
+    "description": "Amount formatted in Vietnamese dong.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "yearsCount": "{years} years",
+  "@yearsCount": {
+    "description": "Age label such as '25 years'.",
+    "placeholders": {
+      "years": {
+        "type": "String"
+      }
+    }
+  },
+
+  "navHome": "Home",
+  "navFindPt": "Find PT",
+  "navSessions": "Sessions",
+  "navProfile": "Profile",
+
+  "homeGreeting": "Hi, WelcomeBack",
+  "homeLoading": "Loading...",
+  "homeCategory": "Category",
+  "homeCategoryFavorite": "Favorite",
+  "homeCategoryPt": "PT",
+  "homeCategoryGym": "GYM",
+  "homeCategorySpecialties": "Specialties",
+  "homeCategoryRecords": "Records",
+  "notificationsTitle": "Notifications",
+  "notificationsTooltip": "Notifications",
+  "notificationsTooltipUnread": "Notifications, {count} unread",
+  "@notificationsTooltipUnread": {
+    "description": "Bell tooltip with the unread notification count.",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+
+  "configNoCredentialsTitle": "Supabase is not configured",
+  "configNoCredentialsBody": "This build has no Supabase credentials, so the app cannot sign in.",
+  "configReadAtBuildBody": "They are read at build time. No project URL or key is stored in the repository.",
+  "configMissingValues": "Missing build values",
+  "configFixIt": "Fix it",
+  "configStep1Title": "Copy the template and fill in your project values.",
+  "configStep2Title": "Run the app with that file.",
+  "configNote": "For CI or one-off builds you can pass the values directly: --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...",
+
+  "signInTitle": "Sign In",
+  "signInWelcome": "Welcome",
+  "signInEmailLabel": "EMAIL",
+  "signInEmailHint": "Enter your email",
+  "signInNoAccount": "Don't have an account? ",
+  "signInSignUpLink": "Sign Up",
+  "signInSuccess": "Signed in successfully!",
+  "signInFailed": "Sign in failed",
+
+  "signUpTitle": "Sign up",
+  "signUpNameLabel": "Enter your name",
+  "signUpNameHint": "your name",
+  "signUpEmailHint": "your email",
+  "signUpAccountTypeLabel": "Account Type",
+  "signUpSelectRoleHint": "Select role",
+  "signUpButton": "Sign Up",
+  "signUpOrWith": "or sign up with",
+  "signUpHaveAccount": "Already have an account? ",
+  "signUpLogInLink": "Log In",
+  "signUpMissingInfo": "Please fill in all fields and choose an account type",
+  "signUpSuccess": "Signed up successfully!",
+  "signUpFailed": "Sign up failed: {error}",
+  "@signUpFailed": {
+    "description": "Snackbar shown when registration fails.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+
+  "ptListTitle": "Personal Trainer",
+  "ptListSearchHint": "Seach ....",
+  "filtersTooltip": "Filters",
+  "specialtyChip": "Specialty: {specialty}",
+  "@specialtyChip": {
+    "description": "Active specialty filter chip.",
+    "placeholders": {
+      "specialty": {
+        "type": "String"
+      }
+    }
+  },
+  "clearSpecialtyTooltip": "Clear specialty filter",
+  "clearFiltersTooltip": "Clear filters",
+  "paginationPrevious": "Previous page",
+  "paginationPage": "Page {page}",
+  "@paginationPage": {
+    "description": "Current page number in the trainer list pagination.",
+    "placeholders": {
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "paginationNext": "Next page",
+  "ptListErrorTitle": "Couldn't load trainers",
+  "ptListErrorFallback": "Check your connection and try again.",
+  "ptListTryAgain": "Try again",
+  "ptListEmptyFiltered": "No trainers match these filters",
+  "ptListEmpty": "No trainers available yet",
+  "clearFilters": "Clear filters",
+
+  "filtersTitle": "Filters",
+  "filtersReset": "Reset",
+  "filtersGender": "Gender",
+  "genderMale": "Male",
+  "genderFemale": "Female",
+  "genderOther": "Other",
+  "genderPreferNotToSay": "Prefer not to say",
+  "filtersTopRated": "Top rated (4.5 stars and up)",
+  "filtersExperience": "Work experience",
+  "experienceJunior": "1-5 years",
+  "experienceMid": "6-9 years",
+  "experienceSenior": "10+ years",
+  "filtersAge": "Age",
+  "filtersAgeHint": "Turn on to filter by age.",
+  "filtersApply": "Apply Filters",
+  "filterSummaryYearsRange": "{min}-{max} yrs",
+  "@filterSummaryYearsRange": {
+    "description": "Age range shown in the active filter summary.",
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "filterSummaryYearsMin": "{min}+ yrs",
+  "@filterSummaryYearsMin": {
+    "description": "Minimum age shown in the active filter summary.",
+    "placeholders": {
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "filterSummaryYearsMax": "Up to {max} yrs",
+  "@filterSummaryYearsMax": {
+    "description": "Maximum age shown in the active filter summary.",
+    "placeholders": {
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "filterSummaryTopRated": "Top rated",
+
+  "sessionsTitle": "All Appointment",
+  "disputesTitle": "Disputes",
+  "sessionsCompletedTab": "Completed",
+  "sessionsUpcomingTab": "Upcoming",
+  "sessionsCancelledTab": "Cancelled",
+  "sessionsEmptyCompleted": "No completed sessions yet",
+  "sessionsEmptyUpcoming": "No upcoming sessions",
+  "sessionsEmptyCancelled": "No cancelled sessions",
+  "sessionPtPrefix": "PT. {name}",
+  "@sessionPtPrefix": {
+    "description": "Trainer name label on a session card.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionRebook": "ReBook",
+  "sessionReview": "Review",
+  "sessionDetails": "Details",
+  "sessionAddReview": "Add Review",
+
+  "bookingConfirmTitle": "Confirm booking",
+  "bookingConfirmMessage": "Book {start} - {end} with {package} ({price} VND) on {date}?",
+  "@bookingConfirmMessage": {
+    "description": "Booking confirmation dialog body.",
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      },
+      "package": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingThisPackage": "this package",
+  "bookingSuccessSnack": "Session booked for {time}",
+  "@bookingSuccessSnack": {
+    "description": "Snackbar shown after a successful booking.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingFailedSnack": "Booking failed: {error}",
+  "@bookingFailedSnack": {
+    "description": "Snackbar shown when booking fails.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingSlotsEmpty": "No available slots for this day",
+  "bookingGeneralPackage": "General",
+  "bookingDurationMinutes": "{minutes} min",
+  "@bookingDurationMinutes": {
+    "description": "Session duration on a booking slot.",
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "bookingBooked": "Booked",
+
+  "cancelTitle": "Cancel appointment",
+  "cancelSelectReason": "Please select a reason",
+  "cancelFee": "Fee: {amount} VND",
+  "@cancelFee": {
+    "description": "Cancellation fee amount.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelNoFee": "No fee",
+  "cancelRefund": "Refund: {amount} VND",
+  "@cancelRefund": {
+    "description": "Refund amount after cancellation.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelNoRefund": "No refund",
+  "cancelSuccessSnack": "Booking cancelled. {fee}. {refund}",
+  "@cancelSuccessSnack": {
+    "description": "Snackbar confirming a cancellation with fee and refund.",
+    "placeholders": {
+      "fee": {
+        "type": "String"
+      },
+      "refund": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelFailed": "Cancellation failed",
+  "cancelPrompt": "Are you sure you want to cancel this appointment?",
+  "cancelOkSoon": "It is ok to cancel if you announce soon enough",
+  "cancelCustomHint": "Enter additional reason (optional)...",
+  "cancelSubmit": "Cancel Appointment",
+  "cancelPolicyTitle": "Cancellation Policy",
+  "cancelPolicyDetails": "• Free cancellation: > 24 hours before session\n• Late cancellation (≤ 24h): 50% fee\n• No-show: 100% fee (no refund)\n• Admin cancellation: No fee",
+  "cancelReasonRescheduling": "Reschedule",
+  "cancelReasonUnexpectedWork": "Unexpected work",
+  "cancelReasonWeather": "Bad weather",
+  "cancelReasonOthers": "Other reason",
+
+  "disputesError": "Error loading disputes",
+  "disputesEmpty": "No disputes yet",
+  "disputeBookingRef": "Booking: {id}...",
+  "@disputeBookingRef": {
+    "description": "Short booking reference on a dispute tile.",
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "disputeRaised": "Raised: {date}",
+  "@disputeRaised": {
+    "description": "Date the dispute was raised.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "disputeUnknown": "Unknown",
+  "disputeReasonLabel": "Reason:",
+  "disputeResolutionLabel": "Resolution:",
+  "disputeResolved": "Resolved: {date}",
+  "@disputeResolved": {
+    "description": "Resolution timestamp of a dispute.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "disputeResolvedBy": "Resolved by: {name}",
+  "@disputeResolvedBy": {
+    "description": "Name of the user who resolved a dispute.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "disputeStatusOpen": "Open",
+  "disputeStatusResolvedClient": "Resolved (Client)",
+  "disputeStatusResolvedPt": "Resolved (PT)",
+  "disputeStatusResolvedSplit": "Resolved (Split)",
+  "disputeStatusRefunded": "Refunded",
+
+  "notificationsMarkAllRead": "Mark all read",
+  "notificationsError": "Error loading notifications",
+  "notificationsEmpty": "No notifications yet",
+  "notificationsBookingUnavailable": "This booking is no longer available.",
+
+  "ptcvFocusLabel": "Focus : ",
+  "ptcvBooking": "Booking",
+
+  "reviewTitle": "Review",
+  "reviewHeading": "Review Your Personal Trainer",
+  "reviewSelectRating": "Please select a rating",
+  "reviewFailed": "Failed to submit review",
+  "reviewThankYouTitle": "Thank You!",
+  "reviewThankYouBody": "Your review has been submitted successfully.",
+  "reviewOk": "OK",
+  "reviewSubmit": "Submit Review",
+  "reviewCommentHint": "Write your review here (optional)...",
+
+  "yourSessionTitle": "Booking Details",
+  "yourSessionFocus": "Focus : {notes}",
+  "@yourSessionFocus": {
+    "description": "Focus note shown when a booking has no notes.",
+    "placeholders": {
+      "notes": {
+        "type": "String"
+      }
+    }
+  },
+  "yourSessionBookingFor": "Booking for",
+  "yourSessionAnotherPerson": "another person",
+  "yourSessionPayment": "Payment",
+  "yourSessionCancel": "Cancel",
+
+  "profileTitle": "Profile",
+  "profileMyEarnings": "My Earnings",
+  "profileFavorite": "Favorite",
+  "profilePayment": "Payment",
+  "profilePrivate": "Private",
+  "profileSettings": "Settings",
+  "profileHelps": "Helps",
+  "profileLogOut": "Log Out",
+  "updateFullName": "Full Name",
+  "updatePhoneNumber": "Phone Number",
+
+  "specialtiesTitle": "Specialties",
+  "specialtiesSearchHint": "Search specialties...",
+  "specialtiesBrowse": "Browse Categories",
+  "specialtiesBackHome": "Back to Home",
+  "specialtyWeightLossTitle": "Weight Loss",
+  "specialtyWeightLossDesc": "Programs focused on fat burning and healthy weight reduction.",
+  "specialtyBodybuildingTitle": "Bodybuilding",
+  "specialtyBodybuildingDesc": "Muscle hypertrophy and strength training for peak physique.",
+  "specialtyYogaTitle": "Yoga & Flexibility",
+  "specialtyYogaDesc": "Enhance your range of motion and find inner peace.",
+  "specialtyCardioTitle": "Cardio & HIIT",
+  "specialtyCardioDesc": "High-intensity interval training to boost heart health.",
+  "specialtyNutritionTitle": "Nutrition Coaching",
+  "specialtyNutritionDesc": "Personalized meal plans and dietary guidance.",
+  "specialtyRehabTitle": "Rehabilitation",
+  "specialtyRehabDesc": "Recover from injuries with specialized corrective exercises.",
+
+  "earningsTitle": "Earnings",
+  "earningsAvailableBalance": "Available Balance",
+  "earningsPending": "Pending",
+  "earningsPaidOut": "Paid Out",
+  "earningsRequestPayout": "Request Payout",
+  "earningsMinimumHint": "Minimum payout: {min} VND. Your available balance: {available} VND",
+  "@earningsMinimumHint": {
+    "description": "Hint shown when the available balance is below the payout minimum.",
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "available": {
+        "type": "String"
+      }
+    }
+  },
+  "earningsHistory": "Earnings History",
+  "earningsEmpty": "No earnings yet",
+  "payoutHistory": "Payout History",
+  "payoutsEmpty": "No payouts requested yet",
+  "earningsError": "Error loading earnings",
+  "earningsBookingRef": "Booking: {id}...",
+  "@earningsBookingRef": {
+    "description": "Short booking reference on an earnings tile.",
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "earningsGross": "Gross: {amount} VND",
+  "@earningsGross": {
+    "description": "Gross earning amount.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "earningsNet": "Net: {amount} VND",
+  "@earningsNet": {
+    "description": "Net earning amount.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "payoutRequested": "Requested: {date}",
+  "@payoutRequested": {
+    "description": "Date a payout was requested.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "payoutProcessed": "Processed: {date}",
+  "@payoutProcessed": {
+    "description": "Date a payout was processed.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "payoutFailed": "Failed: {reason}",
+  "@payoutFailed": {
+    "description": "Failure reason on a payout tile.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "payoutDialogAvailable": "Available: {amount} VND",
+  "@payoutDialogAvailable": {
+    "description": "Available balance in the payout dialog.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "payoutDialogMin": "Min: {amount} VND",
+  "@payoutDialogMin": {
+    "description": "Minimum payout in the payout dialog.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "payoutDialogDescription": "The full available balance will be requested and paid to the bank account saved in your PT profile.",
+  "payoutDialogRequest": "Request",
+  "earningsStatusPending": "Pending",
+  "earningsStatusReleased": "Released",
+  "earningsStatusPaidOut": "Paid Out",
+  "payoutStatusPending": "Pending",
+  "payoutStatusProcessing": "Processing",
+  "payoutStatusCompleted": "Completed",
+  "payoutStatusFailed": "Failed",
+  "payoutStatusCancelled": "Cancelled",
+
+  "bookingStatusPending": "Pending",
+  "bookingStatusConfirmed": "Confirmed",
+  "bookingStatusInProgress": "In Progress",
+  "bookingStatusCompleted": "Completed",
+  "bookingStatusCancelledByClient": "Cancelled by Client",
+  "bookingStatusCancelledByPt": "Cancelled by PT",
+  "bookingStatusNoShowClient": "No Show (Client)",
+  "bookingStatusNoShowPt": "No Show (PT)",
+  "bookingStatusRefunded": "Refunded",
+  "bookingStatusDisputed": "Disputed",
+  "bookingStatusExpired": "Expired",
+
+  "ptStatusDraft": "Draft",
+  "ptStatusPendingReview": "Pending Review",
+  "ptStatusActive": "Active",
+  "ptStatusSuspended": "Suspended",
+  "ptStatusRejected": "Rejected",
+
+  "sessionStateBooked": "Booked",
+  "sessionStateCompleted": "Completed",
+  "sessionStateCanceled": "Canceled",
+
+  "roleClient": "Client",
+  "rolePt": "PT",
+  "roleAdmin": "Admin",
+
+  "errorNoInternetConnection": "No internet connection",
+  "errorInvalidCredentials": "Invalid email or password",
+  "errorEmailNotConfirmed": "Please confirm your email before signing in",
+  "errorEmailAlreadyUsed": "Email is already in use",
+  "errorWeakPassword": "Password is too weak (minimum 6 characters)",
+  "errorInvalidEmail": "Invalid email",
+  "errorGeneric": "Something went wrong, please try again later",
+  "errorUserNotFound": "User not found",
+  "errorSignUpFailed": "Failed to sign up",
+  "errorSignOutFailed": "Failed to sign out",
+  "errorNoUserSignedIn": "No user signed in",
+  "errorUserDataNotFound": "User data not found",
+  "errorGetCurrentUserFailed": "Failed to get current user",
+  "errorMissingCredentials": "Please enter both email and password",
+  "errorLoginRequiredToBook": "Login required to book a session",
+  "errorSlotNotFound": "Slot not found",
+  "errorSlotUnavailable": "Slot is no longer available",
+  "errorServicePackageNotFound": "Service package not found for slot",
+  "errorServicePackageRequired": "Service package required",
+  "errorLoginRequired": "Login required",
+  "errorLoginRequiredToCancel": "Login required to cancel a booking",
+  "errorBookingNotFound": "Booking not found",
+  "errorNotAllowedToCancel": "You are not allowed to cancel this booking",
+  "errorBookingCannotBeCancelled": "This booking can no longer be cancelled",
+  "errorBelowMinimumPayout": "Available balance is below the minimum payout",
+  "errorBankDetailsMissing": "Bank details not configured in profile",
+  "errorPtNotAuthenticated": "PT not authenticated",
+  "errorRequestPayoutFailed": "Failed to request payout",
+  "errorMinimumPayoutAmount": "Minimum payout amount is {amount} VND",
+  "@errorMinimumPayoutAmount": {
+    "description": "Validation error when requesting less than the payout minimum.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "errorFetchingEarnings": "Error fetching earnings: {error}",
+  "@errorFetchingEarnings": {
+    "description": "Unexpected error while loading earnings.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "errorUserNotAuthenticated": "User not authenticated",
+  "errorRatingRange": "Rating must be between 1 and 5",
+  "errorSubmitReviewFailed": "Failed to submit review",
+  "errorReviewAlreadyExists": "Review already exists for this booking",
+  "errorLoadTrainersFailed": "Could not load trainers",
+  "errorSearchTrainersFailed": "Could not search trainers",
+  "errorUpdateFavoriteFailed": "Could not update favorite",
+  "errorLoadFavoritesFailed": "Could not load favorites",
+  "errorSignInToFavorite": "Sign in to save favorite trainers"
+}

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:ontrain/L10n/l10n.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
 import 'package:ontrain/core/constrants/app_size.dart';
 
@@ -45,7 +46,7 @@ class EarningsBalanceCard extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            '${NumberFormat('#,###').format(amount)} VND',
+            context.l10n.vndAmount(NumberFormat('#,###').format(amount)),
             style: TextStyle(
               color: color,
               fontSize: AppSizes.semiLarge,

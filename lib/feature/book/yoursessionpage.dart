@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:ontrain/L10n/l10n.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
 import 'package:ontrain/core/constrants/app_size.dart';
 import 'package:ontrain/data/object/booking.dart';
@@ -7,11 +8,7 @@ import 'package:ontrain/data/object/pt.dart';
 import 'package:ontrain/feature/book/cancelsess.dart';
 
 class YourSessionPage extends StatelessWidget {
-  const YourSessionPage({
-    super.key,
-    this.booking,
-    this.pt,
-  });
+  const YourSessionPage({super.key, this.booking, this.pt});
 
   /// The booking being confirmed/viewed. Falls back to part-less display
   /// when null (e.g. when opened from a mock-flow screen).
@@ -22,17 +19,15 @@ class YourSessionPage extends StatelessWidget {
 
   PT? get _pt => pt ?? booking?.pt;
   DateTime get _time =>
-      booking?.startTime ??
-      booking?.createdAt ??
-      DateTime.now();
+      booking?.startTime ?? booking?.createdAt ?? DateTime.now();
 
   @override
   Widget build(BuildContext context) {
-    final displayName = _pt?.name ?? "Personal Trainer";
-    final displayNote =
-        booking?.notes?.isNotEmpty == true
-            ? booking!.notes!
-            : "Focus : ${_pt?.notes ?? "..."}";
+    final l10n = context.l10n;
+    final displayName = _pt?.name ?? l10n.commonPersonalTrainer;
+    final displayNote = booking?.notes?.isNotEmpty == true
+        ? booking!.notes!
+        : l10n.yourSessionFocus(_pt?.notes ?? "...");
     final displayDate = DateFormat("dd/MM/yyyy").format(_time);
     final displayClock = DateFormat("EEE hh:mm a").format(_time);
 
@@ -53,7 +48,7 @@ class YourSessionPage extends StatelessWidget {
                           width: double.infinity,
                           child: Center(
                             child: Text(
-                              "Booking Details",
+                              l10n.yourSessionTitle,
                               style: TextStyle(
                                 color: AppColors.light,
                                 fontSize: AppSizes.semiLarge,
@@ -69,6 +64,7 @@ class YourSessionPage extends StatelessWidget {
                               onPressed: () {
                                 Navigator.pop(context);
                               },
+                              tooltip: l10n.commonBack,
                               icon: Icon(
                                 Icons.arrow_back_ios,
                                 color: AppColors.light,
@@ -184,9 +180,8 @@ class YourSessionPage extends StatelessWidget {
                                   Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (context) => CancelAppoint(
-                                        bookingId: bookingId,
-                                      ),
+                                      builder: (context) =>
+                                          CancelAppoint(bookingId: bookingId),
                                     ),
                                   );
                                 }
@@ -210,27 +205,27 @@ class YourSessionPage extends StatelessWidget {
                         Divider(),
                         Row(
                           children: [
-                            Text("Booking for"),
-                              Spacer(),
-                              Text(
-                                "another person",
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: AppSizes.small,
-                                ),
+                            Text(l10n.yourSessionBookingFor),
+                            Spacer(),
+                            Text(
+                              l10n.yourSessionAnotherPerson,
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: AppSizes.small,
                               ),
-                            ],
-                          ),
-                          Divider(),
-                          Text(
-                            displayNote,
-                            style: TextStyle(
-                              color: AppColors.gray700,
-                              fontSize: AppSizes.small,
                             ),
+                          ],
+                        ),
+                        Divider(),
+                        Text(
+                          displayNote,
+                          style: TextStyle(
+                            color: AppColors.gray700,
+                            fontSize: AppSizes.small,
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
+                    ),
                     SizedBox(height: 60),
                   ],
                 ),
@@ -257,7 +252,7 @@ class YourSessionPage extends StatelessWidget {
                       ),
                       child: Center(
                         child: Text(
-                          "Payment",
+                          l10n.yourSessionPayment,
                           style: TextStyle(
                             color: AppColors.aquaTeal,
                             fontSize: AppSizes.small,
@@ -278,7 +273,7 @@ class YourSessionPage extends StatelessWidget {
                       ),
                       child: Center(
                         child: Text(
-                          "Cancel",
+                          l10n.yourSessionCancel,
                           style: TextStyle(
                             color: AppColors.light,
                             fontSize: AppSizes.small,

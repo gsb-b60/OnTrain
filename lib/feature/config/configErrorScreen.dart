@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:ontrain/L10n/l10n.dart';
 import 'package:ontrain/core/config/app_config.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
 import 'package:ontrain/core/constrants/app_size.dart';
@@ -17,6 +18,7 @@ class ConfigErrorScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       backgroundColor: AppColors.greyAqua,
       body: SafeArea(
@@ -30,8 +32,8 @@ class ConfigErrorScreen extends StatelessWidget {
                 children: [
                   const _Banner(),
                   const SizedBox(height: AppSizes.semiLarge),
-                  const Text(
-                    'This build has no Supabase credentials, so the app cannot sign in.',
+                  Text(
+                    l10n.configNoCredentialsBody,
                     style: TextStyle(
                       fontSize: AppSizes.regular,
                       height: 1.5,
@@ -40,9 +42,8 @@ class ConfigErrorScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: AppSizes.little),
-                  const Text(
-                    'They are read at build time. No project URL or key is stored '
-                    'in the repository.',
+                  Text(
+                    l10n.configReadAtBuildBody,
                     style: TextStyle(
                       fontSize: 13,
                       height: 1.5,
@@ -50,7 +51,7 @@ class ConfigErrorScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: AppSizes.semiLarge),
-                  const _SectionLabel('Missing build values'),
+                  _SectionLabel(l10n.configMissingValues),
                   const SizedBox(height: AppSizes.little),
                   Wrap(
                     spacing: AppSizes.little,
@@ -61,24 +62,20 @@ class ConfigErrorScreen extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: AppSizes.semiLarge),
-                  const _SectionLabel('Fix it'),
+                  _SectionLabel(l10n.configFixIt),
                   const SizedBox(height: AppSizes.small),
-                  const _Step(
+                  _Step(
                     number: 1,
-                    title: 'Copy the template and fill in your project values.',
+                    title: l10n.configStep1Title,
                     code: 'cp .env.example .env',
                   ),
-                  const _Step(
+                  _Step(
                     number: 2,
-                    title: 'Run the app with that file.',
+                    title: l10n.configStep2Title,
                     code: 'flutter run --dart-define-from-file=.env',
                   ),
                   const SizedBox(height: AppSizes.regular),
-                  const _Note(
-                    'For CI or one-off builds you can pass the values directly: '
-                    '--dart-define=SUPABASE_URL=... '
-                    '--dart-define=SUPABASE_ANON_KEY=...',
-                  ),
+                  _Note(l10n.configNote),
                 ],
               ),
             ),
@@ -110,7 +107,7 @@ class _Banner extends StatelessWidget {
           const SizedBox(width: AppSizes.regular),
           Expanded(
             child: Text(
-              'Supabase is not configured',
+              context.l10n.configNoCredentialsTitle,
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:ontrain/L10n/enum_labels.dart';
+import 'package:ontrain/L10n/l10n.dart';
 import 'package:ontrain/UI/statusChip.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
 import 'package:ontrain/data/object/payout.dart';
@@ -13,6 +15,7 @@ class PayoutTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
@@ -21,7 +24,7 @@ class PayoutTile extends StatelessWidget {
           icon: payout.status.icon,
         ),
         title: Text(
-          '${NumberFormat('#,###').format(payout.amountCents)} VND',
+          l10n.vndAmount(NumberFormat('#,###').format(payout.amountCents)),
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
         ),
         subtitle: Column(
@@ -31,23 +34,27 @@ class PayoutTile extends StatelessWidget {
             Text(payout.bankName, style: const TextStyle(fontSize: 12)),
             if (payout.requestedAt != null)
               Text(
-                'Requested: ${DateFormat('dd/MM/yyyy HH:mm').format(payout.requestedAt!)}',
+                l10n.payoutRequested(
+                  DateFormat('dd/MM/yyyy HH:mm').format(payout.requestedAt!),
+                ),
                 style: TextStyle(color: AppColors.gray500, fontSize: 11),
               ),
             if (payout.processedAt != null)
               Text(
-                'Processed: ${DateFormat('dd/MM/yyyy HH:mm').format(payout.processedAt!)}',
+                l10n.payoutProcessed(
+                  DateFormat('dd/MM/yyyy HH:mm').format(payout.processedAt!),
+                ),
                 style: TextStyle(color: AppColors.aquaTeal, fontSize: 11),
               ),
             if (payout.failureReason != null)
               Text(
-                'Failed: ${payout.failureReason}',
+                l10n.payoutFailed('${payout.failureReason}'),
                 style: const TextStyle(color: Colors.red, fontSize: 11),
               ),
           ],
         ),
         trailing: StatusChip(
-          label: payout.status.displayName,
+          label: payout.status.label(l10n),
           color: payout.status.color,
         ),
       ),
