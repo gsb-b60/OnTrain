@@ -31,11 +31,15 @@ class BookingRepository {
   final DisputeRepository _disputeRepository;
 
   /// Columns needed to build a [Booking] with its PT and client profiles.
+  ///
+  /// Both `pt_profiles` and `bookings` reference `profiles` twice (`id` and
+  /// `reviewed_by`; `client_id` and `cancelled_by`), so the embeds name their
+  /// foreign keys. Without the hints PostgREST rejects the query as ambiguous.
   static const String _bookingWithProfilesSelect = '''
     *,
     pt_profiles!inner (
       *,
-      profiles!inner (
+      profiles!pt_profiles_id_fkey (
         id,
         email,
         full_name,
@@ -44,7 +48,7 @@ class BookingRepository {
         is_verified
       )
     ),
-    profiles!inner (
+    profiles!bookings_client_id_fkey (
       id,
       email,
       full_name,

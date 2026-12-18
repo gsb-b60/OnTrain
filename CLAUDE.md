@@ -97,7 +97,7 @@ Controllers (`ChangeNotifierProvider`), constructed in dependency order:
 - Tables queried by the app: `profiles`, `pt_profiles`, `bookings`, `service_packages`, `time_slots`, `payments`, `payouts`, `pt_earnings`, `reviews`, `favorites`, `notifications`, `disputes`, `platform_settings`.
 - RPCs: `create_booking`, `cancel_booking_with_fee`, `request_payout`.
 - Database source of truth: numbered files in `supabase/migrations/`; `0001_initial_schema.sql` and `0002_security_and_booking.sql` replace the former prose DDL in `docs/live-schema.md`. Add a new migration for every schema/security change; do not edit the docs copy as SQL.
-- `BookingRepository.fetchBookingByPTID` selects `*, pt_profiles!inner(*, profiles!inner(...)), profiles!inner(...)`; read that select before changing booking/client joins.
+- `BookingRepository._bookingWithProfilesSelect` (used by `fetchBookingByPTID`, `fetchBookingsByClientId`, `fetchBookingById`, `createBooking`) joins `pt_profiles!inner` and disambiguates the two `profiles` FKs with `profiles!pt_profiles_id_fkey` and `profiles!bookings_client_id_fkey`; keep those hints when changing the select.
 - Booking lifecycle queries live in `BookingRepository`; service package/time slot queries live in `repo/scheduleRepository.dart` and dispute queries in `repo/disputeRepository.dart`. `BookingRepository` forwards the old schedule/dispute methods so existing callers and test fakes keep working.
 - `Ptrepository.getPTsWithLimit` filters `pt_profiles.status = 'active'` and joins the owner row through `profiles!pt_profiles_id_fkey`.
 - `Authrepo.getCurrentUser` does `.from('profiles').select().eq('id', user.id).single()`; `Authrepo.signUp` inserts `profiles` with `role: role.dbValue` (`"Client"` or `"PT"`).
