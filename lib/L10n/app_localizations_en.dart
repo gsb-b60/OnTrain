@@ -334,6 +334,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String sessionClientPrefix(String name) {
+    return 'Client: $name';
+  }
+
+  @override
   String get sessionRebook => 'ReBook';
 
   @override

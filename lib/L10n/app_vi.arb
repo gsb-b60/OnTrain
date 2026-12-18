@@ -109,6 +109,7 @@
   "sessionsEmptyUpcoming": "Không có buổi tập sắp tới",
   "sessionsEmptyCancelled": "Không có buổi tập nào bị hủy",
   "sessionPtPrefix": "PT. {name}",
+  "sessionClientPrefix": "Khách hàng: {name}",
   "sessionRebook": "Đặt lại",
   "sessionReview": "Đánh giá",
   "sessionDetails": "Chi tiết",

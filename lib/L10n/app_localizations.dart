@@ -698,6 +698,12 @@ abstract class AppLocalizations {
   /// **'PT. {name}'**
   String sessionPtPrefix(String name);
 
+  /// Client name label on a session card shown to a trainer.
+  ///
+  /// In en, this message translates to:
+  /// **'Client: {name}'**
+  String sessionClientPrefix(String name);
+
   /// No description provided for @sessionRebook.
   ///
   /// In en, this message translates to:
