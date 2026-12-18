@@ -596,6 +596,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get updatePhoneNumber => 'Phone Number';
 
   @override
+  String get profileEditTitle => 'Edit Profile';
+
+  @override
+  String get profileEditTooltip => 'Edit profile';
+
+  @override
+  String get profileUnknownUser => 'OnTrain user';
+
+  @override
+  String get profilePhoneNotSet => 'Phone not set';
+
+  @override
+  String get profileDateNotSet => 'Not set';
+
+  @override
+  String get profileSave => 'Save Changes';
+
+  @override
+  String get profileSaved => 'Profile updated';
+
+  @override
+  String get profileNameRequired => 'Please enter your full name';
+
+  @override
   String get specialtiesTitle => 'Specialties';
 
   @override

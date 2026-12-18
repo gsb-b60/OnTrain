@@ -596,6 +596,30 @@ class AppLocalizationsVi extends AppLocalizations {
   String get updatePhoneNumber => 'Số điện thoại';
 
   @override
+  String get profileEditTitle => 'Chỉnh sửa hồ sơ';
+
+  @override
+  String get profileEditTooltip => 'Chỉnh sửa hồ sơ';
+
+  @override
+  String get profileUnknownUser => 'Người dùng OnTrain';
+
+  @override
+  String get profilePhoneNotSet => 'Chưa cập nhật số điện thoại';
+
+  @override
+  String get profileDateNotSet => 'Chưa cập nhật';
+
+  @override
+  String get profileSave => 'Lưu thay đổi';
+
+  @override
+  String get profileSaved => 'Đã cập nhật hồ sơ';
+
+  @override
+  String get profileNameRequired => 'Vui lòng nhập họ và tên';
+
+  @override
   String get specialtiesTitle => 'Chuyên môn';
 
   @override
