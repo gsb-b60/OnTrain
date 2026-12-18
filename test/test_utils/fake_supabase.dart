@@ -73,6 +73,18 @@ class FakePostgrestFilterBuilder<T> implements PostgrestFilterBuilder<T> {
   }
 
   @override
+  PostgrestTransformBuilder<PostgrestMap> single() {
+    invocations.add(Invocation.method(#single, const []));
+    if (error != null) {
+      return FakePostgrestTransformBuilder<PostgrestMap>.error(error!);
+    }
+
+    final rows = _responseAfterFilters();
+    final row = rows is PostgrestList ? rows.first : rows as PostgrestMap;
+    return FakePostgrestTransformBuilder<PostgrestMap>(row);
+  }
+
+  @override
   dynamic noSuchMethod(Invocation invocation) {
     invocations.add(invocation);
     return this;
@@ -114,11 +126,18 @@ class FakeSupabaseQueryBuilder implements SupabaseQueryBuilder {
   final List<String> selectedColumns = [];
   final List<Map<String, dynamic>> upsertedRows = [];
   final List<({String? onConflict, bool ignoreDuplicates})> upsertOptions = [];
+  final List<Map<String, dynamic>> updatedRows = [];
   final List<Object?> deleteCalls = [];
 
   @override
   PostgrestFilterBuilder<PostgrestList> select([String columns = '*']) {
     selectedColumns.add(columns);
+    return filter;
+  }
+
+  @override
+  PostgrestFilterBuilder<PostgrestList> update(Map values) {
+    updatedRows.add(Map<String, dynamic>.from(values));
     return filter;
   }
 

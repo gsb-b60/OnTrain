@@ -16,6 +16,12 @@ class ProfilePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final user = context.watch<AuthController>().user;
+    final fullName = user?.fullName.trim() ?? '';
+    final displayName = fullName.isEmpty ? l10n.profileUnknownUser : fullName;
+    final phone = user?.phone?.trim() ?? '';
+    final displayPhone = phone.isEmpty ? l10n.profilePhoneNotSet : phone;
+    final displayEmail = user?.email ?? '';
     return Scaffold(
       body: Column(
         children: [
@@ -71,6 +77,7 @@ class ProfilePage extends StatelessWidget {
                                     ),
                                   );
                                 },
+                                tooltip: l10n.profileEditTooltip,
                                 icon: Icon(Icons.edit_outlined),
                               ),
                             ),
@@ -83,7 +90,9 @@ class ProfilePage extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              "Jane Doe",
+                              displayName,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: AppColors.light,
                                 fontSize: AppSizes.small,
@@ -91,11 +100,14 @@ class ProfilePage extends StatelessWidget {
                               ),
                             ),
                             Text(
-                              "+84 08xx xxx xxx",
+                              displayPhone,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(color: AppColors.light),
                             ),
                             Text(
-                              "janedone@gmail.com",
+                              displayEmail,
+                              maxLines: 1,
                               style: TextStyle(color: AppColors.light),
                               overflow: TextOverflow.ellipsis,
                             ),

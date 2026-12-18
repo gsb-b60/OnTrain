@@ -1160,6 +1160,54 @@ abstract class AppLocalizations {
   /// **'Phone Number'**
   String get updatePhoneNumber;
 
+  /// No description provided for @profileEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Profile'**
+  String get profileEditTitle;
+
+  /// No description provided for @profileEditTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get profileEditTooltip;
+
+  /// No description provided for @profileUnknownUser.
+  ///
+  /// In en, this message translates to:
+  /// **'OnTrain user'**
+  String get profileUnknownUser;
+
+  /// No description provided for @profilePhoneNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone not set'**
+  String get profilePhoneNotSet;
+
+  /// No description provided for @profileDateNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get profileDateNotSet;
+
+  /// No description provided for @profileSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Changes'**
+  String get profileSave;
+
+  /// No description provided for @profileSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile updated'**
+  String get profileSaved;
+
+  /// No description provided for @profileNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your full name'**
+  String get profileNameRequired;
+
   /// No description provided for @specialtiesTitle.
   ///
   /// In en, this message translates to:

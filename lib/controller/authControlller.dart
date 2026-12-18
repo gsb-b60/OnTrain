@@ -131,4 +131,55 @@ class AuthController extends ChangeNotifier {
 
     notifyListeners();
   }
+
+  /// Saves the editable profile fields and replaces the cached user with the
+  /// row returned by Supabase, so every screen watching [user] updates at once.
+  Future<Result<UserData>> updateProfile({
+    required String fullName,
+    String? phone,
+    DateTime? dateOfBirth,
+  }) async {
+    final current = _user;
+    if (current == null || current.id == null) {
+      error = 'No user signed in';
+      state = ViewState.error;
+      notifyListeners();
+      return Result.failure(RepoError(message: error!, code: 401));
+    }
+
+    final trimmedName = fullName.trim();
+    if (trimmedName.isEmpty) {
+      error = 'Full name cannot be empty';
+      state = ViewState.error;
+      notifyListeners();
+      return Result.failure(RepoError(message: error!, code: 400));
+    }
+
+    state = ViewState.loading;
+    error = null;
+    notifyListeners();
+
+    try {
+      final result = await repo.updateProfile(
+        userId: current.id!,
+        fullName: trimmedName,
+        phone: phone,
+        dateOfBirth: dateOfBirth,
+      );
+      if (result.isSuccess && result.data != null) {
+        _user = result.data;
+        state = ViewState.success;
+      } else {
+        error = result.error?.message ?? 'Failed to update profile';
+        state = ViewState.error;
+      }
+      notifyListeners();
+      return result;
+    } catch (e) {
+      error = e.toString();
+      state = ViewState.error;
+      notifyListeners();
+      return Result.failure(RepoError(message: error!, code: 500));
+    }
+  }
 }
