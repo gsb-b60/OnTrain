@@ -9,7 +9,7 @@ class Authrepo {
   final SupabaseClient _supabaseClient;
 
   Authrepo({SupabaseClient? supabaseClient})
-      : _supabaseClient = supabaseClient ?? Supabase.instance.client;
+    : _supabaseClient = supabaseClient ?? Supabase.instance.client;
 
   Future<Result<User>> signIn(String email, String password) async {
     try {
@@ -24,9 +24,7 @@ class Authrepo {
       }
       return Result.success(_supabaseClient.auth.currentUser!);
     } catch (e) {
-      return Result.failure(
-        AuthErrorHandle.mapError(e),
-      );
+      return Result.failure(AuthErrorHandle.mapError(e));
     }
   }
 
@@ -102,6 +100,45 @@ class Authrepo {
     } catch (e) {
       return Result.failure(
         RepoError(message: 'Failed to get current user', code: 500),
+      );
+    }
+  }
+
+  /// Updates the editable columns on the signed-in user's own profile row.
+  ///
+  /// Email stays tied to the auth account, so only `full_name`, `phone` and
+  /// `date_of_birth` are written. An empty phone number is stored as `null` so
+  /// the profile screen can show its "not set" fallback instead of a blank.
+  Future<Result<UserData>> updateProfile({
+    required String userId,
+    required String fullName,
+    String? phone,
+    DateTime? dateOfBirth,
+  }) async {
+    try {
+      final trimmedPhone = phone?.trim();
+      final updated = await _supabaseClient
+          .from('profiles')
+          .update({
+            'full_name': fullName.trim(),
+            'phone': (trimmedPhone == null || trimmedPhone.isEmpty)
+                ? null
+                : trimmedPhone,
+            'date_of_birth': dateOfBirth?.toIso8601String().split('T').first,
+          })
+          .eq('id', userId)
+          .select()
+          .single();
+
+      if (updated.isEmpty) {
+        return Result.failure(
+          RepoError(message: 'Profile not found', code: 404),
+        );
+      }
+      return Result.success(UserData.fromMap(updated));
+    } catch (e) {
+      return Result.failure(
+        RepoError(message: 'Failed to update profile', code: 500),
       );
     }
   }
