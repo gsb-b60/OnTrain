@@ -10,7 +10,9 @@ import 'package:ontrain/data/enum/userRole.dart';
 import 'package:ontrain/data/object/booking.dart';
 import 'package:ontrain/data/object/dispute.dart';
 import 'package:ontrain/data/object/user.dart';
+import 'package:ontrain/model/error.dart';
 import 'package:ontrain/model/result.dart';
+import 'package:ontrain/model/stateEnum.dart';
 import 'package:ontrain/repo/auth/authRepo.dart';
 import 'package:ontrain/repo/bookingRepository.dart';
 import 'package:ontrain/repo/paymentRepository.dart';
@@ -88,6 +90,22 @@ class _FakeBookingRepository extends BookingRepository {
         reason: reason,
       ),
     );
+  }
+}
+
+class _FailOnceBookingRepository extends _FakeBookingRepository {
+  _FailOnceBookingRepository({super.clientBookings});
+
+  bool _failed = false;
+
+  @override
+  Future<Result<List<Booking>>> fetchBookingsByClientId(String clientId) async {
+    if (!_failed) {
+      _failed = true;
+      clientFetchIds.add(clientId);
+      return Result.failure(RepoError(message: 'offline', code: 503));
+    }
+    return super.fetchBookingsByClientId(clientId);
   }
 }
 
@@ -219,6 +237,37 @@ void main() {
       expect(loaded, isEmpty);
       expect(repository.clientFetchIds, isEmpty);
       expect(repository.ptFetchIds, isEmpty);
+    });
+
+    test('ensureSessionsLoaded fetches once for the same account', () async {
+      final repository = _FakeBookingRepository(
+        clientBookings: [_booking(id: 'client-booking')],
+      );
+      final controller = await _signedInController(repository, UserRole.client);
+
+      final first = await controller.ensureSessionsLoaded();
+      final second = await controller.ensureSessionsLoaded();
+
+      expect(first.map((b) => b.id), ['client-booking']);
+      expect(second.map((b) => b.id), ['client-booking']);
+      expect(repository.clientFetchIds, ['client-1']);
+      expect(controller.sessionBookings.map((b) => b.id), ['client-booking']);
+    });
+
+    test('ensureSessionsLoaded retries after a failed load', () async {
+      final repository = _FailOnceBookingRepository(
+        clientBookings: [_booking(id: 'client-booking')],
+      );
+      final controller = await _signedInController(repository, UserRole.client);
+
+      final first = await controller.ensureSessionsLoaded();
+      expect(first, isEmpty);
+      expect(controller.state, ViewState.error);
+
+      final retry = await controller.ensureSessionsLoaded();
+      expect(retry.map((b) => b.id), ['client-booking']);
+      expect(controller.state, ViewState.success);
+      expect(repository.clientFetchIds, ['client-1', 'client-1']);
     });
 
     test(
