@@ -10,6 +10,7 @@ import 'package:ontrain/controller/notificationController.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
 import 'package:ontrain/data/enum/userRole.dart';
 import 'package:ontrain/data/object/booking.dart';
+import 'package:ontrain/feature/PTDisplay/favorites_page.dart';
 import 'package:ontrain/feature/PTDisplay/ptlistpage.dart';
 import 'package:ontrain/feature/book/notifications_page.dart';
 import 'package:ontrain/feature/book/yoursessionpage.dart';
@@ -108,7 +109,14 @@ class HomeTab extends StatelessWidget {
                   CateBtn(
                     title: l10n.homeCategoryFavorite,
                     ico: Icons.favorite,
-                    onCall: () {},
+                    onCall: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const FavoritesPage(),
+                        ),
+                      );
+                    },
                   ),
                   CateBtn(
                     title: l10n.homeCategoryPt,

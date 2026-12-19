@@ -249,6 +249,31 @@ class AppLocalizationsVi extends AppLocalizations {
   String get clearFilters => 'Xóa bộ lọc';
 
   @override
+  String get favoritesTitle => 'Huấn luyện viên yêu thích';
+
+  @override
+  String get favoritesEmptyTitle => 'Chưa có huấn luyện viên yêu thích';
+
+  @override
+  String get favoritesEmptyBody =>
+      'Nhấn vào trái tim trên huấn luyện viên để lưu vào đây.';
+
+  @override
+  String get favoritesBrowse => 'Khám phá huấn luyện viên';
+
+  @override
+  String get favoritesErrorTitle => 'Không thể tải danh sách yêu thích';
+
+  @override
+  String get favoritesErrorFallback => 'Kiểm tra kết nối và thử lại.';
+
+  @override
+  String get favoritesTryAgain => 'Thử lại';
+
+  @override
+  String get favoritesRemoveTooltip => 'Bỏ khỏi yêu thích';
+
+  @override
   String get filtersTitle => 'Bộ lọc';
 
   @override
