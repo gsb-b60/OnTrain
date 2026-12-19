@@ -59,7 +59,15 @@ WHERE email IN ('client1@test.com', 'pt1@test.com');
 ```
 
 The full seed template (PT profile, service packages and time slots) is
-[`db-test-accounts.sql`](db-test-accounts.sql); it uses the same placeholder.
+[`db-test-accounts.local.sql.example`](db-test-accounts.local.sql.example).
+Copy it to the gitignored local file `docs/database/db-test-accounts.local.sql`,
+replace the `<set-a-strong-password>` placeholder there, then run the copy. Never
+commit the filled-in file.
+
+```bash
+cp docs/database/db-test-accounts.local.sql.example \
+   docs/database/db-test-accounts.local.sql
+```
 
 ---
 

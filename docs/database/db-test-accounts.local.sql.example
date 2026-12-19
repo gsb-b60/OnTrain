@@ -2,8 +2,12 @@
 -- OnTrain Test Accounts & Data Setup (local template)
 -- Run in Supabase SQL Editor to create test PT + Client + seed data
 --
--- Never commit real credentials: replace <set-a-strong-password> below with
--- a throwaway password you keep out of version control.
+-- Copy this template to a gitignored local file before running:
+--   cp docs/database/db-test-accounts.local.sql.example \
+--      docs/database/db-test-accounts.local.sql
+--
+-- Never commit real credentials: replace <set-a-strong-password> in the
+-- local copy with a throwaway password you keep out of version control.
 -- =============================================================
 
 -- =============================================================
