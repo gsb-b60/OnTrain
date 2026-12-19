@@ -88,6 +88,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeCategoryRecords => 'Lịch sử';
 
   @override
+  String get homeCalendarEmpty => 'Không có buổi tập nào trong ngày này';
+
+  @override
+  String get homeCalendarError => 'Không thể tải buổi tập';
+
+  @override
   String get notificationsTitle => 'Thông báo';
 
   @override

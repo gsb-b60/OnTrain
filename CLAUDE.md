@@ -64,7 +64,7 @@ lib/
   feature/
     auth/                    # authGate, signInScreen, signUpScreen
     book/                    # booking, PT CV, filters, sessions, cancellation, review, dispute, notifications
-      home/                  # HomePage + HomeTab (calendar dashboard)
+      home/                  # HomePage + HomeTab (booking-backed calendar dashboard)
       sessiondisplay/        # session list / tabs
     PTDisplay/               # PT list and PT earnings page
     profile/                 # profile view/edit
@@ -113,11 +113,12 @@ Controllers (`ChangeNotifierProvider`), constructed in dependency order:
 - The PT list lives in `feature/PTDisplay/ptlistpage.dart`; its filter page is `feature/book/filterpage.dart` and returns a `PTFilter`.
 - `BookingScreen` renders an hour-slot grid; booking writes go through `Bookingcontroller.createBooking` / `insertBooking` and the `create_booking` RPC. `CancelAppoint` takes a `bookingId` and calls `cancelBookingWithFee`, which delegates fee calculation to the RPC (mirrored by `core/cancellation_policy.dart` for previews/tests).
 - Session tabs (`sessionpage.dart`) filter the live `Bookingcontroller` lists (`completed`/`upcoming`/`cancelled`/`disputed`/`noShow`).
+- `HomeTab`'s `HomeCalendar` renders the signed-in user's `Bookingcontroller.sessionBookings` (today selected by default; tiles show the counterpart, time range and `StatusChip`, tapping opens `YourSessionPage`). Both it and `SessionPage` call `Bookingcontroller.ensureSessionsLoaded()`, which dedupes the role-scoped query per account/role and retries after a failure.
 - Deprecated APIs are off limits: use `color.withValues(alpha:)` (not `withOpacity`) and `WidgetStateProperty` (not `MaterialStateProperty`). No `print()` in shipped code (`avoid_print`). Guard `BuildContext` with `mounted`/`context.mounted` after `await`.
 
 ## Testing
 
-- `test/` holds the 191-test unit/widget suite; it uses the fakes/mocks in `test/test_utils/` and does not need a live Supabase project.
+- `test/` holds the 228-test unit/widget suite; it uses the fakes/mocks in `test/test_utils/` and does not need a live Supabase project.
 - `integration_test/sign_in_test.dart` boots the real app and needs a device and, for the happy path, real credentials.
 - `tool/screenshots/*_test.dart` are local documentation tools that render widgets and write before/after PNGs to `docs/screenshots/`. Keep new ones outside `test/` so CI does not run them.
 - Analyzer state at the time of writing: 0 errors, 0 warnings, 41 `file_names`/deprecation infos. These are pre-existing; CI does not fail on them.
@@ -126,7 +127,6 @@ Controllers (`ChangeNotifierProvider`), constructed in dependency order:
 
 - `lib/core/constrants/` is a misspelling of "constants" — kept for compatibility; do not create a parallel `constants/` folder.
 - `authControlller.dart` has a double-l typo in the filename (matches the import in `main.dart`).
-- `data/object/ptSession.dart` is an early calendar view model; `homeTab.dart` still uses it for demo events until the home calendar is backed by real bookings.
 - UI localization is wired through `lib/L10n/` and `l10n.yaml`; English and Vietnamese catalogs are generated into committed `app_localizations*.dart` files. Use `context.l10n` in widgets and keep repository/controller error contracts stable unless a UI translation is explicitly required.
 - Release blockers are tracked in issues #7 (placeholder app ID + debug signing) and #13 (initial schema exists only in `docs/live-schema.md`; committed migrations start at `0013`). Test-account passwords are no longer stored in the repo; rotate them in Supabase if they were ever shared.
 

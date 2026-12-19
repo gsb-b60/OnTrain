@@ -28,6 +28,8 @@
   "homeCategoryGym": "GYM",
   "homeCategorySpecialties": "Chuyên môn",
   "homeCategoryRecords": "Lịch sử",
+  "homeCalendarEmpty": "Không có buổi tập nào trong ngày này",
+  "homeCalendarError": "Không thể tải buổi tập",
   "notificationsTitle": "Thông báo",
   "notificationsTooltip": "Thông báo",
   "notificationsTooltipUnread": "Thông báo, {count} chưa đọc",

@@ -44,6 +44,8 @@
   "homeCategoryGym": "GYM",
   "homeCategorySpecialties": "Specialties",
   "homeCategoryRecords": "Records",
+  "homeCalendarEmpty": "No sessions on this day",
+  "homeCalendarError": "Could not load sessions",
   "notificationsTitle": "Notifications",
   "notificationsTooltip": "Notifications",
   "notificationsTooltipUnread": "Notifications, {count} unread",
