@@ -94,18 +94,20 @@ flutter build web --release
 
 ### Release builds and signing
 
-The application ID / bundle ID is `com.gsb.ontrain` on Android, iOS, macOS and Linux. Android release builds read the upload key from `android/key.properties`:
+The application ID / bundle ID is `com.gsb.ontrain` on Android, iOS, macOS and Linux. Android release builds read the upload key from `android/key.properties`. Generate a key (random 32-character password, written only to the gitignored `key.properties`):
 
 ```bash
-keytool -genkeypair -v -keystore android/upload-keystore.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000
-
-cp android/key.properties.example android/key.properties
-# edit android/key.properties with the passwords you entered above
+dart run tool/release/create_upload_keystore.dart
 
 flutter build appbundle --release --dart-define-from-file=.env
+
+dart run tool/release/verify_release_signature.dart \
+  build/app/outputs/bundle/release/app-release.aab
 ```
 
-`storeFile` in `key.properties` is resolved relative to `android/` unless it is an absolute path. Keep `upload-keystore.jks` and its passwords out of git (they are gitignored) and back them up somewhere safe — losing the upload key blocks updates to an existing Play listing.
+`create_upload_keystore.dart` writes `android/upload-keystore.jks` (RSA 2048, alias `upload`) and `android/key.properties`, refuses to overwrite existing key material, and checks that both paths are gitignored before writing. It passes passwords to keytool through environment variables, never on the command line. You can still create the key manually from `android/key.properties.example`; keep `upload-keystore.jks` and its passwords out of git and back them up somewhere safe — losing the upload key blocks updates to an existing Play listing.
+
+`storeFile` in `key.properties` is resolved relative to `android/` unless it is an absolute path. `verify_release_signature.dart` compares the certificate SHA-256 of a built `.apk` (via `apksigner`, falling back to `keytool`) or `.aab` with the upload key and exits non-zero when the artifact was signed with another key.
 
 When `android/key.properties` is missing, Gradle falls back to the debug keystore and prints a warning, so local and CI builds still work; an artifact signed that way cannot be uploaded to Google Play. iOS builds additionally need a development team selected in Xcode; the bundle ID is already `com.gsb.ontrain`.
 
@@ -132,7 +134,7 @@ lib/
 
 The app is in active development and the core client and PT flows are functional. Remaining release blockers are tracked in the issue tracker:
 
-- **#7** — application ID is now `com.gsb.ontrain`; release signing reads `android/key.properties`, so the upload keystore still needs to be created before publishing (see [Release builds and signing](#release-builds-and-signing))
+- **#7** — application ID is now `com.gsb.ontrain`; release signing reads `android/key.properties`. Generate and back up the upload key with `tool/release/create_upload_keystore.dart` and verify artifacts with `tool/release/verify_release_signature.dart` before publishing (see [Release builds and signing](#release-builds-and-signing))
 - **#9** — repository hygiene is fixed; rotate the test-account passwords that were previously committed
 - **#13** — initial schema exists only in `docs/live-schema.md`; migrations start at `0013`
 
