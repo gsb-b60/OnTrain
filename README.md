@@ -82,6 +82,23 @@ Screenshot tests are local documentation tools (they are intentionally outside `
 flutter test tool/screenshots/status_chip_screenshots_test.dart
 ```
 
+### Repository hygiene
+
+Never commit real credentials, `.env` files, local seed SQL or signing keys. Test-account seed SQL is a tracked template; copy it to the gitignored local file before filling in a throwaway password:
+
+```bash
+cp docs/database/db-test-accounts.local.sql.example \
+   docs/database/db-test-accounts.local.sql
+```
+
+Run the repository guard locally (CI runs it too):
+
+```bash
+dart run tool/hygiene/check_repo_hygiene.dart
+```
+
+It fails when tracked files contain credentials or test passwords, design PDFs, build output, local env/seed/signing files, or when `.gitignore` stops covering them.
+
 ### Analyze, format and build
 
 ```bash
@@ -111,7 +128,7 @@ dart run tool/release/verify_release_signature.dart \
 
 When `android/key.properties` is missing, Gradle falls back to the debug keystore and prints a warning, so local and CI builds still work; an artifact signed that way cannot be uploaded to Google Play. iOS builds additionally need a development team selected in Xcode; the bundle ID is already `com.gsb.ontrain`.
 
-CI runs the analyzer (errors only), the test suite with coverage, a Postgres migration/function test, and Android/web builds. See [`.github/workflows/ci.yml`](.github/workflows/ci.yml) and [`.github/workflows/e2e.yml`](.github/workflows/e2e.yml). Builds and E2E tests read `SUPABASE_URL` / `SUPABASE_ANON_KEY` from repository variables; the E2E job is skipped when they are not configured.
+CI runs the repository hygiene check, the analyzer (errors only), the test suite with coverage, a Postgres migration/function test, and Android/web builds. See [`.github/workflows/ci.yml`](.github/workflows/ci.yml) and [`.github/workflows/e2e.yml`](.github/workflows/e2e.yml). Builds and E2E tests read `SUPABASE_URL` / `SUPABASE_ANON_KEY` from repository variables; the E2E job is skipped when they are not configured.
 
 ## Project Structure
 
@@ -135,7 +152,7 @@ lib/
 The app is in active development and the core client and PT flows are functional. Remaining release blockers are tracked in the issue tracker:
 
 - **#7** — application ID is now `com.gsb.ontrain`; release signing reads `android/key.properties`. Generate and back up the upload key with `tool/release/create_upload_keystore.dart` and verify artifacts with `tool/release/verify_release_signature.dart` before publishing (see [Release builds and signing](#release-builds-and-signing))
-- **#9** — repository hygiene is fixed; rotate the test-account passwords that were previously committed
+- **#9** — repository hygiene is guarded by `tool/hygiene/check_repo_hygiene.dart` (credentials, test passwords, PDFs, build output, local env/seed/signing files) and local seed SQL stays untracked; rotate the test-account passwords that were previously committed
 - **#13** — initial schema exists only in `docs/live-schema.md`; migrations start at `0013`
 
 Localization is wired through Flutter's generated `AppLocalizations` catalogs. English (`en`) and Vietnamese (`vi`) are supported; screen copy uses `context.l10n`, with source catalogs in `lib/L10n/` and configuration in `l10n.yaml`. Generated Dart localization files are committed so analyzer and CI builds use the same catalog.
