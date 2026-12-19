@@ -129,7 +129,7 @@ Controllers (`ChangeNotifierProvider`), constructed in dependency order:
 - `lib/core/constrants/` is a misspelling of "constants" — kept for compatibility; do not create a parallel `constants/` folder.
 - `authControlller.dart` has a double-l typo in the filename (matches the import in `main.dart`).
 - UI localization is wired through `lib/L10n/` and `l10n.yaml`; English and Vietnamese catalogs are generated into committed `app_localizations*.dart` files. Use `context.l10n` in widgets and keep repository/controller error contracts stable unless a UI translation is explicitly required.
-- Release blockers are tracked in issues #7 (placeholder app ID + debug signing) and #13 (initial schema exists only in `docs/live-schema.md`; committed migrations start at `0013`). Test-account passwords are no longer stored in the repo; rotate them in Supabase if they were ever shared.
+- Release blockers are tracked in issues #7 (generate and back up the Android upload key with `tool/release/create_upload_keystore.dart`, verify release artifacts with `tool/release/verify_release_signature.dart`, and select an iOS development team in Xcode) and #13 (initial schema exists only in `docs/live-schema.md`; committed migrations start at `0013`). Test-account passwords are no longer stored in the repo; rotate them in Supabase if they were ever shared.
 
 ## Reading order for new contributors
 

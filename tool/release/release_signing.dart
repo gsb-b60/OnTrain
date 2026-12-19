@@ -1,0 +1,346 @@
+// Shared helpers for the release signing tools in this directory.
+//
+// The tools are plain Dart scripts so they run on every platform Flutter
+// supports without extra shell dependencies. Passwords are never written to
+// command lines: keytool reads them from environment variables and the only
+// persisted copy is the gitignored `android/key.properties` file.
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math';
+
+const String uploadKeystoreFileName = 'upload-keystore.jks';
+const String uploadKeyAlias = 'upload';
+const String uploadKeyDistinguishedName =
+    'CN=OnTrain Upload, OU=Release, O=GSB, C=VN';
+const int uploadKeyValidityDays = 10000;
+const String _storePasswordEnv = 'ONTRAIN_STORE_PASSWORD';
+
+/// Raised for actionable release-tool failures (shown without a stack trace).
+class ReleaseToolException implements Exception {
+  const ReleaseToolException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
+/// Signature of the process runner used by these tools, injectable in tests.
+typedef ProcessRunner =
+    Future<ProcessResult> Function(
+      String executable,
+      List<String> arguments, {
+      Map<String, String>? environment,
+    });
+
+/// Runs a command with the current environment plus optional [environment].
+Future<ProcessResult> defaultProcessRunner(
+  String executable,
+  List<String> arguments, {
+  Map<String, String>? environment,
+}) {
+  return Process.run(
+    executable,
+    arguments,
+    environment: environment,
+    runInShell: Platform.isWindows,
+  );
+}
+
+String joinPath(String directory, String child) {
+  final separator = Platform.pathSeparator;
+  var parent = directory;
+  while (parent.length > 1 && (parent.endsWith('/') || parent.endsWith(r'\'))) {
+    parent = parent.substring(0, parent.length - 1);
+  }
+  return '$parent$separator$child';
+}
+
+bool isAbsolutePath(String path) {
+  if (Platform.isWindows) {
+    return RegExp(r'^[A-Za-z]:[\\/]').hasMatch(path) || path.startsWith(r'\\');
+  }
+  return path.startsWith('/');
+}
+
+/// Resolves [path] against [root] unless it is already absolute.
+File resolvePath(Directory root, String path) {
+  final normalized = path.replaceAll('/', Platform.pathSeparator);
+  if (isAbsolutePath(normalized)) return File(normalized);
+  return File(joinPath(root.path, normalized));
+}
+
+/// Returns [file]'s path relative to [directory] with `/` separators, or null
+/// when [file] is outside [directory].
+String? relativePathWithin(Directory directory, File file) {
+  final separator = Platform.pathSeparator;
+  String normalize(String value) =>
+      value.replaceAll(RegExp(r'[\\/]+'), separator);
+
+  final normalizedDirectory = normalize(directory.absolute.path);
+  final normalizedFile = normalize(file.absolute.path);
+  final comparableDirectory = Platform.isWindows
+      ? normalizedDirectory.toLowerCase()
+      : normalizedDirectory;
+  final comparableFile = Platform.isWindows
+      ? normalizedFile.toLowerCase()
+      : normalizedFile;
+  final trimmedDirectory = comparableDirectory.endsWith(separator)
+      ? comparableDirectory.substring(0, comparableDirectory.length - 1)
+      : comparableDirectory;
+  final prefix = '$trimmedDirectory$separator';
+  if (!comparableFile.startsWith(prefix)) return null;
+  final relative = normalizedFile.substring(prefix.length);
+  return relative.replaceAll(separator, '/');
+}
+
+/// Walks up from [start] until the repository root is found.
+Directory findRepoRoot([Directory? start]) {
+  var current = (start ?? Directory.current).absolute;
+  while (true) {
+    final hasPubspec = File(
+      joinPath(current.path, 'pubspec.yaml'),
+    ).existsSync();
+    final hasAndroid = Directory(
+      joinPath(current.path, 'android'),
+    ).existsSync();
+    if (hasPubspec && hasAndroid) return current;
+    final parent = current.parent;
+    if (parent.path == current.path) {
+      throw const ReleaseToolException(
+        'Could not find the OnTrain repository root (looked for pubspec.yaml '
+        'and android/ in this directory and its parents).',
+      );
+    }
+    current = parent;
+  }
+}
+
+/// Resolves `storeFile` from key.properties the same way Gradle does:
+/// relative paths are resolved against `android/`.
+File resolveStoreFile(Directory androidDirectory, String storeFile) {
+  if (isAbsolutePath(storeFile)) return File(storeFile);
+  return File(
+    joinPath(
+      androidDirectory.path,
+      storeFile.replaceAll('/', Platform.pathSeparator),
+    ),
+  );
+}
+
+String generateUploadPassword([Random? random]) {
+  const alphabet =
+      'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  final generator = random ?? Random.secure();
+  return List.generate(
+    32,
+    (_) => alphabet[generator.nextInt(alphabet.length)],
+  ).join();
+}
+
+String buildKeyProperties({
+  required String storeFile,
+  required String storePassword,
+  required String keyAlias,
+  required String keyPassword,
+}) {
+  return [
+    '# Generated by tool/release/create_upload_keystore.dart.',
+    '# Do not commit this file or the keystore; back both up together.',
+    'storeFile=$storeFile',
+    'storePassword=$storePassword',
+    'keyAlias=$keyAlias',
+    'keyPassword=$keyPassword',
+    '',
+  ].join('\n');
+}
+
+Map<String, String> parseKeyProperties(String content) {
+  final values = <String, String>{};
+  for (final line in const LineSplitter().convert(content)) {
+    final trimmed = line.trim();
+    if (trimmed.isEmpty || trimmed.startsWith('#') || trimmed.startsWith('!')) {
+      continue;
+    }
+    final separator = trimmed.indexOf('=');
+    if (separator <= 0) {
+      throw const ReleaseToolException(
+        'Malformed key.properties line: expected key=value.',
+      );
+    }
+    values[trimmed.substring(0, separator).trim()] = trimmed
+        .substring(separator + 1)
+        .trim();
+  }
+  return values;
+}
+
+/// Reads key.properties and ensures every signing value Gradle needs is set.
+Map<String, String> readKeyProperties(File file) {
+  if (!file.existsSync()) {
+    throw ReleaseToolException(
+      '${file.path} does not exist. Run '
+      '`dart run tool/release/create_upload_keystore.dart` first.',
+    );
+  }
+  final properties = parseKeyProperties(file.readAsStringSync());
+  const requiredKeys = [
+    'storeFile',
+    'storePassword',
+    'keyAlias',
+    'keyPassword',
+  ];
+  final missing = requiredKeys
+      .where((key) => (properties[key] ?? '').isEmpty)
+      .toList();
+  if (missing.isNotEmpty) {
+    throw ReleaseToolException(
+      '${file.path} is missing: ${missing.join(', ')}.',
+    );
+  }
+  return properties;
+}
+
+/// Normalizes a SHA-256 fingerprint to lowercase hex without separators.
+String normalizeFingerprint(String value) {
+  return value.replaceAll(RegExp(r'[^0-9A-Fa-f]'), '').toLowerCase();
+}
+
+String formatFingerprint(String normalized) {
+  final hex = normalizeFingerprint(normalized);
+  final buffer = StringBuffer();
+  for (var index = 0; index < hex.length; index += 2) {
+    if (index > 0) buffer.write(':');
+    final end = index + 2 > hex.length ? hex.length : index + 2;
+    buffer.write(hex.substring(index, end).toUpperCase());
+  }
+  return buffer.toString();
+}
+
+/// Extracts the SHA-256 fingerprint from `keytool -list -v` or
+/// `keytool -printcert -jarfile` output.
+String? parseKeytoolSha256(String output) {
+  final match = RegExp(r'SHA256:\s*([0-9A-Fa-f:]+)').firstMatch(output);
+  if (match == null) return null;
+  final fingerprint = normalizeFingerprint(match.group(1)!);
+  return fingerprint.length == 64 ? fingerprint : null;
+}
+
+/// Extracts every signer SHA-256 digest from `apksigner verify --print-certs`.
+///
+/// Build-tools before 36 print `Signer #1 certificate SHA-256 digest: <hex>`;
+/// newer versions print `V2 Signer: certificate SHA-256 digest: <hex>`.
+List<String> parseApksignerSha256(String output) {
+  return RegExp(
+    r'(?:Signer #\d+|V[234] Signer):?\s*certificate SHA-256 digest:\s*'
+    r'([0-9A-Fa-f]{64})',
+  ).allMatches(output).map((match) => match.group(1)!.toLowerCase()).toList();
+}
+
+String describeProcessResult(ProcessResult result) {
+  final stdoutText = '${result.stdout}'.trim();
+  final stderrText = '${result.stderr}'.trim();
+  return [
+    if (stdoutText.isNotEmpty) stdoutText,
+    if (stderrText.isNotEmpty) stderrText,
+  ].join('\n');
+}
+
+/// Reads the certificate SHA-256 of an alias from a keystore.
+Future<String> readKeystoreFingerprint({
+  required File keystore,
+  required String alias,
+  required String storePassword,
+  ProcessRunner runner = defaultProcessRunner,
+}) async {
+  final result = await runner(
+    'keytool',
+    [
+      '-J-Duser.language=en',
+      '-J-Duser.country=US',
+      '-list',
+      '-v',
+      '-keystore',
+      keystore.path,
+      '-alias',
+      alias,
+      '-storepass:env',
+      _storePasswordEnv,
+    ],
+    environment: {_storePasswordEnv: storePassword},
+  );
+  if (result.exitCode != 0) {
+    throw ReleaseToolException(
+      'keytool could not read ${keystore.path}:\n'
+      '${describeProcessResult(result)}',
+    );
+  }
+  final fingerprint = parseKeytoolSha256('${result.stdout}\n${result.stderr}');
+  if (fingerprint == null) {
+    throw ReleaseToolException(
+      'Could not read the SHA-256 fingerprint of ${keystore.path}.',
+    );
+  }
+  return fingerprint;
+}
+
+/// Finds the newest `apksigner` in the local Android SDK, if one is present.
+String? findApksigner() {
+  final roots = <String>[];
+  final environment = Platform.environment;
+  final candidates = <String?>[
+    environment['ANDROID_HOME'],
+    environment['ANDROID_SDK_ROOT'],
+    if (Platform.isWindows && environment['LOCALAPPDATA'] != null)
+      joinPath(joinPath(environment['LOCALAPPDATA']!, 'Android'), 'Sdk'),
+  ];
+  for (final candidate in candidates) {
+    if (candidate != null &&
+        candidate.isNotEmpty &&
+        !roots.contains(candidate)) {
+      roots.add(candidate);
+    }
+  }
+
+  final executableName = Platform.isWindows ? 'apksigner.bat' : 'apksigner';
+  for (final root in roots) {
+    final buildTools = Directory(joinPath(root, 'build-tools'));
+    if (!buildTools.existsSync()) continue;
+    final versions =
+        buildTools
+            .listSync()
+            .whereType<Directory>()
+            .map(
+              (directory) => directory.path.split(Platform.pathSeparator).last,
+            )
+            .toList()
+          ..sort(_compareVersions);
+    for (final version in versions.reversed) {
+      final candidate = File(
+        joinPath(joinPath(buildTools.path, version), executableName),
+      );
+      if (candidate.existsSync()) return candidate.path;
+    }
+  }
+  return null;
+}
+
+int _compareVersions(String left, String right) {
+  final leftParts = left
+      .split('.')
+      .map((part) => int.tryParse(part) ?? 0)
+      .toList();
+  final rightParts = right
+      .split('.')
+      .map((part) => int.tryParse(part) ?? 0)
+      .toList();
+  final length = leftParts.length > rightParts.length
+      ? leftParts.length
+      : rightParts.length;
+  for (var index = 0; index < length; index++) {
+    final leftPart = index < leftParts.length ? leftParts[index] : 0;
+    final rightPart = index < rightParts.length ? rightParts[index] : 0;
+    if (leftPart != rightPart) return leftPart.compareTo(rightPart);
+  }
+  return 0;
+}
