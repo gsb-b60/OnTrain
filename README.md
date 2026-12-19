@@ -9,7 +9,7 @@ OnTrain connects fitness enthusiasts with certified Personal Trainers (PTs). Cli
 - **Browse trainers**: search by name and filter by specialty, gender, experience, age range and rating.
 - **Book sessions**: pick a service package and an available time slot from the trainer's calendar.
 - **Manage schedule**: view upcoming, completed, cancelled, disputed and no-show sessions; cancel with the configured fee policy.
-- **Favorites**: save trainers and keep them across restarts.
+- **Favorites**: save trainers, keep them across restarts, and manage them from the Favorite entry on Home or Profile.
 - **Payments**: booked sessions create a held payment record and split the price into platform commission and PT earnings. There is no external payment gateway or payment settings screen yet.
 - **Reviews**: rate and review completed sessions.
 - **Notifications**: in-app notification list with unread badge and realtime updates, including deep links to bookings, disputes and payouts.

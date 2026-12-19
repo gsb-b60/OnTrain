@@ -4,6 +4,7 @@ import 'package:ontrain/controller/authControlller.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
 import 'package:ontrain/core/constrants/app_size.dart';
 import 'package:ontrain/data/enum/userRole.dart';
+import 'package:ontrain/feature/PTDisplay/favorites_page.dart';
 import 'package:ontrain/feature/PTDisplay/pt_earnings_page.dart';
 import 'package:ontrain/feature/auth/authGate.dart';
 import 'package:ontrain/feature/profile/updateprofilepage.dart';
@@ -159,7 +160,14 @@ class ProfilePage extends StatelessWidget {
                 SettingButton(
                   ico: Icons.favorite,
                   title: l10n.profileFavorite,
-                  onCall: () => {},
+                  onCall: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const FavoritesPage(),
+                      ),
+                    );
+                  },
                 ),
                 SettingButton(
                   ico: Icons.payment,

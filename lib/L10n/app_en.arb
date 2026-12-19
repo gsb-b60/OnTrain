@@ -130,6 +130,15 @@
   "ptListEmpty": "No trainers available yet",
   "clearFilters": "Clear filters",
 
+  "favoritesTitle": "Favorite Trainers",
+  "favoritesEmptyTitle": "No favorite trainers yet",
+  "favoritesEmptyBody": "Tap the heart on a trainer to save them here.",
+  "favoritesBrowse": "Browse trainers",
+  "favoritesErrorTitle": "Couldn't load favorites",
+  "favoritesErrorFallback": "Check your connection and try again.",
+  "favoritesTryAgain": "Try again",
+  "favoritesRemoveTooltip": "Remove from favorites",
+
   "filtersTitle": "Filters",
   "filtersReset": "Reset",
   "filtersGender": "Gender",

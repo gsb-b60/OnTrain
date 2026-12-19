@@ -66,7 +66,7 @@ lib/
     book/                    # booking, PT CV, filters, sessions, cancellation, review, dispute, notifications
       home/                  # HomePage + HomeTab (booking-backed calendar dashboard)
       sessiondisplay/        # session list / tabs
-    PTDisplay/               # PT list and PT earnings page
+    PTDisplay/               # PT list, favorites page and PT earnings page
     profile/                 # profile view/edit
     specialties/             # specialty picker
   UI/                        # Shared widgets: HeaderBar, favoriteBtn, statusChip, on_train_calendar
@@ -89,7 +89,7 @@ Controllers (`ChangeNotifierProvider`), constructed in dependency order:
 5. `PTEarningsController(earningsRepository, payoutRepository, authController)` — balances, earnings history, payouts
 6. `NotificationController(repository, authController)` — list, unread badge, realtime subscription
 7. `ReviewController(repository, authController)` — PT reviews
-8. `PTController(repo, favoriteRepository, authController, bookingController)` — paginated list, name search, specialty + advanced filters, favorites, selected PT; calls `initController()` on creation
+8. `PTController(repo, favoriteRepository, authController, bookingController)` — paginated list, name search, specialty + advanced filters, favorites (ids + loaded trainer profiles), selected PT; calls `initController()` on creation
 
 ## Supabase
 
@@ -111,6 +111,7 @@ Controllers (`ChangeNotifierProvider`), constructed in dependency order:
 - Shared widgets live in `lib/UI/`; the calendar shell is `lib/UI/on_train_calendar.dart` and is used by both `HomeTab` and `BookingScreen`.
 - Specialty filtering matches `PT.bio` or `PT.headline` (there is no specialty column on `pt_profiles`); name search matches `fullName` or `headline`. `filterBySpecialty(null)` clears the specialty; the PT list shows an active-specialty chip.
 - The PT list lives in `feature/PTDisplay/ptlistpage.dart`; its filter page is `feature/book/filterpage.dart` and returns a `PTFilter`.
+- Favorites are stored in `favorites` (`client_id`, `pt_id`). `FavoriteRepository.fetchFavoritePTs` joins `pt_profiles!inner` + `profiles!pt_profiles_id_fkey` so the favorites screen can show trainers outside the first PT-list page; `PTController.loadFavoritePTs` owns its list/loading/error state and keeps `favoritePtIds` and the legacy `PT.isFavorite` flags in sync. `feature/PTDisplay/favorites_page.dart` is opened from the Home **Favorite** category and the Profile **Favorite** menu item; removing a favorite reuses `PTController.toggleFavorite` (optimistic with rollback).
 - `BookingScreen` renders an hour-slot grid; booking writes go through `Bookingcontroller.createBooking` / `insertBooking` and the `create_booking` RPC. `CancelAppoint` takes a `bookingId` and calls `cancelBookingWithFee`, which delegates fee calculation to the RPC (mirrored by `core/cancellation_policy.dart` for previews/tests).
 - Session tabs (`sessionpage.dart`) filter the live `Bookingcontroller` lists (`completed`/`upcoming`/`cancelled`/`disputed`/`noShow`).
 - `HomeTab`'s `HomeCalendar` renders the signed-in user's `Bookingcontroller.sessionBookings` (today selected by default; tiles show the counterpart, time range and `StatusChip`, tapping opens `YourSessionPage`). Both it and `SessionPage` call `Bookingcontroller.ensureSessionsLoaded()`, which dedupes the role-scoped query per account/role and retries after a failure.
@@ -118,7 +119,7 @@ Controllers (`ChangeNotifierProvider`), constructed in dependency order:
 
 ## Testing
 
-- `test/` holds the 228-test unit/widget suite; it uses the fakes/mocks in `test/test_utils/` and does not need a live Supabase project.
+- `test/` holds the 244-test unit/widget suite; it uses the fakes/mocks in `test/test_utils/` and does not need a live Supabase project.
 - `integration_test/sign_in_test.dart` boots the real app and needs a device and, for the happy path, real credentials.
 - `tool/screenshots/*_test.dart` are local documentation tools that render widgets and write before/after PNGs to `docs/screenshots/`. Keep new ones outside `test/` so CI does not run them.
 - Analyzer state at the time of writing: 0 errors, 0 warnings, 41 `file_names`/deprecation infos. These are pre-existing; CI does not fail on them.

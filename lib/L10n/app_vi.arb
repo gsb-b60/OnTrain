@@ -82,6 +82,15 @@
   "ptListEmpty": "Chưa có huấn luyện viên nào",
   "clearFilters": "Xóa bộ lọc",
 
+  "favoritesTitle": "Huấn luyện viên yêu thích",
+  "favoritesEmptyTitle": "Chưa có huấn luyện viên yêu thích",
+  "favoritesEmptyBody": "Nhấn vào trái tim trên huấn luyện viên để lưu vào đây.",
+  "favoritesBrowse": "Khám phá huấn luyện viên",
+  "favoritesErrorTitle": "Không thể tải danh sách yêu thích",
+  "favoritesErrorFallback": "Kiểm tra kết nối và thử lại.",
+  "favoritesTryAgain": "Thử lại",
+  "favoritesRemoveTooltip": "Bỏ khỏi yêu thích",
+
   "filtersTitle": "Bộ lọc",
   "filtersReset": "Đặt lại",
   "filtersGender": "Giới tính",

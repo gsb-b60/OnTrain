@@ -248,6 +248,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clearFilters => 'Clear filters';
 
   @override
+  String get favoritesTitle => 'Favorite Trainers';
+
+  @override
+  String get favoritesEmptyTitle => 'No favorite trainers yet';
+
+  @override
+  String get favoritesEmptyBody =>
+      'Tap the heart on a trainer to save them here.';
+
+  @override
+  String get favoritesBrowse => 'Browse trainers';
+
+  @override
+  String get favoritesErrorTitle => 'Couldn\'t load favorites';
+
+  @override
+  String get favoritesErrorFallback => 'Check your connection and try again.';
+
+  @override
+  String get favoritesTryAgain => 'Try again';
+
+  @override
+  String get favoritesRemoveTooltip => 'Remove from favorites';
+
+  @override
   String get filtersTitle => 'Filters';
 
   @override

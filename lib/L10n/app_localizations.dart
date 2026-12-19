@@ -542,6 +542,54 @@ abstract class AppLocalizations {
   /// **'Clear filters'**
   String get clearFilters;
 
+  /// No description provided for @favoritesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite Trainers'**
+  String get favoritesTitle;
+
+  /// No description provided for @favoritesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No favorite trainers yet'**
+  String get favoritesEmptyTitle;
+
+  /// No description provided for @favoritesEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the heart on a trainer to save them here.'**
+  String get favoritesEmptyBody;
+
+  /// No description provided for @favoritesBrowse.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse trainers'**
+  String get favoritesBrowse;
+
+  /// No description provided for @favoritesErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t load favorites'**
+  String get favoritesErrorTitle;
+
+  /// No description provided for @favoritesErrorFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get favoritesErrorFallback;
+
+  /// No description provided for @favoritesTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get favoritesTryAgain;
+
+  /// No description provided for @favoritesRemoveTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favorites'**
+  String get favoritesRemoveTooltip;
+
   /// No description provided for @filtersTitle.
   ///
   /// In en, this message translates to:

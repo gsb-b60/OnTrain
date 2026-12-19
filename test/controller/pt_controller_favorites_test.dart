@@ -10,6 +10,7 @@ import 'package:ontrain/data/object/pt.dart';
 import 'package:ontrain/data/object/user.dart';
 import 'package:ontrain/model/error.dart';
 import 'package:ontrain/model/result.dart';
+import 'package:ontrain/model/stateEnum.dart';
 import 'package:ontrain/repo/auth/authRepo.dart';
 import 'package:ontrain/repo/bookingRepository.dart';
 import 'package:ontrain/repo/favoriteRepository.dart';
@@ -74,17 +75,24 @@ class _FakeAuthRepository extends Authrepo {
 }
 
 class _FakeFavoriteRepository extends FavoriteRepository {
-  _FakeFavoriteRepository({Set<String>? ids, this.failWrites})
-    : ids = ids ?? <String>{},
-      super(supabaseClient: MockSupabaseClient());
+  _FakeFavoriteRepository({
+    Set<String>? ids,
+    List<PT>? favoritePTs,
+    this.failWrites,
+  }) : ids = ids ?? <String>{},
+       favoritePTs = favoritePTs ?? <PT>[],
+       super(supabaseClient: MockSupabaseClient());
 
   Set<String> ids;
+  List<PT> favoritePTs;
   bool? failLoad;
+  bool? failFavoritePTsLoad;
   bool? failWrites;
 
   final List<({String clientId, String ptId})> added = [];
   final List<({String clientId, String ptId})> removed = [];
   int fetchCalls = 0;
+  int fetchPTCalls = 0;
 
   @override
   Future<Result<Set<String>>> fetchFavoritePtIds(String clientId) async {
@@ -93,6 +101,17 @@ class _FakeFavoriteRepository extends FavoriteRepository {
       return Result.failure(RepoError(message: 'load failed', code: 500));
     }
     return Result.success(Set.of(ids));
+  }
+
+  @override
+  Future<Result<List<PT>>> fetchFavoritePTs(String clientId) async {
+    fetchPTCalls++;
+    if (failFavoritePTsLoad == true) {
+      return Result.failure(
+        RepoError(message: 'load favorites failed', code: 500),
+      );
+    }
+    return Result.success(List.of(favoritePTs));
   }
 
   @override
@@ -275,4 +294,119 @@ void main() {
     expect(controller.isFavorite('mai'), isFalse);
     expect(controller.pts.single.isFavorite, isFalse);
   });
+
+  test('loadFavoritePTs exposes joined trainers and syncs hearts', () async {
+    final hung = _pt('hung', 'Hung');
+    final favorites = _FakeFavoriteRepository(favoritePTs: [hung]);
+    final controller = _buildController(
+      ptRepository: _StubPTRepository([hung, _pt('mai', 'Mai')]),
+      favoriteRepository: favorites,
+      authController: await _signedInAuthController(),
+    );
+    await controller.getPTs();
+    expect(controller.isFavorite('hung'), isFalse);
+
+    await controller.loadFavoritePTs();
+
+    expect(favorites.fetchPTCalls, 1);
+    expect(controller.favoritePTs.map((pt) => pt.id), ['hung']);
+    expect(controller.favoritePTs.single.isFavorite, isTrue);
+    expect(controller.isFavorite('hung'), isTrue);
+    expect(controller.pts.first.isFavorite, isTrue);
+    expect(controller.favoritesState, ViewState.success);
+    expect(controller.favoritesError, isNull);
+  });
+
+  test(
+    'a failed favorites load keeps the previous list and reports it',
+    () async {
+      final favorites = _FakeFavoriteRepository(
+        favoritePTs: [_pt('mai', 'Mai')],
+      );
+      final controller = _buildController(
+        ptRepository: _StubPTRepository([_pt('mai', 'Mai')]),
+        favoriteRepository: favorites,
+        authController: await _signedInAuthController(),
+      );
+      await controller.loadFavoritePTs();
+      expect(controller.favoritePTs, hasLength(1));
+
+      favorites.failFavoritePTsLoad = true;
+      await controller.loadFavoritePTs();
+
+      expect(controller.favoritePTs.map((pt) => pt.id), ['mai']);
+      expect(controller.isFavorite('mai'), isTrue);
+      expect(controller.favoritesState, ViewState.error);
+      expect(controller.favoritesError, contains('load favorites failed'));
+    },
+  );
+
+  test(
+    'unfavoriting updates the favorites list and rolls back on failure',
+    () async {
+      final favorites = _FakeFavoriteRepository(
+        favoritePTs: [_pt('mai', 'Mai')],
+        ids: {'mai'},
+      );
+      final controller = _buildController(
+        ptRepository: _StubPTRepository([_pt('mai', 'Mai')]),
+        favoriteRepository: favorites,
+        authController: await _signedInAuthController(),
+      );
+      await controller.loadFavoritePTs();
+
+      favorites.failWrites = true;
+      await controller.toggleFavorite('mai');
+
+      expect(controller.isFavorite('mai'), isTrue);
+      expect(controller.favoritePTs.single.isFavorite, isTrue);
+      expect(controller.favoriteError, contains('write failed'));
+
+      favorites.failWrites = false;
+      await controller.toggleFavorite('mai');
+
+      expect(controller.isFavorite('mai'), isFalse);
+      expect(controller.favoritePTs.single.isFavorite, isFalse);
+      expect(controller.favoriteError, isNull);
+    },
+  );
+
+  test('signing out clears the loaded favorites list', () async {
+    final favorites = _FakeFavoriteRepository(favoritePTs: [_pt('mai', 'Mai')]);
+    final auth = await _signedInAuthController();
+    final controller = _buildController(
+      ptRepository: _StubPTRepository([_pt('mai', 'Mai')]),
+      favoriteRepository: favorites,
+      authController: auth,
+    );
+    await controller.loadFavoritePTs();
+    expect(controller.favoritePTs, hasLength(1));
+
+    await auth.signOut();
+
+    expect(controller.favoritePTs, isEmpty);
+    expect(controller.favoritePtIds, isEmpty);
+    expect(controller.favoritesState, ViewState.idle);
+  });
+
+  test(
+    'loading favorites while signed out succeeds with an empty list',
+    () async {
+      final favorites = _FakeFavoriteRepository(
+        favoritePTs: [_pt('mai', 'Mai')],
+      );
+      final controller = _buildController(
+        ptRepository: _StubPTRepository([_pt('mai', 'Mai')]),
+        favoriteRepository: favorites,
+        authController: AuthController(repo: _FakeAuthRepository(_user)),
+      );
+
+      await controller.loadFavoritePTs();
+
+      expect(favorites.fetchPTCalls, 0);
+      expect(controller.favoritePTs, isEmpty);
+      expect(controller.favoritePtIds, isEmpty);
+      expect(controller.favoritesState, ViewState.success);
+    },
+  );
 }
