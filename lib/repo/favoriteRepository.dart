@@ -1,3 +1,4 @@
+import 'package:ontrain/data/object/pt.dart';
 import 'package:ontrain/model/error.dart';
 import 'package:ontrain/model/result.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -12,6 +13,58 @@ class FavoriteRepository {
 
   FavoriteRepository({SupabaseClient? supabaseClient})
     : _supabaseClient = supabaseClient ?? Supabase.instance.client;
+
+  static const String _favoritePTSelect = '''
+    created_at,
+    pt_profiles!inner (
+      *,
+      profiles!pt_profiles_id_fkey (
+        id,
+        email,
+        full_name,
+        avatar_url,
+        phone,
+        is_verified,
+        gender,
+        date_of_birth
+      )
+    )
+  ''';
+
+  /// The trainers [clientId] has favourited, newest favourite first.
+  ///
+  /// Joined with `pt_profiles` (inner join, so favorites of removed or
+  /// non-active trainers are dropped by RLS) and the trainer's `profiles` row
+  /// so a favourites screen can render trainers that are not on the first
+  /// page of the PT list. Each returned [PT] is marked as favorited.
+  Future<Result<List<PT>>> fetchFavoritePTs(String clientId) async {
+    try {
+      final response = await _supabaseClient
+          .from('favorites')
+          .select(_favoritePTSelect)
+          .eq('client_id', clientId)
+          .order('created_at', ascending: false);
+
+      final trainers = <PT>[];
+      for (final row in response) {
+        final ptProfile = row['pt_profiles'] as Map<String, dynamic>?;
+        if (ptProfile == null) continue;
+        final profile = ptProfile['profiles'] as Map<String, dynamic>?;
+        trainers.add(
+          PT.fromMap({
+            ...ptProfile,
+            if (profile != null) ...profile,
+            'isFavorite': true,
+          }),
+        );
+      }
+      return Result.success(trainers);
+    } catch (e) {
+      return Result.failure(
+        RepoError(message: 'Error loading favorites: $e', code: 500),
+      );
+    }
+  }
 
   /// The ids of every trainer [clientId] has favourited.
   Future<Result<Set<String>>> fetchFavoritePtIds(String clientId) async {

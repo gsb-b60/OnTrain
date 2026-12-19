@@ -65,6 +65,106 @@ void main() {
     });
   });
 
+  group('fetchFavoritePTs', () {
+    Map<String, dynamic> favoriteRow({
+      required String ptId,
+      required String fullName,
+      String headline = 'Strength coach',
+      String? phone = '0901 234 567',
+    }) {
+      return {
+        'client_id': 'client-1',
+        'created_at': '2026-01-02T00:00:00Z',
+        'pt_profiles': {
+          'id': ptId,
+          'headline': headline,
+          'bio': 'Training with $fullName',
+          'status': 'active',
+          'avg_rating': 4.8,
+          'total_reviews': 12,
+          'created_at': '2026-01-01T00:00:00Z',
+          'updated_at': '2026-01-01T00:00:00Z',
+          'profiles': {
+            'id': ptId,
+            'email': '$ptId@ontrain.test',
+            'full_name': fullName,
+            'phone': phone,
+            'is_verified': true,
+          },
+        },
+      };
+    }
+
+    test(
+      'returns joined trainer profiles scoped to the signed-in client',
+      () async {
+        final built = _buildRepository([
+          favoriteRow(ptId: 'pt-1', fullName: 'Mai'),
+          favoriteRow(ptId: 'pt-2', fullName: 'Hung', headline: 'Mobility'),
+        ]);
+
+        final result = await built.repository.fetchFavoritePTs('client-1');
+
+        expect(result.isSuccess, isTrue);
+        expect(result.data!.map((pt) => pt.id), ['pt-1', 'pt-2']);
+        final mai = result.data!.first;
+        expect(mai.fullName, 'Mai');
+        expect(mai.headline, 'Strength coach');
+        expect(mai.phone, '0901 234 567');
+        expect(mai.avgRating, 4.8);
+        expect(mai.totalReviews, 12);
+        expect(mai.isFavorite, isTrue);
+        expect(result.data!.last.headline, 'Mobility');
+
+        final columns = built.query.selectedColumns.single;
+        expect(columns, contains('pt_profiles!inner'));
+        expect(columns, contains('profiles!pt_profiles_id_fkey'));
+        expect(built.filter.callsTo(#eq), [
+          ['client_id', 'client-1'],
+        ]);
+        final order = built.filter.invocations.singleWhere(
+          (invocation) => invocation.memberName == #order,
+        );
+        expect(order.positionalArguments, ['created_at']);
+        expect(order.namedArguments[#ascending], isFalse);
+      },
+    );
+
+    test('skips rows whose trainer profile is missing', () async {
+      final built = _buildRepository([
+        {
+          'client_id': 'client-1',
+          'created_at': '2026-01-03T00:00:00Z',
+          'pt_profiles': null,
+        },
+        favoriteRow(ptId: 'pt-1', fullName: 'Mai'),
+      ]);
+
+      final result = await built.repository.fetchFavoritePTs('client-1');
+
+      expect(result.isSuccess, isTrue);
+      expect(result.data!.map((pt) => pt.id), ['pt-1']);
+    });
+
+    test('returns an empty list when the client has no favourites', () async {
+      final built = _buildRepository([]);
+
+      final result = await built.repository.fetchFavoritePTs('client-1');
+
+      expect(result.isSuccess, isTrue);
+      expect(result.data, isEmpty);
+    });
+
+    test('maps a PostgREST failure to a RepoError', () async {
+      final built = _buildRepository([], error: Exception('permission denied'));
+
+      final result = await built.repository.fetchFavoritePTs('client-1');
+
+      expect(result.isError, isTrue);
+      expect(result.error!.message, contains('permission denied'));
+    });
+  });
+
   group('addFavorite', () {
     test('upserts idempotently on the client/pt pair', () async {
       final built = _buildRepository([]);

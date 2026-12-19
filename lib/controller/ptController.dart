@@ -65,6 +65,23 @@ class PTController extends ChangeNotifier {
   /// attempt so the UI can show it once.
   String? get favoriteError => _favoriteError;
 
+  List<PT> _favoritePTs = [];
+
+  /// Full trainer profiles for the signed-in user's favourites, newest first.
+  /// Populated by [loadFavoritePTs] so favorites outside the loaded PT-list
+  /// page are still available to the favourites screen.
+  List<PT> get favoritePTs => List.unmodifiable(_favoritePTs);
+
+  ViewState _favoritesState = ViewState.idle;
+  ViewState get favoritesState => _favoritesState;
+
+  String? _favoritesError;
+
+  /// The last failure from [loadFavoritePTs], shown by the favourites screen.
+  String? get favoritesError => _favoritesError;
+
+  bool get isLoadingFavorites => _favoritesState == ViewState.loading;
+
   bool isFavorite(String ptId) => _favoritePtIds.contains(ptId);
 
   /// True when anything is narrowing the list: search, specialty or filters.
@@ -258,6 +275,7 @@ class PTController extends ChangeNotifier {
     _favoriteUserId = userId;
     if (userId == null) {
       _favoritePtIds.clear();
+      _favoritePTs = [];
       _favoriteError = null;
       _syncFavoriteFlags();
       notifyListeners();
@@ -272,9 +290,50 @@ class PTController extends ChangeNotifier {
       _favoriteError = result.error?.message ?? 'Could not load favorites';
     } else {
       _favoritePtIds = result.data ?? <String>{};
+      _favoritePTs = _favoritePTs
+          .where((pt) => _favoritePtIds.contains(pt.id))
+          .toList();
       _favoriteError = null;
       _syncFavoriteFlags();
     }
+    notifyListeners();
+  }
+
+  /// Loads the signed-in user's favourited trainers with their profiles for
+  /// the favourites screen. Also syncs [favoritePtIds] so every heart matches
+  /// what the server returned.
+  Future<void> loadFavoritePTs() async {
+    final userId = authController.user?.id;
+    _favoriteUserId = userId;
+    if (userId == null) {
+      _favoritePTs = [];
+      _favoritePtIds.clear();
+      _favoritesState = ViewState.success;
+      _favoritesError = null;
+      _syncFavoriteFlags();
+      notifyListeners();
+      return;
+    }
+
+    _favoritesState = ViewState.loading;
+    _favoritesError = null;
+    notifyListeners();
+
+    final result = await favoriteRepository.fetchFavoritePTs(userId);
+    // A sign-out or account switch may land while the request is in flight.
+    if (_favoriteUserId != userId) return;
+
+    if (result.isError) {
+      _favoritesError = result.error?.message ?? 'Could not load favorites';
+      _favoritesState = ViewState.error;
+      notifyListeners();
+      return;
+    }
+
+    _favoritePTs = List.of(result.data ?? <PT>[]);
+    _favoritePtIds = {for (final pt in _favoritePTs) pt.id};
+    _syncFavoriteFlags();
+    _favoritesState = ViewState.success;
     notifyListeners();
   }
 
@@ -282,6 +341,9 @@ class PTController extends ChangeNotifier {
     final userId = authController.user?.id;
     if (userId == _favoriteUserId) return;
     _favoriteUserId = userId;
+    _favoritePTs = [];
+    _favoritesState = ViewState.idle;
+    _favoritesError = null;
     unawaited(loadFavorites());
   }
 
@@ -292,6 +354,9 @@ class PTController extends ChangeNotifier {
       pt.isFavorite = _favoritePtIds.contains(pt.id);
     }
     for (final pt in _pts) {
+      pt.isFavorite = _favoritePtIds.contains(pt.id);
+    }
+    for (final pt in _favoritePTs) {
       pt.isFavorite = _favoritePtIds.contains(pt.id);
     }
     final selected = _selectedPT;
