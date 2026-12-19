@@ -85,6 +85,24 @@ class Bookingcontroller extends ChangeNotifier {
   /// bookings where they are the PT; clients see the bookings they made.
   List<Booking> get sessionBookings => _isPt ? _ptBookings : _bookings;
 
+  String? _sessionsLoadedFor;
+
+  /// Loads the sessions visible to the signed-in user once per account/role.
+  ///
+  /// The home calendar and the Sessions tab are mounted together, so both call
+  /// this and only the first one queries Supabase. A failed load is not cached
+  /// so a later call can retry.
+  Future<List<Booking>> ensureSessionsLoaded() {
+    final user = authController.user;
+    final userId = user?.id;
+    if (user == null || userId == null) return Future.value(const []);
+    final userKey = '$userId:${user.role.dbValue}';
+    if (_sessionsLoadedFor == userKey) {
+      return Future.value(List.of(sessionBookings));
+    }
+    return fetchBookingsForCurrentUser();
+  }
+
   /// Loads the sessions visible to the signed-in user.
   ///
   /// Trainers can only select rows where they are the PT, so they use
@@ -92,11 +110,16 @@ class Bookingcontroller extends ChangeNotifier {
   Future<List<Booking>> fetchBookingsForCurrentUser() async {
     final user = authController.user;
     final userId = user?.id;
-    if (userId == null) return [];
-    if (user?.role == UserRole.pt) {
-      return fetchBookingsForPT(userId);
+    if (user == null || userId == null) return [];
+    final userKey = '$userId:${user.role.dbValue}';
+    _sessionsLoadedFor = userKey;
+    final loaded = user.role == UserRole.pt
+        ? await fetchBookingsForPT(userId)
+        : await fetchBookingsForClient(userId);
+    if (_state == ViewState.error) {
+      _sessionsLoadedFor = null;
     }
-    return fetchBookingsForClient(userId);
+    return loaded;
   }
 
   /// Finds a booking for a deep link, preferring the already-loaded lists.

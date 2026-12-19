@@ -248,6 +248,18 @@ abstract class AppLocalizations {
   /// **'Records'**
   String get homeCategoryRecords;
 
+  /// No description provided for @homeCalendarEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No sessions on this day'**
+  String get homeCalendarEmpty;
+
+  /// No description provided for @homeCalendarError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load sessions'**
+  String get homeCalendarError;
+
   /// No description provided for @notificationsTitle.
   ///
   /// In en, this message translates to:

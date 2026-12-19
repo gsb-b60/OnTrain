@@ -26,7 +26,6 @@ class SessionPage extends StatefulWidget {
 class _SessionPageState extends State<SessionPage> {
   int pageIndex = 1;
   AuthController? _authController;
-  String? _loadedUserKey;
 
   @override
   void initState() {
@@ -44,17 +43,10 @@ class _SessionPageState extends State<SessionPage> {
 
   /// Loads the role-scoped booking list once the signed-in user is available,
   /// so a cold start that resolves the profile after this page mounts still
-  /// fills the tabs.
+  /// fills the tabs. The controller deduplicates this with the home calendar.
   void _loadSessionsIfNeeded() {
     if (!mounted) return;
-    final user = _authController?.user;
-    if (user == null) return;
-    final userId = user.id;
-    if (userId == null) return;
-    final userKey = '$userId:${user.role.dbValue}';
-    if (_loadedUserKey == userKey) return;
-    _loadedUserKey = userKey;
-    context.read<Bookingcontroller>().fetchBookingsForCurrentUser();
+    context.read<Bookingcontroller>().ensureSessionsLoaded();
   }
 
   @override

@@ -88,6 +88,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeCategoryRecords => 'Records';
 
   @override
+  String get homeCalendarEmpty => 'No sessions on this day';
+
+  @override
+  String get homeCalendarError => 'Could not load sessions';
+
+  @override
   String get notificationsTitle => 'Notifications';
 
   @override
