@@ -45,6 +45,11 @@ app.*.map.json
 /.env.*
 !/.env.example
 
+# Local-only database seeds. Copy a tracked *.local.sql.example template to
+# *.local.sql and fill in throwaway values there; never commit the copy.
+*.local.sql
+/docs/database/local/
+
 # Android Studio will place build artifacts here
 /android/app/debug
 /android/app/profile

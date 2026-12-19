@@ -31,6 +31,9 @@ jobs:
       - name: Fetch dependencies
         run: flutter pub get
 
+      - name: Check repository hygiene
+        run: dart run tool/hygiene/check_repo_hygiene.dart
+
       # Advisory for now: the repo has never been formatted (63 files differ).
       # Drop `continue-on-error` once `dart format .` has been run locally.
       - name: Check formatting

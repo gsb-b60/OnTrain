@@ -25,6 +25,7 @@ dart format .                                     # Format (CI check is advisory
 flutter build apk --release                       # Android build
 flutter build web --release                       # Web build
 dart run flutter_launcher_icons                   # Regenerate icons (config in pubspec.yaml)
+dart run tool/hygiene/check_repo_hygiene.dart     # Repo hygiene / secret guard (CI runs it too)
 ```
 
 ### Integration and screenshot tests
@@ -119,7 +120,8 @@ Controllers (`ChangeNotifierProvider`), constructed in dependency order:
 
 ## Testing
 
-- `test/` holds the 244-test unit/widget suite; it uses the fakes/mocks in `test/test_utils/` and does not need a live Supabase project.
+- `test/` holds the unit/widget suite; it uses the fakes/mocks in `test/test_utils/` and does not need a live Supabase project.
+- `test/hygiene/repo_hygiene_test.dart` covers `tool/hygiene/check_repo_hygiene.dart`, which CI also runs before analyze/test. Local test-account seed SQL lives in the tracked `docs/database/db-test-accounts.local.sql.example` template; developers copy it to the gitignored `*.local.sql` file before filling in a throwaway password.
 - `integration_test/sign_in_test.dart` boots the real app and needs a device and, for the happy path, real credentials.
 - `tool/screenshots/*_test.dart` are local documentation tools that render widgets and write before/after PNGs to `docs/screenshots/`. Keep new ones outside `test/` so CI does not run them.
 - Analyzer state at the time of writing: 0 errors, 0 warnings, 41 `file_names`/deprecation infos. These are pre-existing; CI does not fail on them.
@@ -129,7 +131,7 @@ Controllers (`ChangeNotifierProvider`), constructed in dependency order:
 - `lib/core/constrants/` is a misspelling of "constants" — kept for compatibility; do not create a parallel `constants/` folder.
 - `authControlller.dart` has a double-l typo in the filename (matches the import in `main.dart`).
 - UI localization is wired through `lib/L10n/` and `l10n.yaml`; English and Vietnamese catalogs are generated into committed `app_localizations*.dart` files. Use `context.l10n` in widgets and keep repository/controller error contracts stable unless a UI translation is explicitly required.
-- Release blockers are tracked in issues #7 (generate and back up the Android upload key with `tool/release/create_upload_keystore.dart`, verify release artifacts with `tool/release/verify_release_signature.dart`, and select an iOS development team in Xcode) and #13 (initial schema exists only in `docs/live-schema.md`; committed migrations start at `0013`). Test-account passwords are no longer stored in the repo; rotate them in Supabase if they were ever shared.
+- Release blockers are tracked in issues #7 (generate and back up the Android upload key with `tool/release/create_upload_keystore.dart`, verify release artifacts with `tool/release/verify_release_signature.dart`, and select an iOS development team in Xcode) and #13 (initial schema exists only in `docs/live-schema.md`; committed migrations start at `0013`). Test-account passwords are no longer stored in the repo and `tool/hygiene/check_repo_hygiene.dart` guards against regressions; rotate the old passwords in Supabase if they were ever shared.
 
 ## Reading order for new contributors
 
