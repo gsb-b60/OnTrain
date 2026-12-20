@@ -154,6 +154,41 @@ flutter run --dart-define-from-file=.env
 
 ---
 
+## Release Builds and Signing
+
+The application ID and bundle ID are `com.gsb.ontrain` on every platform. Run the release configuration audit to check the native settings and see which manual steps are still pending:
+
+```bash
+dart run tool/release/check_release_readiness.dart
+```
+
+### Android
+
+Release builds read the upload key from the gitignored `android/key.properties`. Create the key once per team and back up both generated files before building:
+
+```bash
+dart run tool/release/create_upload_keystore.dart
+flutter build appbundle --release --dart-define-from-file=.env
+dart run tool/release/verify_release_signature.dart \
+  build/app/outputs/bundle/release/app-release.aab
+```
+
+`create_upload_keystore.dart` writes `android/upload-keystore.jks` (RSA 2048, alias `upload`) and `android/key.properties`, refuses to overwrite existing key material, and checks that both paths are gitignored. Never commit the keystore or its passwords; back them up together because losing the upload key blocks updates to an existing Play listing. You can also create the files manually from `android/key.properties.example`; `storeFile` is resolved relative to `android/` unless it is an absolute path.
+
+When `android/key.properties` is missing, Gradle falls back to the debug keystore and prints a warning so local and CI builds still work. An artifact signed that way cannot be uploaded to Google Play. `verify_release_signature.dart` compares the certificate SHA-256 of a built `.apk` or `.aab` with the upload key and exits non-zero when the artifact was signed with another key.
+
+### iOS
+
+Select a development team for the `Runner` target in Xcode (`ios/Runner.xcworkspace`) before archiving; the bundle ID is already `com.gsb.ontrain`. Building an IPA requires macOS and Xcode:
+
+```bash
+flutter build ipa --release --dart-define-from-file=.env
+```
+
+`ios/Runner/Info.plist` declares camera and photo library usage descriptions for profile photos. Add new `NS*UsageDescription` strings only when the matching feature actually requests that permission; notification authorization does not use a usage-description key.
+
+---
+
 <div align="center">
   <img src="assets/logo/onTrainLogoTrans.png" width="52" alt="OnTrain" />
   <p><strong>OnTrain</strong> — Your fitness journey starts with the right trainer.</p>

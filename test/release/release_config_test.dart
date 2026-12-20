@@ -53,6 +53,31 @@ void main() {
     });
   });
 
+  group('release documentation', () {
+    test('README documents upload key handling and iOS signing steps', () {
+      final readme = _read('README.md');
+
+      for (final expected in [
+        '## Release Builds and Signing',
+        'tool/release/create_upload_keystore.dart',
+        'tool/release/verify_release_signature.dart',
+        'tool/release/check_release_readiness.dart',
+        'android/key.properties',
+        'upload-keystore.jks',
+        'back them up together',
+        'flutter build appbundle --release',
+        'development team',
+        'flutter build ipa --release',
+      ]) {
+        expect(
+          readme,
+          contains(expected),
+          reason: 'README.md is missing $expected',
+        );
+      }
+    });
+  });
+
   group('iOS privacy strings', () {
     test('Info.plist declares camera and photo library usage descriptions', () {
       final plist = _read('ios/Runner/Info.plist');
