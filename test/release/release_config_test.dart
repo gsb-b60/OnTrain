@@ -53,6 +53,27 @@ void main() {
     });
   });
 
+  group('iOS privacy strings', () {
+    test('Info.plist declares camera and photo library usage descriptions', () {
+      final plist = _read('ios/Runner/Info.plist');
+
+      for (final key in [
+        'NSCameraUsageDescription',
+        'NSPhotoLibraryUsageDescription',
+      ]) {
+        final match = RegExp(
+          '<key>$key</key>\\s*<string>([^<]+)</string>',
+        ).firstMatch(plist);
+        expect(match, isNotNull, reason: '$key is missing from Info.plist');
+        expect(
+          match!.group(1)!.trim(),
+          isNotEmpty,
+          reason: '$key needs a real description, not a placeholder',
+        );
+      }
+    });
+  });
+
   group('Android upload signing', () {
     test('the key file is gitignored and the template lists every key', () {
       final gitignore = _read('android/.gitignore');
