@@ -16,7 +16,43 @@ class AuthController extends ChangeNotifier {
   ViewState state = ViewState.idle;
   UserData? _user;
   String? error;
+  bool _googleSignInLoading = false;
   UserData? get user => _user;
+
+  /// True while Supabase is handing off to the browser for Google sign-in.
+  bool get googleSignInLoading => _googleSignInLoading;
+
+  /// Starts Google OAuth. The session arrives asynchronously through the auth
+  /// deep link, so success here only means the browser was opened.
+  Future<Result<void>> signInWithGoogle() async {
+    if (_googleSignInLoading) {
+      return Result.failure(
+        RepoError(message: 'Google sign-in is already in progress', code: 409),
+      );
+    }
+
+    _googleSignInLoading = true;
+    error = null;
+    notifyListeners();
+
+    try {
+      final result = await repo.signInWithGoogle();
+      if (result.isError) {
+        error = result.error?.message;
+        state = ViewState.error;
+      } else {
+        state = ViewState.idle;
+      }
+      return result;
+    } catch (e) {
+      error = e.toString();
+      state = ViewState.error;
+      return Result.failure(RepoError(message: error!, code: 500));
+    } finally {
+      _googleSignInLoading = false;
+      notifyListeners();
+    }
+  }
 
   Future<Result<void>> signIn(String email, String password) async {
     final trimmedEmail = email.trim();

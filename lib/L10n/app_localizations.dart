@@ -374,6 +374,24 @@ abstract class AppLocalizations {
   /// **'Sign in failed'**
   String get signInFailed;
 
+  /// No description provided for @signInOrWith.
+  ///
+  /// In en, this message translates to:
+  /// **'or sign in with'**
+  String get signInOrWith;
+
+  /// No description provided for @signInWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get signInWithGoogle;
+
+  /// No description provided for @signInGoogleFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open Google sign-in'**
+  String get signInGoogleFailed;
+
   /// No description provided for @signUpTitle.
   ///
   /// In en, this message translates to:

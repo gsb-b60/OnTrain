@@ -157,6 +157,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signInFailed => 'Sign in failed';
 
   @override
+  String get signInOrWith => 'or sign in with';
+
+  @override
+  String get signInWithGoogle => 'Continue with Google';
+
+  @override
+  String get signInGoogleFailed => 'Could not open Google sign-in';
+
+  @override
   String get signUpTitle => 'Sign up';
 
   @override

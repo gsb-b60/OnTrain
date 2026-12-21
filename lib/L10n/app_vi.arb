@@ -51,6 +51,9 @@
   "signInSignUpLink": "Đăng ký",
   "signInSuccess": "Đăng nhập thành công!",
   "signInFailed": "Đăng nhập thất bại",
+  "signInOrWith": "hoặc đăng nhập bằng",
+  "signInWithGoogle": "Tiếp tục với Google",
+  "signInGoogleFailed": "Không thể mở đăng nhập Google",
 
   "signUpTitle": "Đăng ký",
   "signUpNameLabel": "Nhập tên của bạn",

@@ -19,7 +19,10 @@ class _FakeAuthrepo extends Authrepo {
 
   final Result<User>? result;
   final Completer<Result<User>>? pending;
+  Result<void>? googleResult;
+  Completer<Result<void>>? googlePending;
   int signInCalls = 0;
+  int googleCalls = 0;
   String? lastEmail;
   String? lastPassword;
 
@@ -31,6 +34,14 @@ class _FakeAuthrepo extends Authrepo {
     final pending = this.pending;
     if (pending != null) return pending.future;
     return result!;
+  }
+
+  @override
+  Future<Result<void>> signInWithGoogle() async {
+    googleCalls++;
+    final pending = googlePending;
+    if (pending != null) return pending.future;
+    return googleResult ?? Result<void>.success(null);
   }
 }
 
@@ -59,6 +70,7 @@ Widget _app(AuthController controller) {
 Finder get _emailField => find.byType(TextField).at(0);
 Finder get _passwordField => find.byType(TextField).at(1);
 Finder get _submitButton => find.widgetWithText(ElevatedButton, 'Sign In');
+Finder get _googleButton => find.byKey(const ValueKey('google-sign-in'));
 
 Future<void> _submit(WidgetTester tester) async {
   await tester.ensureVisible(_submitButton);
@@ -78,6 +90,9 @@ void main() {
     expect(_submitButton, findsOneWidget);
     expect(find.text('Enter your email'), findsOneWidget);
     expect(find.text('Enter your password'), findsOneWidget);
+    expect(_googleButton, findsOneWidget);
+    expect(find.text('or sign in with'), findsOneWidget);
+    expect(find.text('Continue with Google'), findsOneWidget);
 
     // "Sign In" appears twice: header title + button label.
     expect(find.text('Sign In'), findsNWidgets(2));
@@ -181,4 +196,77 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('loading')), findsNothing);
   });
+
+  testWidgets('the Google button reports a failed launch', (tester) async {
+    final repo = _FakeAuthrepo(result: _success)
+      ..googleResult = Result<void>.failure(
+        RepoError(message: 'Không thể mở trang đăng nhập Google', code: 500),
+      );
+    final controller = AuthController(repo: repo);
+    await tester.pumpWidget(_app(controller));
+
+    await tester.ensureVisible(_googleButton);
+    await tester.tap(_googleButton);
+    await tester.pumpAndSettle();
+
+    expect(repo.googleCalls, 1);
+    expect(controller.state, ViewState.error);
+    expect(controller.googleSignInLoading, isFalse);
+    expect(find.text('Không thể mở trang đăng nhập Google'), findsOneWidget);
+    expect(find.byType(SignInScreen), findsOneWidget);
+  });
+
+  testWidgets('a Google launch waits for the deep-link session', (
+    tester,
+  ) async {
+    final repo = _FakeAuthrepo(result: _success);
+    final controller = AuthController(repo: repo);
+    await tester.pumpWidget(_app(controller));
+
+    await tester.ensureVisible(_googleButton);
+    await tester.tap(_googleButton);
+    await tester.pumpAndSettle();
+
+    expect(repo.googleCalls, 1);
+    expect(controller.state, ViewState.idle);
+    expect(controller.error, isNull);
+    expect(find.text('Signed in successfully!'), findsNothing);
+    expect(find.byType(SignInScreen), findsOneWidget);
+  });
+
+  testWidgets(
+    'the Google button shows progress and ignores taps while pending',
+    (tester) async {
+      final pending = Completer<Result<void>>();
+      final repo = _FakeAuthrepo(result: _success)..googlePending = pending;
+      final controller = AuthController(repo: repo);
+      await tester.pumpWidget(_app(controller));
+
+      await tester.ensureVisible(_googleButton);
+      await tester.tap(_googleButton);
+      await tester.pump();
+
+      expect(repo.googleCalls, 1);
+      expect(controller.googleSignInLoading, isTrue);
+      expect(
+        find.descendant(
+          of: _googleButton,
+          matching: find.byType(CircularProgressIndicator),
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(_googleButton, warnIfMissed: false);
+      await tester.pump();
+      expect(
+        repo.googleCalls,
+        1,
+        reason: 'a second tap must not relaunch OAuth',
+      );
+
+      pending.complete(Result<void>.success(null));
+      await tester.pumpAndSettle();
+      expect(controller.googleSignInLoading, isFalse);
+    },
+  );
 }

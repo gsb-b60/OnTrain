@@ -157,6 +157,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get signInFailed => 'Đăng nhập thất bại';
 
   @override
+  String get signInOrWith => 'hoặc đăng nhập bằng';
+
+  @override
+  String get signInWithGoogle => 'Tiếp tục với Google';
+
+  @override
+  String get signInGoogleFailed => 'Không thể mở đăng nhập Google';
+
+  @override
   String get signUpTitle => 'Đăng ký';
 
   @override

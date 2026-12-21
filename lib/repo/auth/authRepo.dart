@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:ontrain/data/enum/userRole.dart';
 import 'package:ontrain/data/object/user.dart';
 import 'package:ontrain/model/error.dart';
@@ -10,6 +11,16 @@ class Authrepo {
 
   Authrepo({SupabaseClient? supabaseClient})
     : _supabaseClient = supabaseClient ?? Supabase.instance.client;
+
+  /// Deep link registered for OAuth callbacks on Android and iOS.
+  static const String appOAuthRedirectUrl = 'com.gsb.ontrain://login-callback';
+
+  /// Where the auth provider returns the user after OAuth consent.
+  ///
+  /// Web returns to the page that started the flow; mobile hands the callback
+  /// back to the app through [appOAuthRedirectUrl].
+  static String get oauthRedirectUrl =>
+      kIsWeb ? Uri.base.origin : appOAuthRedirectUrl;
 
   Future<Result<User>> signIn(String email, String password) async {
     try {
@@ -36,27 +47,48 @@ class Authrepo {
     DateTime dateOfBirth,
   ) async {
     try {
+      // The handle_new_user trigger creates the profiles row from this
+      // metadata, so signup also works when email confirmation withholds the
+      // session and the old client-side insert would fail RLS.
       final response = await _supabaseClient.auth.signUp(
-        password: password,
         email: email,
+        password: password,
+        data: {
+          'full_name': fullName.trim(),
+          'role': role.dbValue,
+          'date_of_birth': dateOfBirth.toIso8601String().split('T').first,
+        },
       );
       if (response.user == null) {
         return Result.failure(
           RepoError(message: 'Failed to sign up', code: 500),
         );
       }
-
-      await _supabaseClient.from('profiles').insert({
-        'id': response.user!.id,
-        'email': email,
-        'full_name': fullName,
-        'role': role.dbValue,
-        'date_of_birth': dateOfBirth.toIso8601String().split('T').first,
-        'timezone': 'Asia/Ho_Chi_Minh',
-        'locale': 'vi',
-        'is_verified': false,
-      });
       return Result.success(response.user!);
+    } catch (e) {
+      return Result.failure(AuthErrorHandle.mapError(e));
+    }
+  }
+
+  /// Opens Google's OAuth page through Supabase Auth.
+  ///
+  /// Success only means the browser opened; the session arrives later through
+  /// the auth deep link and `onAuthStateChange`.
+  Future<Result<void>> signInWithGoogle() async {
+    try {
+      final launched = await _supabaseClient.auth.signInWithOAuth(
+        OAuthProvider.google,
+        redirectTo: oauthRedirectUrl,
+        authScreenLaunchMode: kIsWeb
+            ? LaunchMode.platformDefault
+            : LaunchMode.externalApplication,
+      );
+      if (!launched) {
+        return Result.failure(
+          RepoError(message: 'Không thể mở trang đăng nhập Google', code: 500),
+        );
+      }
+      return Result.success(null);
     } catch (e) {
       return Result.failure(AuthErrorHandle.mapError(e));
     }

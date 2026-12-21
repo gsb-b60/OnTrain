@@ -75,6 +75,9 @@
   "signInSignUpLink": "Sign Up",
   "signInSuccess": "Signed in successfully!",
   "signInFailed": "Sign in failed",
+  "signInOrWith": "or sign in with",
+  "signInWithGoogle": "Continue with Google",
+  "signInGoogleFailed": "Could not open Google sign-in",
 
   "signUpTitle": "Sign up",
   "signUpNameLabel": "Enter your name",

@@ -47,6 +47,24 @@ class _SignInScreenState extends State<SignInScreen> {
     }
   }
 
+  Future<void> signInWithGoogle() async {
+    final authController = context.read<AuthController>();
+    final result = await authController.signInWithGoogle();
+    if (!mounted || result.isSuccess) {
+      return;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          authController.error ??
+              result.error?.message ??
+              context.l10n.signInGoogleFailed,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthController>();
@@ -176,7 +194,8 @@ class _SignInScreenState extends State<SignInScreen> {
                         ),
                         child: ElevatedButton(
                           onPressed: () {
-                            if (auth.state != ViewState.loading) {
+                            if (auth.state != ViewState.loading &&
+                                !auth.googleSignInLoading) {
                               signIn();
                             }
                           },
@@ -212,6 +231,73 @@ class _SignInScreenState extends State<SignInScreen> {
                           ),
                         ),
                       ),
+                      Row(
+                        children: [
+                          const Expanded(
+                            child: Divider(color: AppColors.gray300),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            child: Text(
+                              l10n.signInOrWith,
+                              style: const TextStyle(
+                                color: AppColors.gray600,
+                                fontSize: AppSizes.small,
+                              ),
+                            ),
+                          ),
+                          const Expanded(
+                            child: Divider(color: AppColors.gray300),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 30),
+                        child: SizedBox(
+                          width: double.infinity,
+                          height: 50,
+                          child: OutlinedButton.icon(
+                            key: const ValueKey('google-sign-in'),
+                            onPressed:
+                                auth.googleSignInLoading ||
+                                    auth.state == ViewState.loading
+                                ? null
+                                : () {
+                                    signInWithGoogle();
+                                  },
+                            icon: auth.googleSignInLoading
+                                ? const SizedBox(
+                                    width: 20,
+                                    height: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2.5,
+                                      color: AppColors.aquaTeal,
+                                    ),
+                                  )
+                                : const Icon(
+                                    Icons.g_mobiledata_rounded,
+                                    size: 28,
+                                  ),
+                            label: Text(
+                              l10n.signInWithGoogle,
+                              style: const TextStyle(
+                                fontSize: AppSizes.regular,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppColors.aquaTeal,
+                              backgroundColor: AppColors.light,
+                              side: const BorderSide(color: AppColors.aquaTeal),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(24),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
                       InkWell(
                         // Text.rich inherits the theme's font and text
                         // scaling; RichText does neither.
