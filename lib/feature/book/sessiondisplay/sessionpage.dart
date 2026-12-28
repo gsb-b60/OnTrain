@@ -1,17 +1,15 @@
-import 'dart:ui' show ImageFilter;
-
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:ontrain/L10n/enum_labels.dart';
 import 'package:ontrain/L10n/l10n.dart';
+import 'package:ontrain/UI/glass.dart';
 import 'package:ontrain/UI/statusChip.dart';
 import 'package:ontrain/controller/authControlller.dart';
 import 'package:ontrain/controller/bookingController.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
-import 'package:ontrain/core/constrants/app_size.dart';
-import 'package:ontrain/data/object/booking.dart';
 import 'package:ontrain/data/enum/bookingStatus.dart';
 import 'package:ontrain/data/enum/userRole.dart';
+import 'package:ontrain/data/object/booking.dart';
 import 'package:ontrain/feature/book/cancelsess.dart';
 import 'package:ontrain/feature/book/dispute_page.dart';
 import 'package:ontrain/feature/book/review.dart';
@@ -70,95 +68,93 @@ class _SessionPageState extends State<SessionPage> {
       (authController) => authController.user?.role == UserRole.pt,
     );
     return Scaffold(
-      body: Column(
+      backgroundColor: AppColors.greyAqua,
+      body: Stack(
+        fit: StackFit.expand,
         children: [
-          Stack(
-            children: [
-              Container(
-                width: double.infinity,
-                height: 85,
-                decoration: BoxDecoration(color: AppColors.aquaTeal),
-                child: Center(
-                  child: Text(
-                    l10n.sessionsTitle,
-                    style: TextStyle(
-                      color: AppColors.light,
-                      fontSize: AppSizes.medium,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                top: 0,
-                bottom: 0,
-                right: 4,
-                child: Center(
-                  child: IconButton(
-                    onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const DisputePage(),
+          const GlassBackdrop(),
+          SafeArea(
+            bottom: false,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 640),
+                child: SizedBox.expand(
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+                        child: _SessionHeader(
+                          title: l10n.sessionsTitle,
+                          disputesTooltip: l10n.disputesTitle,
+                          onDisputes: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const DisputePage(),
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                    tooltip: l10n.disputesTitle,
-                    icon: const Icon(Icons.gavel, color: AppColors.light),
+                      Consumer<Bookingcontroller>(
+                        builder: (context, controller, child) {
+                          return _GlassSessionTabs(
+                            selectedIndex: pageIndex,
+                            onSelected: _changePage,
+                            tabs: [
+                              _GlassTabData(
+                                label: l10n.sessionsCompletedTab,
+                                count: controller.completed.length,
+                              ),
+                              _GlassTabData(
+                                label: l10n.sessionsUpcomingTab,
+                                count: controller.upcoming.length,
+                              ),
+                              _GlassTabData(
+                                label: l10n.sessionsCancelledTab,
+                                count: controller.cancelled.length,
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                      Expanded(
+                        child: Consumer<Bookingcontroller>(
+                          builder: (context, controller, child) {
+                            final lists = [
+                              controller.completed,
+                              controller.upcoming,
+                              controller.cancelled,
+                            ];
+                            if (lists[pageIndex].isEmpty) {
+                              return _EmptySessions(
+                                message: _emptyMessage(pageIndex, l10n),
+                                icon: _emptyIcon(pageIndex),
+                              );
+                            }
+                            return ListView.separated(
+                              padding: EdgeInsets.fromLTRB(
+                                20,
+                                4,
+                                20,
+                                MediaQuery.paddingOf(context).bottom + 24,
+                              ),
+                              itemCount: lists[pageIndex].length,
+                              separatorBuilder: (context, index) =>
+                                  const SizedBox(height: 12),
+                              itemBuilder: (context, index) {
+                                final booking = lists[pageIndex][index];
+                                return _BookingCard(
+                                  booking: booking,
+                                  isPt: isPt,
+                                );
+                              },
+                            );
+                          },
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-            ],
-          ),
-          Consumer<Bookingcontroller>(
-            builder: (context, controller, child) {
-              return _GlassSessionTabs(
-                selectedIndex: pageIndex,
-                onSelected: _changePage,
-                tabs: [
-                  _GlassTabData(
-                    label: l10n.sessionsCompletedTab,
-                    count: controller.completed.length,
-                  ),
-                  _GlassTabData(
-                    label: l10n.sessionsUpcomingTab,
-                    count: controller.upcoming.length,
-                  ),
-                  _GlassTabData(
-                    label: l10n.sessionsCancelledTab,
-                    count: controller.cancelled.length,
-                  ),
-                ],
-              );
-            },
-          ),
-          Expanded(
-            child: Consumer<Bookingcontroller>(
-              builder: (context, controller, child) {
-                final lists = [
-                  controller.completed,
-                  controller.upcoming,
-                  controller.cancelled,
-                ];
-                return lists[pageIndex].isEmpty
-                    ? Center(
-                        child: Text(
-                          _emptyMessage(pageIndex, l10n),
-                          style: TextStyle(color: AppColors.gray700),
-                        ),
-                      )
-                    : ListView.builder(
-                        padding: EdgeInsets.fromLTRB(
-                          20,
-                          0,
-                          20,
-                          MediaQuery.paddingOf(context).bottom + 20,
-                        ),
-                        itemCount: lists[pageIndex].length,
-                        itemBuilder: (context, index) {
-                          final booking = lists[pageIndex][index];
-                          return _BookingCard(booking: booking, isPt: isPt);
-                        },
-                      );
-              },
             ),
           ),
         ],
@@ -177,6 +173,64 @@ class _SessionPageState extends State<SessionPage> {
       default:
         return '';
     }
+  }
+
+  IconData _emptyIcon(int index) {
+    switch (index) {
+      case 0:
+        return Icons.task_alt_rounded;
+      case 1:
+        return Icons.event_available_rounded;
+      default:
+        return Icons.event_busy_rounded;
+    }
+  }
+}
+
+class _SessionHeader extends StatelessWidget {
+  const _SessionHeader({
+    required this.title,
+    required this.disputesTooltip,
+    required this.onDisputes,
+  });
+
+  final String title;
+  final String disputesTooltip;
+  final VoidCallback onDisputes;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 46,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 52),
+            child: Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: AppColors.gray900,
+                fontSize: 21,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.2,
+              ),
+            ),
+          ),
+          Align(
+            alignment: Alignment.centerRight,
+            child: GlassIconButton(
+              icon: Icons.gavel_rounded,
+              tooltip: disputesTooltip,
+              onTap: onDisputes,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 
@@ -209,7 +263,7 @@ class _GlassSessionTabs extends StatelessWidget {
       builder: (context, constraints) {
         final compact = constraints.maxWidth < 400;
         return Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 10),
           child: Stack(
             alignment: Alignment.center,
             clipBehavior: Clip.none,
@@ -224,7 +278,7 @@ class _GlassSessionTabs extends StatelessWidget {
                 child: IgnorePointer(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(32),
+                      borderRadius: BorderRadius.circular(30),
                       gradient: LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
@@ -240,53 +294,26 @@ class _GlassSessionTabs extends StatelessWidget {
               ),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 560),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(24),
-                  child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                    child: Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(24),
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [
-                            AppColors.light.withValues(alpha: 0.78),
-                            AppColors.light.withValues(alpha: 0.46),
-                          ],
-                        ),
-                        border: Border.all(
-                          color: AppColors.light.withValues(alpha: 0.75),
-                          width: 1.2,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.aquaTeal.withValues(alpha: 0.18),
-                            blurRadius: 22,
-                            offset: const Offset(0, 8),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        children: [
-                          for (var i = 0; i < tabs.length; i++)
-                            Expanded(
-                              child: Padding(
-                                padding: EdgeInsets.only(left: i == 0 ? 0 : 4),
-                                child: _GlassTabButton(
-                                  key: ValueKey('session-tab-$i'),
-                                  label: tabs[i].label,
-                                  count: tabs[i].count,
-                                  isSelected: selectedIndex == i,
-                                  compact: compact,
-                                  onTap: () => onSelected(i),
-                                ),
-                              ),
+                child: GlassSurface(
+                  borderRadius: 24,
+                  padding: const EdgeInsets.all(6),
+                  child: Row(
+                    children: [
+                      for (var i = 0; i < tabs.length; i++)
+                        Expanded(
+                          child: Padding(
+                            padding: EdgeInsets.only(left: i == 0 ? 0 : 4),
+                            child: _GlassTabButton(
+                              key: ValueKey('session-tab-$i'),
+                              label: tabs[i].label,
+                              count: tabs[i].count,
+                              isSelected: selectedIndex == i,
+                              compact: compact,
+                              onTap: () => onSelected(i),
                             ),
-                        ],
-                      ),
-                    ),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
               ),
@@ -421,6 +448,53 @@ class _GlassTabButton extends StatelessWidget {
   }
 }
 
+class _EmptySessions extends StatelessWidget {
+  const _EmptySessions({required this.message, required this.icon});
+
+  final String message;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+        child: GlassSurface(
+          borderRadius: 24,
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 46,
+                height: 46,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.aquaTeal.withValues(alpha: 0.16),
+                  border: Border.all(
+                    color: AppColors.light.withValues(alpha: 0.85),
+                    width: 1,
+                  ),
+                ),
+                child: Icon(icon, color: AppColors.tealDeep, size: 23),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: AppColors.gray700,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _BookingCard extends StatelessWidget {
   const _BookingCard({required this.booking, required this.isPt});
 
@@ -434,212 +508,386 @@ class _BookingCard extends StatelessWidget {
     final ptName = pt?.name ?? l10n.commonPersonalTrainer;
     final client = booking.client;
     final clientName = client?.name ?? l10n.roleClient;
+    final counterpartName = isPt ? clientName : ptName;
     final counterpartLabel = isPt
         ? l10n.sessionClientPrefix(clientName)
         : l10n.sessionPtPrefix(ptName);
     final subtitle = isPt
         ? (client?.email.trim() ?? '')
         : (pt?.headline.trim() ?? '');
+    final initial = counterpartName.trim().isEmpty
+        ? '?'
+        : counterpartName.trim().substring(0, 1).toUpperCase();
+    final dateLabel = DateFormat('EEE dd/MM/yyyy').format(booking.startAt);
+    final timeLabel =
+        '${DateFormat('HH:mm').format(booking.startAt)} - '
+        '${DateFormat('HH:mm').format(booking.endAt)}';
+    final showDetails =
+        booking.status == BookingStatus.confirmed ||
+        booking.status == BookingStatus.inProgress;
+    final showCompletedActions =
+        !isPt && booking.status == BookingStatus.completed;
+    final showCancelledAction =
+        !isPt &&
+        (booking.status == BookingStatus.cancelledByClient ||
+            booking.status == BookingStatus.cancelledByPt);
 
-    return Column(
-      children: [
-        const Divider(),
-        Container(
-          padding: const EdgeInsets.all(8.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        counterpartLabel,
-                        style: TextStyle(
-                          color: AppColors.aquaTeal,
-                          fontSize: AppSizes.small,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      if (subtitle.isNotEmpty) Text(subtitle),
-                    ],
-                  ),
-                  const Spacer(),
-                  StatusChip(
-                    label: booking.status.label(l10n),
-                    color: booking.status.color,
-                  ),
-                ],
+    final actions = <Widget>[
+      if (showCompletedActions)
+        _GlassActionButton(
+          label: l10n.sessionRebook,
+          icon: Icons.replay_rounded,
+          onTap: () {},
+        ),
+      if (showCompletedActions && booking.id != null)
+        _GlassActionButton(
+          label: l10n.sessionReview,
+          icon: Icons.rate_review_outlined,
+          primary: true,
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => ReviewPage(
+                bookingId: booking.id!,
+                ptId: booking.pt?.id ?? '',
+                ptName: ptName,
               ),
-              Row(
-                children: [
-                  Container(
-                    margin: const EdgeInsets.symmetric(vertical: 15),
-                    padding: const EdgeInsets.symmetric(
-                      vertical: 4,
-                      horizontal: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(Icons.alarm, color: AppColors.aquaTeal),
-                        Text(
-                          '${DateFormat('EEE dd/MM/yyyy').format(booking.startAt)}  '
-                          '${DateFormat('HH:mm').format(booking.startAt)} - '
-                          '${DateFormat('HH:mm').format(booking.endAt)}',
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  if (!isPt && booking.status == BookingStatus.completed)
-                    Container(
-                      height: 35,
-                      width: 150,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppColors.aquaTeal),
-                      ),
-                      child: Center(
-                        child: Text(
-                          l10n.sessionRebook,
-                          style: TextStyle(
-                            fontSize: AppSizes.small,
-                            fontWeight: FontWeight.w400,
-                          ),
-                        ),
-                      ),
-                    ),
-                  if (!isPt &&
-                      booking.status == BookingStatus.completed &&
-                      booking.id != null)
-                    GestureDetector(
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => ReviewPage(
-                            bookingId: booking.id!,
-                            ptId: booking.pt?.id ?? '',
-                            ptName: ptName,
-                          ),
-                        ),
-                      ),
-                      child: Container(
-                        height: 35,
-                        width: 150,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: AppColors.aquaTeal),
-                        ),
-                        child: Center(
-                          child: Text(
-                            l10n.sessionReview,
-                            style: TextStyle(
-                              fontSize: AppSizes.small,
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  if (booking.status == BookingStatus.confirmed ||
-                      booking.status == BookingStatus.inProgress)
-                    GestureDetector(
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) =>
-                              YourSessionPage(booking: booking),
-                        ),
-                      ),
-                      child: Container(
-                        height: 35,
-                        width: 200,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: AppColors.aquaTeal),
-                        ),
-                        child: Center(
-                          child: Text(
-                            l10n.sessionDetails,
-                            style: TextStyle(
-                              fontSize: AppSizes.small,
-                              fontWeight: FontWeight.w500,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  if (booking.status == BookingStatus.confirmed ||
-                      booking.status == BookingStatus.inProgress)
-                    IconButton(
-                      onPressed: () {
-                        if (booking.id != null) {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  CancelAppoint(bookingId: booking.id!),
-                            ),
-                          );
-                        }
-                      },
-                      icon: Icon(Icons.cancel, color: AppColors.aquaTeal),
-                    ),
-                  if (!isPt &&
-                      (booking.status == BookingStatus.cancelledByClient ||
-                          booking.status == BookingStatus.cancelledByPt))
-                    GestureDetector(
-                      onTap: () {
-                        if (booking.id != null) {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => ReviewPage(
-                                bookingId: booking.id!,
-                                ptId: booking.pt?.id ?? '',
-                                ptName: ptName,
-                              ),
-                            ),
-                          );
-                        }
-                      },
-                      child: Container(
-                        height: 35,
-                        width: 300,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: AppColors.aquaTeal,
-                            width: 2,
-                          ),
-                        ),
-                        child: Center(
-                          child: Text(
-                            l10n.sessionAddReview,
-                            style: TextStyle(
-                              fontSize: AppSizes.small,
-                              fontWeight: FontWeight.w400,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ],
+            ),
           ),
         ),
+      if (showDetails)
+        _GlassActionButton(
+          label: l10n.sessionDetails,
+          icon: Icons.event_note_rounded,
+          primary: true,
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => YourSessionPage(booking: booking),
+            ),
+          ),
+        ),
+      if (showDetails)
+        _GlassCancelButton(
+          tooltip: l10n.cancelTitle,
+          onTap: () {
+            if (booking.id != null) {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => CancelAppoint(bookingId: booking.id!),
+                ),
+              );
+            }
+          },
+        ),
+      if (showCancelledAction)
+        _GlassActionButton(
+          label: l10n.sessionAddReview,
+          icon: Icons.rate_review_outlined,
+          primary: true,
+          onTap: () {
+            if (booking.id != null) {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => ReviewPage(
+                    bookingId: booking.id!,
+                    ptId: booking.pt?.id ?? '',
+                    ptName: ptName,
+                  ),
+                ),
+              );
+            }
+          },
+        ),
+    ];
+
+    final avatar = Container(
+      width: 42,
+      height: 42,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: AppGradients.brand,
+        border: Border.all(
+          color: AppColors.light.withValues(alpha: 0.85),
+          width: 1.4,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.aquaTeal.withValues(alpha: 0.26),
+            blurRadius: 10,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Text(
+        initial,
+        style: const TextStyle(
+          color: AppColors.light,
+          fontSize: 16,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
+    final identity = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          counterpartLabel,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            color: AppColors.tealDeep,
+            fontSize: 14,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        if (subtitle.isNotEmpty) ...[
+          const SizedBox(height: 2),
+          Text(
+            subtitle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: AppColors.gray600,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
       ],
+    );
+    final statusChip = StatusChip(
+      label: booking.status.label(l10n),
+      color: booking.status.color,
+    );
+
+    return GlassSurface(
+      borderRadius: 24,
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          LayoutBuilder(
+            builder: (context, constraints) {
+              if (constraints.maxWidth < 300) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        avatar,
+                        const SizedBox(width: 10),
+                        Expanded(child: identity),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: statusChip,
+                    ),
+                  ],
+                );
+              }
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  avatar,
+                  const SizedBox(width: 10),
+                  Expanded(child: identity),
+                  const SizedBox(width: 8),
+                  statusChip,
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(14),
+              color: AppColors.aquaTeal.withValues(alpha: 0.10),
+              border: Border.all(
+                color: AppColors.aquaTeal.withValues(alpha: 0.20),
+              ),
+            ),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.alarm_rounded,
+                  size: 16,
+                  color: AppColors.tealDeep,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    '$dateLabel  $timeLabel',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.gray800,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (actions.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerRight,
+              child: Wrap(
+                alignment: WrapAlignment.end,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 8,
+                children: actions,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _GlassActionButton extends StatelessWidget {
+  const _GlassActionButton({
+    required this.label,
+    required this.onTap,
+    this.icon,
+    this.primary = false,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+  final IconData? icon;
+  final bool primary;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(16);
+    final foreground = primary ? AppColors.light : AppColors.tealDeep;
+    final decoration = primary
+        ? BoxDecoration(
+            borderRadius: radius,
+            gradient: AppGradients.brand,
+            border: Border.all(
+              color: AppColors.light.withValues(alpha: 0.55),
+              width: 1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.aquaTeal.withValues(alpha: 0.32),
+                blurRadius: 12,
+                offset: const Offset(0, 5),
+              ),
+            ],
+          )
+        : BoxDecoration(
+            borderRadius: radius,
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                AppColors.light.withValues(alpha: 0.72),
+                AppColors.light.withValues(alpha: 0.40),
+              ],
+            ),
+            border: Border.all(
+              color: AppColors.light.withValues(alpha: 0.82),
+              width: 1.1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.aquaTeal.withValues(alpha: 0.10),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          );
+
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: Material(
+        color: Colors.transparent,
+        child: Ink(
+          decoration: decoration,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: radius,
+            splashColor: primary
+                ? AppColors.light.withValues(alpha: 0.22)
+                : AppColors.aquaTeal.withValues(alpha: 0.12),
+            highlightColor: primary
+                ? AppColors.light.withValues(alpha: 0.10)
+                : AppColors.aquaTeal.withValues(alpha: 0.06),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (icon != null) ...[
+                    Icon(icon, size: 16, color: foreground),
+                    const SizedBox(width: 6),
+                  ],
+                  Text(
+                    label,
+                    maxLines: 1,
+                    style: TextStyle(
+                      color: foreground,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GlassCancelButton extends StatelessWidget {
+  const _GlassCancelButton({required this.tooltip, required this.onTap});
+
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: Material(
+        color: Colors.transparent,
+        child: Ink(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: AppColors.red.withValues(alpha: 0.14),
+            border: Border.all(
+              color: AppColors.red.withValues(alpha: 0.30),
+              width: 1,
+            ),
+          ),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onTap,
+            child: const Icon(Icons.cancel, size: 20, color: AppColors.red),
+          ),
+        ),
+      ),
     );
   }
 }

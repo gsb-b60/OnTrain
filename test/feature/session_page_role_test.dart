@@ -346,4 +346,45 @@ void main() {
     expect(find.text('No completed sessions yet'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('glass session cards fit a narrow phone with every action', (
+    tester,
+  ) async {
+    final repository = _FakeBookingRepository(
+      clientBookings: [
+        _booking(status: BookingStatus.confirmed),
+        _booking(
+          id: 'completed-1',
+          status: BookingStatus.completed,
+          startAt: DateTime.now().subtract(const Duration(days: 1)),
+        ),
+        _booking(
+          id: 'cancelled-1',
+          status: BookingStatus.cancelledByClient,
+          startAt: DateTime.now().subtract(const Duration(days: 2)),
+        ),
+      ],
+    );
+    await _pumpSessionPage(
+      tester,
+      repository: repository,
+      user: _user(UserRole.client),
+      surfaceSize: const Size(320, 1000),
+    );
+
+    expect(find.text('Details'), findsOneWidget);
+    expect(find.byIcon(Icons.cancel), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.byKey(const ValueKey('session-tab-0')));
+    await tester.pumpAndSettle();
+    expect(find.text('ReBook'), findsOneWidget);
+    expect(find.text('Review'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.byKey(const ValueKey('session-tab-2')));
+    await tester.pumpAndSettle();
+    expect(find.text('Add Review'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
