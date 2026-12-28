@@ -68,8 +68,9 @@ Future<AuthController> _pumpProfilePage(
   WidgetTester tester,
   UserData user, {
   _FakeAuthrepo? repo,
+  Size surfaceSize = const Size(430, 932),
 }) async {
-  await tester.binding.setSurfaceSize(const Size(430, 932));
+  await tester.binding.setSurfaceSize(surfaceSize);
   addTearDown(() => tester.binding.setSurfaceSize(null));
 
   final authRepo = repo ?? _FakeAuthrepo(user);
@@ -117,6 +118,24 @@ void main() {
     expect(find.text('OnTrain user'), findsOneWidget);
     expect(find.text('Phone not set'), findsOneWidget);
     expect(find.text('hung.nguyen@ontrain.vn'), findsOneWidget);
+  });
+
+  testWidgets('glass profile layout fits a narrow phone without overflow', (
+    tester,
+  ) async {
+    await _pumpProfilePage(tester, _user(), surfaceSize: const Size(320, 640));
+
+    expect(find.text('Nguyễn Văn Hưng'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.dragUntilVisible(
+      find.text('Log Out'),
+      find.byType(SingleChildScrollView),
+      const Offset(0, -120),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Log Out'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('editing and saving updates the cached user and profile page', (
