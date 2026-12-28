@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:ontrain/L10n/l10n.dart';
+import 'package:ontrain/UI/glass_bottom_nav.dart';
 import 'package:ontrain/controller/authControlller.dart';
 import 'package:ontrain/controller/notificationController.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
@@ -54,31 +55,41 @@ class _HomePageState extends State<HomePage> {
     ];
 
     return Scaffold(
+      backgroundColor: AppColors.greyAqua,
+      extendBody: true,
       bottomNavigationBar: Consumer<NotificationController>(
         builder: (context, notificationController, child) {
-          return NavigationBar(
+          return GlassBottomNav(
             selectedIndex: currentPageIndex,
             onDestinationSelected: (int index) {
               setState(() {
                 currentPageIndex = index;
               });
             },
-            indicatorColor: AppColors.aquaTeal,
             destinations: [
               NavigationDestination(
-                selectedIcon: const Icon(Icons.home),
-                icon: const Icon(Icons.home_outlined),
+                selectedIcon: const Icon(
+                  Icons.home_rounded,
+                  color: AppColors.tealDeep,
+                ),
+                icon: const Icon(Icons.home_outlined, color: AppColors.gray600),
                 label: l10n.navHome,
               ),
               NavigationDestination(
-                selectedIcon: const Icon(Icons.person_search),
-                icon: const Icon(Icons.person_search_outlined),
+                selectedIcon: const Icon(
+                  Icons.person_search,
+                  color: AppColors.tealDeep,
+                ),
+                icon: const Icon(
+                  Icons.person_search_outlined,
+                  color: AppColors.gray600,
+                ),
                 label: l10n.navFindPt,
               ),
               NavigationDestination(
                 selectedIcon: Badge(
                   isLabelVisible: false, // we handle visibility manually
-                  child: Icon(Icons.calendar_month),
+                  child: Icon(Icons.calendar_month, color: AppColors.tealDeep),
                 ),
                 icon: Badge(
                   label: Text(
@@ -87,13 +98,22 @@ class _HomePageState extends State<HomePage> {
                         : notificationController.unreadCount.toString(),
                   ),
                   isLabelVisible: notificationController.unreadCount > 0,
-                  child: const Icon(Icons.calendar_month_outlined),
+                  child: const Icon(
+                    Icons.calendar_month_outlined,
+                    color: AppColors.gray600,
+                  ),
                 ),
                 label: l10n.navSessions,
               ),
               NavigationDestination(
-                selectedIcon: const Icon(Icons.person),
-                icon: const Icon(Icons.person_outline),
+                selectedIcon: const Icon(
+                  Icons.person,
+                  color: AppColors.tealDeep,
+                ),
+                icon: const Icon(
+                  Icons.person_outline,
+                  color: AppColors.gray600,
+                ),
                 label: l10n.navProfile,
               ),
             ],

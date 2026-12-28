@@ -95,7 +95,12 @@ class ProfilePage extends StatelessWidget {
               builder: (context, constraints) {
                 final horizontal = constraints.maxWidth >= 720 ? 32.0 : 20.0;
                 return SingleChildScrollView(
-                  padding: EdgeInsets.fromLTRB(horizontal, 12, horizontal, 32),
+                  padding: EdgeInsets.fromLTRB(
+                    horizontal,
+                    12,
+                    horizontal,
+                    MediaQuery.paddingOf(context).bottom + 32,
+                  ),
                   child: Center(
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 640),

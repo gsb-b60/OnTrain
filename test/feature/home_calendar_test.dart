@@ -191,8 +191,9 @@ Future<({AuthController auth, Bookingcontroller bookings})> _pumpHomeTab(
   Authrepo? authRepo,
   bool loadUser = true,
   bool settle = true,
+  Size surfaceSize = const Size(800, 1400),
 }) async {
-  await tester.binding.setSurfaceSize(const Size(800, 1400));
+  await tester.binding.setSurfaceSize(surfaceSize);
   addTearDown(() => tester.binding.setSurfaceSize(null));
 
   final client = MockSupabaseClient();
@@ -423,5 +424,62 @@ void main() {
     expect(repository.clientFetchIds, ['client-1']);
     expect(find.text('Could not load sessions'), findsOneWidget);
     expect(find.text('PT. Trainer Name'), findsNothing);
+  });
+
+  testWidgets('glass home layout fits a narrow phone without overflowing', (
+    tester,
+  ) async {
+    final repository = _FakeBookingRepository();
+
+    await _pumpHomeTab(
+      tester,
+      repository: repository,
+      surfaceSize: const Size(320, 640),
+    );
+
+    expect(find.text('Favorite'), findsOneWidget);
+    expect(find.text('Specialties'), findsOneWidget);
+    expect(find.byIcon(Icons.notifications_outlined), findsOneWidget);
+    expect(find.text('No sessions on this day'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('home categories wrap on phones and sit in one row when wide', (
+    tester,
+  ) async {
+    final repository = _FakeBookingRepository();
+
+    await _pumpHomeTab(
+      tester,
+      repository: repository,
+      surfaceSize: const Size(360, 640),
+    );
+
+    final narrowTiles = find.byType(CateBtn);
+    expect(narrowTiles, findsNWidgets(5));
+    final narrowRects = [
+      for (var i = 0; i < 5; i++) tester.getRect(narrowTiles.at(i)),
+    ];
+    // Three tiles on the first row, two centered on the second row.
+    expect(narrowRects[0].top, narrowRects[2].top);
+    expect(narrowRects[3].top, greaterThan(narrowRects[0].top));
+    expect(narrowRects[3].top, narrowRects[4].top);
+    expect(narrowRects[3].left, greaterThan(narrowRects[0].left));
+    expect(narrowRects[3].right, lessThan(narrowRects[2].right));
+    expect(tester.takeException(), isNull);
+
+    await _pumpHomeTab(
+      tester,
+      repository: repository,
+      surfaceSize: const Size(800, 932),
+    );
+
+    final wideTiles = find.byType(CateBtn);
+    expect(wideTiles, findsNWidgets(5));
+    final firstTop = tester.getTopLeft(wideTiles.first).dy;
+    for (var i = 0; i < 5; i++) {
+      expect(tester.getTopLeft(wideTiles.at(i)).dy, firstTop);
+    }
+    expect(tester.takeException(), isNull);
   });
 }

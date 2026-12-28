@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 class AppColors {
   static const Color aquaTeal = Color(0xFF50C9C3);
+  static const Color tealDeep = Color(0xFF1F7A76);
   static const Color mintLight = Color(0xFF96DEDA);
   static const Color light = Colors.white;
   static const Color black = Colors.black;
@@ -37,10 +38,7 @@ class AppGradients {
   static const LinearGradient focus = LinearGradient(
     begin: Alignment.centerLeft,
     end: Alignment.centerRight,
-    colors: [
-      AppColors.aquaTeal,
-      Color(0xFF6FD6D1),
-    ],
+    colors: [AppColors.aquaTeal, Color(0xFF6FD6D1)],
   );
   static const LinearGradient darkBlend = LinearGradient(
     begin: Alignment.topLeft,

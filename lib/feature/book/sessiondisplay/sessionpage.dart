@@ -146,7 +146,12 @@ class _SessionPageState extends State<SessionPage> {
                         ),
                       )
                     : ListView.builder(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        padding: EdgeInsets.fromLTRB(
+                          20,
+                          0,
+                          20,
+                          MediaQuery.paddingOf(context).bottom + 20,
+                        ),
                         itemCount: lists[pageIndex].length,
                         itemBuilder: (context, index) {
                           final booking = lists[pageIndex][index];
