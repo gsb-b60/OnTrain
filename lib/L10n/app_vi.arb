@@ -51,6 +51,9 @@
   "signInSignUpLink": "Đăng ký",
   "signInSuccess": "Đăng nhập thành công!",
   "signInFailed": "Đăng nhập thất bại",
+  "signInOrWith": "hoặc đăng nhập bằng",
+  "signInWithGoogle": "Tiếp tục với Google",
+  "signInGoogleFailed": "Không thể mở đăng nhập Google",
 
   "signUpTitle": "Đăng ký",
   "signUpNameLabel": "Nhập tên của bạn",
@@ -65,6 +68,8 @@
   "signUpMissingInfo": "Hãy điền đầy đủ thông tin và chọn loại tài khoản",
   "signUpSuccess": "Đăng ký thành công!",
   "signUpFailed": "Đăng ký thất bại: {error}",
+  "signUpWithGoogle": "Đăng ký với Google",
+  "signUpGoogleFailed": "Không thể mở đăng ký Google",
 
   "ptListTitle": "Huấn luyện viên cá nhân",
   "ptListSearchHint": "Tìm kiếm...",
@@ -213,6 +218,11 @@
   "profileSave": "Lưu thay đổi",
   "profileSaved": "Đã cập nhật hồ sơ",
   "profileNameRequired": "Vui lòng nhập họ và tên",
+  "profileGenderLabel": "Giới tính",
+  "profileGenderUnset": "Chưa chọn",
+  "profileChangeAvatar": "Đổi ảnh đại diện",
+  "avatarUploaded": "Đã cập nhật ảnh đại diện",
+  "avatarUploadFailed": "Không thể cập nhật ảnh đại diện",
 
   "specialtiesTitle": "Chuyên môn",
   "specialtiesSearchHint": "Tìm kiếm chuyên môn...",

@@ -157,6 +157,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get signInFailed => 'Đăng nhập thất bại';
 
   @override
+  String get signInOrWith => 'hoặc đăng nhập bằng';
+
+  @override
+  String get signInWithGoogle => 'Tiếp tục với Google';
+
+  @override
+  String get signInGoogleFailed => 'Không thể mở đăng nhập Google';
+
+  @override
   String get signUpTitle => 'Đăng ký';
 
   @override
@@ -197,6 +206,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String signUpFailed(String error) {
     return 'Đăng ký thất bại: $error';
   }
+
+  @override
+  String get signUpWithGoogle => 'Đăng ký với Google';
+
+  @override
+  String get signUpGoogleFailed => 'Không thể mở đăng ký Google';
 
   @override
   String get ptListTitle => 'Huấn luyện viên cá nhân';
@@ -654,6 +669,21 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get profileNameRequired => 'Vui lòng nhập họ và tên';
+
+  @override
+  String get profileGenderLabel => 'Giới tính';
+
+  @override
+  String get profileGenderUnset => 'Chưa chọn';
+
+  @override
+  String get profileChangeAvatar => 'Đổi ảnh đại diện';
+
+  @override
+  String get avatarUploaded => 'Đã cập nhật ảnh đại diện';
+
+  @override
+  String get avatarUploadFailed => 'Không thể cập nhật ảnh đại diện';
 
   @override
   String get specialtiesTitle => 'Chuyên môn';

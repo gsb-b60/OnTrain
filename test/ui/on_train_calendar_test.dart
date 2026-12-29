@@ -62,7 +62,8 @@ void main() {
         AppColors.aquaTeal,
       ),
     );
-    expect(calendar.headerStyle.titleTextStyle.color, AppColors.aquaTeal);
+    expect(calendar.headerStyle.titleTextStyle.color, AppColors.tealDeep);
+    expect(calendar.calendarStyle.weekendTextStyle.color, AppColors.tealDeep);
   });
 
   testWidgets('forwards the event loader and selected-day predicate', (

@@ -75,6 +75,9 @@
   "signInSignUpLink": "Sign Up",
   "signInSuccess": "Signed in successfully!",
   "signInFailed": "Sign in failed",
+  "signInOrWith": "or sign in with",
+  "signInWithGoogle": "Continue with Google",
+  "signInGoogleFailed": "Could not open Google sign-in",
 
   "signUpTitle": "Sign up",
   "signUpNameLabel": "Enter your name",
@@ -97,6 +100,8 @@
       }
     }
   },
+  "signUpWithGoogle": "Sign up with Google",
+  "signUpGoogleFailed": "Could not open Google sign-up",
 
   "ptListTitle": "Personal Trainer",
   "ptListSearchHint": "Seach ....",
@@ -415,6 +420,11 @@
   "profileSave": "Save Changes",
   "profileSaved": "Profile updated",
   "profileNameRequired": "Please enter your full name",
+  "profileGenderLabel": "Gender",
+  "profileGenderUnset": "Not set",
+  "profileChangeAvatar": "Change profile picture",
+  "avatarUploaded": "Profile picture updated",
+  "avatarUploadFailed": "Could not update profile picture",
 
   "specialtiesTitle": "Specialties",
   "specialtiesSearchHint": "Search specialties...",

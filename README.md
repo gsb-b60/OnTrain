@@ -150,6 +150,8 @@ flutter pub get
 flutter run --dart-define-from-file=.env
 ```
 
+> The checked-in VS Code workspace passes `--dart-define-from-file=.env` automatically, so running or debugging from VS Code needs no extra setup once `.env` exists.
+
 > A fresh Supabase project needs the initial schema from [`docs/live-schema.md`](docs/live-schema.md) applied manually; supporting SQL and notes live in [`docs/database/`](docs/database/README.md). Credentials are read at build time and no keys are stored in the repository.
 
 ---

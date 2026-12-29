@@ -106,7 +106,11 @@ void main() {
     );
   });
 
-  Future<void> pumpList(WidgetTester tester) async {
+  Future<void> pumpList(WidgetTester tester, {Size? surfaceSize}) async {
+    if (surfaceSize != null) {
+      await tester.binding.setSurfaceSize(surfaceSize);
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+    }
     await tester.pumpWidget(
       ChangeNotifierProvider<PTController>.value(
         value: controller,
@@ -166,5 +170,18 @@ void main() {
     expect(find.text('Mai'), findsOneWidget);
     expect(find.text('Ha'), findsOneWidget);
     expect(find.text('Hung'), findsOneWidget);
+  });
+
+  testWidgets('glass trainer list fits a narrow phone without overflowing', (
+    tester,
+  ) async {
+    await pumpList(tester, surfaceSize: const Size(320, 640));
+
+    expect(find.text('Personal Trainer'), findsOneWidget);
+    expect(find.byTooltip('Filters'), findsOneWidget);
+    expect(find.text('Mai'), findsOneWidget);
+    expect(find.text('Ha'), findsOneWidget);
+    expect(find.text('Hung'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

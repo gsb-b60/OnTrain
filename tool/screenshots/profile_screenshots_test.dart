@@ -51,11 +51,13 @@ class _FakeAuthrepo extends Authrepo {
     required String fullName,
     String? phone,
     DateTime? dateOfBirth,
+    String? gender,
   }) async {
     user = user.copyWith(
       fullName: fullName,
       phone: phone,
       dateOfBirth: dateOfBirth,
+      gender: gender,
     );
     return Result.success(user);
   }
@@ -68,6 +70,7 @@ UserData _user() {
     fullName: 'Nguyễn Văn Hưng',
     phone: '+84 912 345 678',
     dateOfBirth: DateTime(1995, 4, 12),
+    gender: 'male',
     role: UserRole.client,
     createdAt: DateTime(2026, 1, 1),
     updatedAt: DateTime(2026, 1, 1),
@@ -120,12 +123,6 @@ Future<void> _pump(WidgetTester tester, AuthController auth) async {
       ),
     ),
   );
-  await tester.runAsync(() async {
-    await precacheImage(
-      const AssetImage('assets/PXL_20251014_011048644~2.jpg'),
-      tester.element(find.byType(ProfilePage)),
-    );
-  });
   await tester.pumpAndSettle();
 }
 

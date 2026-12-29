@@ -149,8 +149,9 @@ Future<({AuthController auth, Bookingcontroller bookings})> _pumpSessionPage(
   UserData? user,
   Authrepo? authRepo,
   bool loadUser = true,
+  Size surfaceSize = const Size(800, 1400),
 }) async {
-  await tester.binding.setSurfaceSize(const Size(800, 1400));
+  await tester.binding.setSurfaceSize(surfaceSize);
   addTearDown(() => tester.binding.setSurfaceSize(null));
 
   final client = MockSupabaseClient();
@@ -248,13 +249,13 @@ void main() {
     expect(find.text('ReBook'), findsNothing);
     expect(find.text('Review'), findsNothing);
 
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Completed'));
+    await tester.tap(find.byKey(const ValueKey('session-tab-0')));
     await tester.pumpAndSettle();
     expect(find.text('Client: Client Name'), findsOneWidget);
     expect(find.text('ReBook'), findsNothing);
     expect(find.text('Review'), findsNothing);
 
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Cancelled'));
+    await tester.tap(find.byKey(const ValueKey('session-tab-2')));
     await tester.pumpAndSettle();
     expect(find.text('Add Review'), findsNothing);
   });
@@ -285,14 +286,14 @@ void main() {
     expect(repository.clientFetchIds, ['client-1']);
     expect(repository.ptFetchIds, isEmpty);
 
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Completed'));
+    await tester.tap(find.byKey(const ValueKey('session-tab-0')));
     await tester.pumpAndSettle();
     expect(find.text('PT. Trainer Name'), findsOneWidget);
     expect(find.text('Strength coach'), findsOneWidget);
     expect(find.text('ReBook'), findsOneWidget);
     expect(find.text('Review'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Cancelled'));
+    await tester.tap(find.byKey(const ValueKey('session-tab-2')));
     await tester.pumpAndSettle();
     expect(find.text('Add Review'), findsOneWidget);
   });
@@ -321,5 +322,69 @@ void main() {
     expect(repository.cancelCalls.single.cancelledBy, 'pt');
     expect(repository.ptFetchIds, ['pt-1', 'pt-1']);
     expect(repository.clientFetchIds, isEmpty);
+  });
+
+  testWidgets('glass tabs fit a narrow phone without overflowing', (
+    tester,
+  ) async {
+    final repository = _FakeBookingRepository();
+    await _pumpSessionPage(
+      tester,
+      repository: repository,
+      user: _user(UserRole.client),
+      surfaceSize: const Size(320, 640),
+    );
+
+    expect(find.byKey(const ValueKey('session-tab-0')), findsOneWidget);
+    expect(find.byKey(const ValueKey('session-tab-1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('session-tab-2')), findsOneWidget);
+    expect(find.text('No upcoming sessions'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.byKey(const ValueKey('session-tab-0')));
+    await tester.pumpAndSettle();
+    expect(find.text('No completed sessions yet'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('glass session cards fit a narrow phone with every action', (
+    tester,
+  ) async {
+    final repository = _FakeBookingRepository(
+      clientBookings: [
+        _booking(status: BookingStatus.confirmed),
+        _booking(
+          id: 'completed-1',
+          status: BookingStatus.completed,
+          startAt: DateTime.now().subtract(const Duration(days: 1)),
+        ),
+        _booking(
+          id: 'cancelled-1',
+          status: BookingStatus.cancelledByClient,
+          startAt: DateTime.now().subtract(const Duration(days: 2)),
+        ),
+      ],
+    );
+    await _pumpSessionPage(
+      tester,
+      repository: repository,
+      user: _user(UserRole.client),
+      surfaceSize: const Size(320, 1000),
+    );
+
+    expect(find.text('Details'), findsOneWidget);
+    expect(find.byIcon(Icons.cancel), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.byKey(const ValueKey('session-tab-0')));
+    await tester.pumpAndSettle();
+    expect(find.text('ReBook'), findsOneWidget);
+    expect(find.text('Review'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.byKey(const ValueKey('session-tab-2')));
+    await tester.pumpAndSettle();
+    expect(find.text('Add Review'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

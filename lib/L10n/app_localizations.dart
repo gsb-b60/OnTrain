@@ -374,6 +374,24 @@ abstract class AppLocalizations {
   /// **'Sign in failed'**
   String get signInFailed;
 
+  /// No description provided for @signInOrWith.
+  ///
+  /// In en, this message translates to:
+  /// **'or sign in with'**
+  String get signInOrWith;
+
+  /// No description provided for @signInWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get signInWithGoogle;
+
+  /// No description provided for @signInGoogleFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open Google sign-in'**
+  String get signInGoogleFailed;
+
   /// No description provided for @signUpTitle.
   ///
   /// In en, this message translates to:
@@ -451,6 +469,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign up failed: {error}'**
   String signUpFailed(String error);
+
+  /// No description provided for @signUpWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up with Google'**
+  String get signUpWithGoogle;
+
+  /// No description provided for @signUpGoogleFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open Google sign-up'**
+  String get signUpGoogleFailed;
 
   /// No description provided for @ptListTitle.
   ///
@@ -1273,6 +1303,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Please enter your full name'**
   String get profileNameRequired;
+
+  /// No description provided for @profileGenderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Gender'**
+  String get profileGenderLabel;
+
+  /// No description provided for @profileGenderUnset.
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get profileGenderUnset;
+
+  /// No description provided for @profileChangeAvatar.
+  ///
+  /// In en, this message translates to:
+  /// **'Change profile picture'**
+  String get profileChangeAvatar;
+
+  /// No description provided for @avatarUploaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile picture updated'**
+  String get avatarUploaded;
+
+  /// No description provided for @avatarUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update profile picture'**
+  String get avatarUploadFailed;
 
   /// No description provided for @specialtiesTitle.
   ///

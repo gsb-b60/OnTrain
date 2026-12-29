@@ -6,6 +6,7 @@ import 'package:ontrain/UI/statusChip.dart';
 import 'package:ontrain/controller/bookingController.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
 import 'package:ontrain/core/constrants/app_size.dart';
+import 'package:ontrain/core/responsive.dart';
 import 'package:ontrain/data/object/dispute.dart';
 import 'package:ontrain/model/stateEnum.dart';
 import 'package:provider/provider.dart';
@@ -46,71 +47,75 @@ class _DisputePageState extends State<DisputePage> {
         backgroundColor: AppColors.aquaTeal,
         foregroundColor: AppColors.light,
       ),
-      body: Consumer<Bookingcontroller>(
-        builder: (context, controller, child) {
-          if (controller.state == ViewState.loading ||
-              _disputesFuture == null) {
-            return const Center(child: CircularProgressIndicator());
-          }
+      body: ResponsiveContent(
+        maxWidth: AppLayout.detailMaxWidth,
+        fillHeight: true,
+        child: Consumer<Bookingcontroller>(
+          builder: (context, controller, child) {
+            if (controller.state == ViewState.loading ||
+                _disputesFuture == null) {
+              return const Center(child: CircularProgressIndicator());
+            }
 
-          if (controller.state == ViewState.error) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    controller.error ?? l10n.disputesError,
-                    style: TextStyle(color: AppColors.red),
-                  ),
-                  const SizedBox(height: 16),
-                  ElevatedButton(
-                    onPressed: _loadDisputes,
-                    child: Text(l10n.commonRetry),
-                  ),
-                ],
-              ),
-            );
-          }
-
-          return FutureBuilder<List<Dispute>>(
-            future: _disputesFuture,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Center(child: CircularProgressIndicator());
-              }
-
-              final disputes = snapshot.data ?? [];
-
-              if (disputes.isEmpty) {
-                return Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.gavel, size: 64, color: AppColors.gray500),
-                      const SizedBox(height: 16),
-                      Text(
-                        l10n.disputesEmpty,
-                        style: TextStyle(
-                          color: AppColors.gray700,
-                          fontSize: AppSizes.medium,
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              }
-
-              return ListView.builder(
-                padding: const EdgeInsets.all(16),
-                itemCount: disputes.length,
-                itemBuilder: (context, index) {
-                  final dispute = disputes[index];
-                  return _DisputeTile(dispute: dispute);
-                },
+            if (controller.state == ViewState.error) {
+              return Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      controller.error ?? l10n.disputesError,
+                      style: TextStyle(color: AppColors.red),
+                    ),
+                    const SizedBox(height: 16),
+                    ElevatedButton(
+                      onPressed: _loadDisputes,
+                      child: Text(l10n.commonRetry),
+                    ),
+                  ],
+                ),
               );
-            },
-          );
-        },
+            }
+
+            return FutureBuilder<List<Dispute>>(
+              future: _disputesFuture,
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+
+                final disputes = snapshot.data ?? [];
+
+                if (disputes.isEmpty) {
+                  return Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.gavel, size: 64, color: AppColors.gray500),
+                        const SizedBox(height: 16),
+                        Text(
+                          l10n.disputesEmpty,
+                          style: TextStyle(
+                            color: AppColors.gray700,
+                            fontSize: AppSizes.medium,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+
+                return ListView.builder(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: disputes.length,
+                  itemBuilder: (context, index) {
+                    final dispute = disputes[index];
+                    return _DisputeTile(dispute: dispute);
+                  },
+                );
+              },
+            );
+          },
+        ),
       ),
     );
   }

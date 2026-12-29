@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 class AppColors {
   static const Color aquaTeal = Color(0xFF50C9C3);
+  static const Color tealDeep = Color(0xFF1F7A76);
   static const Color mintLight = Color(0xFF96DEDA);
   static const Color light = Colors.white;
   static const Color black = Colors.black;
@@ -10,6 +11,12 @@ class AppColors {
   static const Color error = Colors.red;
   static const Color success = Colors.green;
   static const Color warning = Colors.orange;
+
+  // Default avatar palette (male / female).
+  static const Color avatarMaleBackground = Color(0xFFE3F2FD);
+  static const Color avatarMaleForeground = Color(0xFF1976D2);
+  static const Color avatarFemaleBackground = Color(0xFFFCE4EC);
+  static const Color avatarFemaleForeground = Color(0xFFD81B60);
 
   // Tailwind Gray Palette
   static const Color gray100 = Color(0xFFF3F4F6);
@@ -37,10 +44,7 @@ class AppGradients {
   static const LinearGradient focus = LinearGradient(
     begin: Alignment.centerLeft,
     end: Alignment.centerRight,
-    colors: [
-      AppColors.aquaTeal,
-      Color(0xFF6FD6D1),
-    ],
+    colors: [AppColors.aquaTeal, Color(0xFF6FD6D1)],
   );
   static const LinearGradient darkBlend = LinearGradient(
     begin: Alignment.topLeft,

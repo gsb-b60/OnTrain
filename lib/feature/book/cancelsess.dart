@@ -4,6 +4,7 @@ import 'package:ontrain/L10n/l10n.dart';
 import 'package:ontrain/controller/bookingController.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
 import 'package:ontrain/core/constrants/app_size.dart';
+import 'package:ontrain/core/responsive.dart';
 import 'package:ontrain/data/enum/cancelReason.dart';
 import 'package:provider/provider.dart';
 
@@ -85,132 +86,136 @@ class _CancelAppointState extends State<CancelAppoint> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(color: AppColors.aquaTeal),
-              width: double.infinity,
-              height: 75,
-              child: Stack(
-                children: [
-                  Center(
-                    child: Text(
-                      l10n.cancelTitle,
-                      style: TextStyle(
-                        color: AppColors.light,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                      ),
-                    ),
-                  ),
-                  Positioned.fill(
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: IconButton(
-                        onPressed: () => Navigator.pop(context),
-                        tooltip: l10n.commonBack,
-                        icon: const Icon(
-                          Icons.arrow_back_ios,
+      body: ResponsiveContent(
+        maxWidth: 640,
+        fillHeight: true,
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(color: AppColors.aquaTeal),
+                width: double.infinity,
+                height: 75,
+                child: Stack(
+                  children: [
+                    Center(
+                      child: Text(
+                        l10n.cancelTitle,
+                        style: TextStyle(
                           color: AppColors.light,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
                         ),
                       ),
                     ),
-                  ),
-                ],
+                    Positioned.fill(
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: IconButton(
+                          onPressed: () => Navigator.pop(context),
+                          tooltip: l10n.commonBack,
+                          icon: const Icon(
+                            Icons.arrow_back_ios,
+                            color: AppColors.light,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(
-                children: [
-                  const SizedBox(height: 16),
-                  Text(
-                    l10n.cancelPrompt,
-                    style: TextStyle(
-                      fontSize: AppSizes.medium,
-                      fontWeight: FontWeight.w500,
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Column(
+                  children: [
+                    const SizedBox(height: 16),
+                    Text(
+                      l10n.cancelPrompt,
+                      style: TextStyle(
+                        fontSize: AppSizes.medium,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      textAlign: TextAlign.center,
                     ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 24),
-                  _ReasonSelector(
-                    selectedReason: _selectedReason,
-                    onChanged: (reason) =>
-                        setState(() => _selectedReason = reason),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    l10n.cancelOkSoon,
-                    style: TextStyle(color: AppColors.aquaTeal),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 16),
-                  Container(
-                    decoration: BoxDecoration(
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.08),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
+                    const SizedBox(height: 24),
+                    _ReasonSelector(
+                      selectedReason: _selectedReason,
+                      onChanged: (reason) =>
+                          setState(() => _selectedReason = reason),
                     ),
-                    child: TextField(
-                      controller: _customReasonController,
-                      maxLines: 5,
-                      decoration: InputDecoration(
-                        hintText: l10n.cancelCustomHint,
-                        filled: true,
-                        fillColor: AppColors.greyAqua,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: BorderSide.none,
+                    const SizedBox(height: 16),
+                    Text(
+                      l10n.cancelOkSoon,
+                      style: TextStyle(color: AppColors.aquaTeal),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
+                    Container(
+                      decoration: BoxDecoration(
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.08),
+                            blurRadius: 12,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: TextField(
+                        controller: _customReasonController,
+                        maxLines: 5,
+                        decoration: InputDecoration(
+                          hintText: l10n.cancelCustomHint,
+                          filled: true,
+                          fillColor: AppColors.greyAqua,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: BorderSide.none,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 24),
-                  _FeePreviewCard(),
-                  const SizedBox(height: 24),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: _isSubmitting ? null : _handleCancel,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.aquaTeal,
-                        padding: const EdgeInsets.symmetric(vertical: 15),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
+                    const SizedBox(height: 24),
+                    _FeePreviewCard(),
+                    const SizedBox(height: 24),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: _isSubmitting ? null : _handleCancel,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.aquaTeal,
+                          padding: const EdgeInsets.symmetric(vertical: 15),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
                         ),
-                      ),
-                      child: _isSubmitting
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                valueColor: AlwaysStoppedAnimation(
-                                  AppColors.light,
+                        child: _isSubmitting
+                            ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  valueColor: AlwaysStoppedAnimation(
+                                    AppColors.light,
+                                  ),
+                                ),
+                              )
+                            : Text(
+                                l10n.cancelSubmit,
+                                style: TextStyle(
+                                  color: AppColors.light,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 16,
                                 ),
                               ),
-                            )
-                          : Text(
-                              l10n.cancelSubmit,
-                              style: TextStyle(
-                                color: AppColors.light,
-                                fontWeight: FontWeight.w500,
-                                fontSize: 16,
-                              ),
-                            ),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 20),
-                ],
+                    const SizedBox(height: 20),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

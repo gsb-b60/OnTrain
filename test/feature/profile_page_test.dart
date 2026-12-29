@@ -17,6 +17,8 @@ UserData _user({
   String fullName = 'Nguyễn Văn Hưng',
   String? phone = '+84 912 345 678',
   DateTime? dateOfBirth,
+  String? gender,
+  String? avatarUrl,
 }) {
   return UserData(
     id: 'client-1',
@@ -24,6 +26,8 @@ UserData _user({
     fullName: fullName,
     phone: phone,
     dateOfBirth: dateOfBirth ?? DateTime(1995, 4, 12),
+    gender: gender,
+    avatarUrl: avatarUrl,
     role: UserRole.client,
     createdAt: DateTime(2026, 1, 1),
     updatedAt: DateTime(2026, 1, 1),
@@ -39,6 +43,7 @@ class _FakeAuthrepo extends Authrepo {
   String? lastFullName;
   String? lastPhone;
   DateTime? lastDateOfBirth;
+  String? lastGender;
 
   @override
   Future<Result<UserData>> getCurrentUser() async => Result.success(user);
@@ -49,16 +54,19 @@ class _FakeAuthrepo extends Authrepo {
     required String fullName,
     String? phone,
     DateTime? dateOfBirth,
+    String? gender,
   }) async {
     updateCalls++;
     lastFullName = fullName;
     lastPhone = phone;
     lastDateOfBirth = dateOfBirth;
+    lastGender = gender;
     if (updateResult != null) return updateResult!;
     user = user.copyWith(
       fullName: fullName,
       phone: phone,
       dateOfBirth: dateOfBirth,
+      gender: gender,
     );
     return Result.success(user);
   }
@@ -68,8 +76,9 @@ Future<AuthController> _pumpProfilePage(
   WidgetTester tester,
   UserData user, {
   _FakeAuthrepo? repo,
+  Size surfaceSize = const Size(430, 932),
 }) async {
-  await tester.binding.setSurfaceSize(const Size(430, 932));
+  await tester.binding.setSurfaceSize(surfaceSize);
   addTearDown(() => tester.binding.setSurfaceSize(null));
 
   final authRepo = repo ?? _FakeAuthrepo(user);
@@ -117,6 +126,24 @@ void main() {
     expect(find.text('OnTrain user'), findsOneWidget);
     expect(find.text('Phone not set'), findsOneWidget);
     expect(find.text('hung.nguyen@ontrain.vn'), findsOneWidget);
+  });
+
+  testWidgets('glass profile layout fits a narrow phone without overflow', (
+    tester,
+  ) async {
+    await _pumpProfilePage(tester, _user(), surfaceSize: const Size(320, 640));
+
+    expect(find.text('Nguyễn Văn Hưng'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.dragUntilVisible(
+      find.text('Log Out'),
+      find.byType(SingleChildScrollView),
+      const Offset(0, -120),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Log Out'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('editing and saving updates the cached user and profile page', (
@@ -211,6 +238,37 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repo.lastDateOfBirth, expected);
+  });
+
+  testWidgets('gender picker updates the default avatar and is saved', (
+    tester,
+  ) async {
+    final repo = _FakeAuthrepo(_user());
+    await _pumpProfilePage(tester, repo.user, repo: repo);
+    expect(find.byIcon(Icons.person_rounded), findsOneWidget);
+
+    await _openEditPage(tester);
+    await tester.tap(find.byKey(const Key('profile-gender-field')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Female').last);
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.woman_rounded), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('profile-save-button')));
+    await tester.pumpAndSettle();
+
+    expect(repo.lastGender, 'female');
+    expect(find.byType(ProfileUpdatePage), findsNothing);
+    expect(find.byIcon(Icons.woman_rounded), findsOneWidget);
+  });
+
+  testWidgets('profile avatar prefers the saved picture URL', (tester) async {
+    await _pumpProfilePage(
+      tester,
+      _user(gender: 'male', avatarUrl: 'https://example.com/avatar.jpg'),
+    );
+
+    expect(find.byType(Image), findsOneWidget);
   });
 
   testWidgets(

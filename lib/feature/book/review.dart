@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:ontrain/L10n/l10n.dart';
+import 'package:ontrain/UI/user_avatar.dart';
 import 'package:ontrain/controller/reviewController.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
 import 'package:ontrain/core/constrants/app_size.dart';
+import 'package:ontrain/core/responsive.dart';
 import 'package:provider/provider.dart';
 
 class ReviewPage extends StatefulWidget {
@@ -11,11 +13,15 @@ class ReviewPage extends StatefulWidget {
     required this.bookingId,
     required this.ptId,
     this.ptName = '',
+    this.ptAvatarUrl,
+    this.ptGender,
   });
 
   final String bookingId;
   final String ptId;
   final String ptName;
+  final String? ptAvatarUrl;
+  final String? ptGender;
 
   @override
   State<ReviewPage> createState() => _ReviewPageState();
@@ -133,80 +139,83 @@ class _ReviewPageState extends State<ReviewPage> {
             ),
           ),
           Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                children: [
-                  const SizedBox(height: 20),
-                  Text(
-                    l10n.reviewHeading,
-                    style: TextStyle(
-                      color: AppColors.aquaTeal,
-                      fontSize: AppSizes.medium,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  CircleAvatar(
-                    backgroundImage: const AssetImage(
-                      'assets/PXL_20251014_011048644~2.jpg',
-                    ),
-                    radius: 65,
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    ptName,
-                    style: TextStyle(
-                      color: AppColors.aquaTeal,
-                      fontSize: AppSizes.medium,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  Text('IFBBQ', style: TextStyle(color: AppColors.gray700)),
-                  const SizedBox(height: 24),
-                  _RatingSelector(
-                    selectedRating: _selectedRating,
-                    onChanged: (rating) =>
-                        setState(() => _selectedRating = rating),
-                  ),
-                  const SizedBox(height: 24),
-                  _CommentField(controller: _commentController),
-                  const SizedBox(height: 32),
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton(
-                      onPressed: _isSubmitting || _selectedRating == 0
-                          ? null
-                          : _submitReview,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.aquaTeal,
-                        padding: const EdgeInsets.symmetric(vertical: 15),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
+            child: ResponsiveContent(
+              maxWidth: 640,
+              fillHeight: true,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  children: [
+                    const SizedBox(height: 20),
+                    Text(
+                      l10n.reviewHeading,
+                      style: TextStyle(
+                        color: AppColors.aquaTeal,
+                        fontSize: AppSizes.medium,
+                        fontWeight: FontWeight.bold,
                       ),
-                      child: _isSubmitting
-                          ? const SizedBox(
-                              height: 20,
-                              width: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                valueColor: AlwaysStoppedAnimation(
-                                  AppColors.light,
+                    ),
+                    const SizedBox(height: 20),
+                    UserAvatar(
+                      avatarUrl: widget.ptAvatarUrl,
+                      gender: widget.ptGender,
+                      radius: 65,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      ptName,
+                      style: TextStyle(
+                        color: AppColors.aquaTeal,
+                        fontSize: AppSizes.medium,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text('IFBBQ', style: TextStyle(color: AppColors.gray700)),
+                    const SizedBox(height: 24),
+                    _RatingSelector(
+                      selectedRating: _selectedRating,
+                      onChanged: (rating) =>
+                          setState(() => _selectedRating = rating),
+                    ),
+                    const SizedBox(height: 24),
+                    _CommentField(controller: _commentController),
+                    const SizedBox(height: 32),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: _isSubmitting || _selectedRating == 0
+                            ? null
+                            : _submitReview,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.aquaTeal,
+                          padding: const EdgeInsets.symmetric(vertical: 15),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                        child: _isSubmitting
+                            ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  valueColor: AlwaysStoppedAnimation(
+                                    AppColors.light,
+                                  ),
+                                ),
+                              )
+                            : Text(
+                                l10n.reviewSubmit,
+                                style: TextStyle(
+                                  color: AppColors.light,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 16,
                                 ),
                               ),
-                            )
-                          : Text(
-                              l10n.reviewSubmit,
-                              style: TextStyle(
-                                color: AppColors.light,
-                                fontWeight: FontWeight.w500,
-                                fontSize: 16,
-                              ),
-                            ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
