@@ -5,6 +5,7 @@ import 'package:ontrain/UI/glass.dart';
 import 'package:ontrain/controller/ptController.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
 import 'package:ontrain/core/constrants/app_size.dart';
+import 'package:ontrain/core/responsive.dart';
 import 'package:ontrain/data/object/pt.dart';
 import 'package:ontrain/data/object/pt_filter.dart';
 import 'package:ontrain/feature/book/filterpage.dart';
@@ -76,222 +77,283 @@ class _PTListpageState extends State<PTListpage> {
         children: [
           const GlassBackdrop(),
           SafeArea(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 720),
-                child: SizedBox.expand(
-                  child: Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            SizedBox(
-                              height: 46,
-                              child: Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  if (widget.isSubPage)
-                                    Align(
-                                      alignment: Alignment.centerLeft,
-                                      child: GlassIconButton(
-                                        icon: Icons.arrow_back_ios_new_rounded,
-                                        tooltip: l10n.commonBack,
-                                        onTap: () {
-                                          Navigator.pop(context);
-                                        },
-                                      ),
-                                    ),
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 48,
-                                    ),
-                                    child: Text(
-                                      l10n.ptListTitle,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      textAlign: TextAlign.center,
-                                      style: const TextStyle(
-                                        color: AppColors.gray900,
-                                        fontSize: 21,
-                                        fontWeight: FontWeight.w800,
-                                        letterSpacing: 0.2,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: GlassSurface(
-                                    borderRadius: 20,
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                    ),
-                                    child: TextField(
-                                      onChanged: (value) => context
-                                          .read<PTController>()
-                                          .filterByName(value),
-                                      textInputAction: TextInputAction.search,
-                                      style: const TextStyle(
-                                        color: AppColors.gray900,
-                                        fontSize: 14.5,
-                                      ),
-                                      decoration: InputDecoration(
-                                        border: InputBorder.none,
-                                        isDense: true,
-                                        contentPadding:
-                                            const EdgeInsets.symmetric(
-                                              vertical: 14,
-                                            ),
-                                        prefixIcon: const Icon(
-                                          Icons.search_rounded,
-                                          color: AppColors.tealDeep,
-                                          size: 20,
-                                        ),
-                                        prefixIconConstraints:
-                                            const BoxConstraints(
-                                              minWidth: 28,
-                                              minHeight: 20,
-                                            ),
-                                        hintText: l10n.ptListSearchHint,
-                                        hintStyle: const TextStyle(
-                                          color: AppColors.gray500,
-                                          fontSize: 14,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final wide = AppLayout.isWide(constraints);
+                return Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: wide ? AppLayout.contentMaxWidth : 720,
+                    ),
+                    child: SizedBox.expand(
+                      child: LayoutBuilder(
+                        builder: (context, inner) {
+                          final horizontal = AppLayout.horizontalPadding(
+                            inner.maxWidth,
+                          );
+                          return Column(
+                            children: [
+                              Padding(
+                                padding: EdgeInsets.fromLTRB(
+                                  horizontal,
+                                  12,
+                                  horizontal,
+                                  0,
                                 ),
-                                const SizedBox(width: 10),
-                                GlassIconButton(
-                                  icon: Icons.tune_rounded,
-                                  tooltip: l10n.filtersTooltip,
-                                  emphasized: true,
-                                  onTap: _openFilters,
-                                ),
-                              ],
-                            ),
-                            // Active specialty chip (from Specialties screen).
-                            Consumer<PTController>(
-                              builder: (context, controller, child) {
-                                final specialty = controller.currentSpecialty;
-                                if (specialty == null) {
-                                  return const SizedBox.shrink();
-                                }
-                                return Padding(
-                                  padding: const EdgeInsets.only(top: 12),
-                                  child: _ActiveFilterChip(
-                                    label: l10n.specialtyChip(
-                                      localizedSpecialtyTitle(l10n, specialty),
-                                    ),
-                                    clearTooltip: l10n.clearSpecialtyTooltip,
-                                    onClear: () {
-                                      controller.filterBySpecialty(null);
-                                    },
-                                  ),
-                                );
-                              },
-                            ),
-                            // Active discovery-filter chip (gender / experience / age).
-                            Consumer<PTController>(
-                              builder: (context, controller, child) {
-                                final filter = controller.filter;
-                                if (!filter.isActive) {
-                                  return const SizedBox.shrink();
-                                }
-                                return Padding(
-                                  padding: const EdgeInsets.only(top: 12),
-                                  child: _ActiveFilterChip(
-                                    label: filter.localizedSummary(l10n),
-                                    leadingIcon: Icons.filter_alt,
-                                    clearTooltip: l10n.clearFiltersTooltip,
-                                    onClear: controller.clearAdvancedFilter,
-                                  ),
-                                );
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-                      Expanded(
-                        child: Consumer<PTController>(
-                          builder: (context, ptController, child) {
-                            if (ptController.isLoading &&
-                                ptController.pts.isEmpty) {
-                              return const Center(
-                                child: CircularProgressIndicator(
-                                  color: AppColors.tealDeep,
-                                ),
-                              );
-                            }
-                            if (ptController.state == ViewState.error) {
-                              return _PTListError(
-                                message: ptController.error,
-                                onRetry: ptController.refreshPTs,
-                              );
-                            }
-                            if (ptController.pts.isEmpty) {
-                              return _EmptyPTList(
-                                hasFilters: ptController.hasActiveFilters,
-                                onClearFilters: ptController.clearFilter,
-                              );
-                            }
-                            return Column(
-                              children: [
-                                Expanded(
-                                  child: ListView.separated(
-                                    padding: const EdgeInsets.fromLTRB(
-                                      20,
-                                      14,
-                                      20,
-                                      8,
-                                    ),
-                                    itemCount: ptController.pts.length,
-                                    separatorBuilder: (context, index) =>
-                                        const SizedBox(height: 10),
-                                    itemBuilder: (context, index) {
-                                      final pt = ptController.pts[index];
-                                      return Selector<PTController, bool>(
-                                        selector: (context, controller) =>
-                                            controller.isFavorite(pt.id),
-                                        builder: (context, isFavorite, child) {
-                                          return _PTCard(
-                                            pt: pt,
-                                            isFavorite: isFavorite,
-                                            onTap: () => Navigator.push(
-                                              context,
-                                              MaterialPageRoute(
-                                                builder: (context) =>
-                                                    PTCVPage(pt: pt),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    SizedBox(
+                                      height: 46,
+                                      child: Stack(
+                                        alignment: Alignment.center,
+                                        children: [
+                                          if (widget.isSubPage)
+                                            Align(
+                                              alignment: Alignment.centerLeft,
+                                              child: GlassIconButton(
+                                                icon: Icons
+                                                    .arrow_back_ios_new_rounded,
+                                                tooltip: l10n.commonBack,
+                                                onTap: () {
+                                                  Navigator.pop(context);
+                                                },
                                               ),
                                             ),
-                                            onToggleFavorite: () =>
-                                                _toggleFavorite(pt.id),
-                                          );
-                                        },
-                                      );
-                                    },
-                                  ),
+                                          Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 48,
+                                            ),
+                                            child: Text(
+                                              l10n.ptListTitle,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              textAlign: TextAlign.center,
+                                              style: const TextStyle(
+                                                color: AppColors.gray900,
+                                                fontSize: 21,
+                                                fontWeight: FontWeight.w800,
+                                                letterSpacing: 0.2,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(height: 12),
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: GlassSurface(
+                                            borderRadius: 20,
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 12,
+                                            ),
+                                            child: TextField(
+                                              onChanged: (value) => context
+                                                  .read<PTController>()
+                                                  .filterByName(value),
+                                              textInputAction:
+                                                  TextInputAction.search,
+                                              style: const TextStyle(
+                                                color: AppColors.gray900,
+                                                fontSize: 14.5,
+                                              ),
+                                              decoration: InputDecoration(
+                                                border: InputBorder.none,
+                                                isDense: true,
+                                                contentPadding:
+                                                    const EdgeInsets.symmetric(
+                                                      vertical: 14,
+                                                    ),
+                                                prefixIcon: const Icon(
+                                                  Icons.search_rounded,
+                                                  color: AppColors.tealDeep,
+                                                  size: 20,
+                                                ),
+                                                prefixIconConstraints:
+                                                    const BoxConstraints(
+                                                      minWidth: 28,
+                                                      minHeight: 20,
+                                                    ),
+                                                hintText: l10n.ptListSearchHint,
+                                                hintStyle: const TextStyle(
+                                                  color: AppColors.gray500,
+                                                  fontSize: 14,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 10),
+                                        GlassIconButton(
+                                          icon: Icons.tune_rounded,
+                                          tooltip: l10n.filtersTooltip,
+                                          emphasized: true,
+                                          onTap: _openFilters,
+                                        ),
+                                      ],
+                                    ),
+                                    // Active specialty chip (from Specialties screen).
+                                    Consumer<PTController>(
+                                      builder: (context, controller, child) {
+                                        final specialty =
+                                            controller.currentSpecialty;
+                                        if (specialty == null) {
+                                          return const SizedBox.shrink();
+                                        }
+                                        return Padding(
+                                          padding: const EdgeInsets.only(
+                                            top: 12,
+                                          ),
+                                          child: _ActiveFilterChip(
+                                            label: l10n.specialtyChip(
+                                              localizedSpecialtyTitle(
+                                                l10n,
+                                                specialty,
+                                              ),
+                                            ),
+                                            clearTooltip:
+                                                l10n.clearSpecialtyTooltip,
+                                            onClear: () {
+                                              controller.filterBySpecialty(
+                                                null,
+                                              );
+                                            },
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                    // Active discovery-filter chip (gender / experience / age).
+                                    Consumer<PTController>(
+                                      builder: (context, controller, child) {
+                                        final filter = controller.filter;
+                                        if (!filter.isActive) {
+                                          return const SizedBox.shrink();
+                                        }
+                                        return Padding(
+                                          padding: const EdgeInsets.only(
+                                            top: 12,
+                                          ),
+                                          child: _ActiveFilterChip(
+                                            label: filter.localizedSummary(
+                                              l10n,
+                                            ),
+                                            leadingIcon: Icons.filter_alt,
+                                            clearTooltip:
+                                                l10n.clearFiltersTooltip,
+                                            onClear:
+                                                controller.clearAdvancedFilter,
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  ],
                                 ),
-                                _PTPaginationControls(controller: ptController),
-                              ],
-                            );
-                          },
-                        ),
+                              ),
+                              Expanded(
+                                child: Consumer<PTController>(
+                                  builder: (context, ptController, child) {
+                                    if (ptController.isLoading &&
+                                        ptController.pts.isEmpty) {
+                                      return const Center(
+                                        child: CircularProgressIndicator(
+                                          color: AppColors.tealDeep,
+                                        ),
+                                      );
+                                    }
+                                    if (ptController.state == ViewState.error) {
+                                      return _PTListError(
+                                        message: ptController.error,
+                                        onRetry: ptController.refreshPTs,
+                                      );
+                                    }
+                                    if (ptController.pts.isEmpty) {
+                                      return _EmptyPTList(
+                                        hasFilters:
+                                            ptController.hasActiveFilters,
+                                        onClearFilters:
+                                            ptController.clearFilter,
+                                      );
+                                    }
+                                    return Column(
+                                      children: [
+                                        Expanded(
+                                          child: _buildPTList(
+                                            context,
+                                            ptController,
+                                            wide: wide,
+                                            horizontal: horizontal,
+                                          ),
+                                        ),
+                                        _PTPaginationControls(
+                                          controller: ptController,
+                                        ),
+                                      ],
+                                    );
+                                  },
+                                ),
+                              ),
+                            ],
+                          );
+                        },
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
+                );
+              },
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildPTList(
+    BuildContext context,
+    PTController ptController, {
+    required bool wide,
+    required double horizontal,
+  }) {
+    Widget cardAt(int index) {
+      final pt = ptController.pts[index];
+      return Selector<PTController, bool>(
+        selector: (context, controller) => controller.isFavorite(pt.id),
+        builder: (context, isFavorite, child) {
+          return _PTCard(
+            pt: pt,
+            isFavorite: isFavorite,
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => PTCVPage(pt: pt)),
+            ),
+            onToggleFavorite: () => _toggleFavorite(pt.id),
+          );
+        },
+      );
+    }
+
+    if (wide) {
+      // Laptop layout: cards flow into two or three columns.
+      return GridView.builder(
+        padding: EdgeInsets.fromLTRB(horizontal, 14, horizontal, 8),
+        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+          maxCrossAxisExtent: 560,
+          mainAxisExtent: 92,
+          crossAxisSpacing: 12,
+          mainAxisSpacing: 12,
+        ),
+        itemCount: ptController.pts.length,
+        itemBuilder: (context, index) => cardAt(index),
+      );
+    }
+
+    return ListView.separated(
+      padding: EdgeInsets.fromLTRB(horizontal, 14, horizontal, 8),
+      itemCount: ptController.pts.length,
+      separatorBuilder: (context, index) => const SizedBox(height: 10),
+      itemBuilder: (context, index) => cardAt(index),
     );
   }
 }

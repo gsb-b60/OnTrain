@@ -3,6 +3,7 @@ import 'package:ontrain/L10n/l10n.dart';
 import 'package:ontrain/controller/ptController.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
 import 'package:ontrain/core/constrants/app_size.dart';
+import 'package:ontrain/core/responsive.dart';
 import 'package:ontrain/data/object/pt.dart';
 import 'package:ontrain/feature/PTDisplay/ptlistpage.dart';
 import 'package:ontrain/feature/book/ptcvpage.dart';
@@ -109,40 +110,46 @@ class _FavoritesPageState extends State<FavoritesPage> {
             ),
           ),
           Expanded(
-            child: Consumer<PTController>(
-              builder: (context, controller, child) {
-                final favorites = controller.favoritePTs
-                    .where((pt) => controller.isFavorite(pt.id))
-                    .toList();
-                if (controller.favoritesState == ViewState.loading ||
-                    controller.favoritesState == ViewState.idle) {
-                  return const Center(
-                    child: CircularProgressIndicator(color: AppColors.aquaTeal),
-                  );
-                }
-                if (controller.favoritesState == ViewState.error) {
-                  return _FavoritesError(
-                    message: controller.favoritesError,
-                    onRetry: _reload,
-                  );
-                }
-                if (favorites.isEmpty) {
-                  return _FavoritesEmpty(onBrowse: _browseTrainers);
-                }
-                return ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-                  itemCount: favorites.length,
-                  separatorBuilder: (_, _) => const Divider(height: 1),
-                  itemBuilder: (context, index) {
-                    final pt = favorites[index];
-                    return _FavoriteTrainerTile(
-                      pt: pt,
-                      onTap: () => _openTrainer(pt),
-                      onRemove: () => _removeFavorite(pt),
+            child: ResponsiveContent(
+              maxWidth: AppLayout.detailMaxWidth,
+              fillHeight: true,
+              child: Consumer<PTController>(
+                builder: (context, controller, child) {
+                  final favorites = controller.favoritePTs
+                      .where((pt) => controller.isFavorite(pt.id))
+                      .toList();
+                  if (controller.favoritesState == ViewState.loading ||
+                      controller.favoritesState == ViewState.idle) {
+                    return const Center(
+                      child: CircularProgressIndicator(
+                        color: AppColors.aquaTeal,
+                      ),
                     );
-                  },
-                );
-              },
+                  }
+                  if (controller.favoritesState == ViewState.error) {
+                    return _FavoritesError(
+                      message: controller.favoritesError,
+                      onRetry: _reload,
+                    );
+                  }
+                  if (favorites.isEmpty) {
+                    return _FavoritesEmpty(onBrowse: _browseTrainers);
+                  }
+                  return ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                    itemCount: favorites.length,
+                    separatorBuilder: (_, _) => const Divider(height: 1),
+                    itemBuilder: (context, index) {
+                      final pt = favorites[index];
+                      return _FavoriteTrainerTile(
+                        pt: pt,
+                        onTap: () => _openTrainer(pt),
+                        onRemove: () => _removeFavorite(pt),
+                      );
+                    },
+                  );
+                },
+              ),
             ),
           ),
         ],

@@ -5,10 +5,12 @@ import 'package:ontrain/L10n/l10n.dart';
 import 'package:ontrain/UI/glass.dart';
 import 'package:ontrain/UI/on_train_calendar.dart';
 import 'package:ontrain/UI/statusChip.dart';
+import 'package:ontrain/UI/user_avatar.dart';
 import 'package:ontrain/controller/authControlller.dart';
 import 'package:ontrain/controller/bookingController.dart';
 import 'package:ontrain/controller/notificationController.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
+import 'package:ontrain/core/responsive.dart';
 import 'package:ontrain/data/enum/userRole.dart';
 import 'package:ontrain/data/object/booking.dart';
 import 'package:ontrain/feature/PTDisplay/favorites_page.dart';
@@ -32,28 +34,47 @@ class HomeTab extends StatelessWidget {
         const GlassBackdrop(),
         SafeArea(
           bottom: false,
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 640),
-              child: SizedBox.expand(
-                child: Column(
-                  children: [
-                    const Padding(
-                      padding: EdgeInsets.fromLTRB(20, 12, 20, 0),
-                      child: Column(
-                        children: [
-                          _HomeTopBar(),
-                          SizedBox(height: 14),
-                          _HomeCategories(),
-                        ],
-                      ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final wide = AppLayout.isWide(constraints);
+              return Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: wide ? AppLayout.contentMaxWidth : 640,
+                  ),
+                  child: SizedBox.expand(
+                    child: LayoutBuilder(
+                      builder: (context, inner) {
+                        final horizontal = AppLayout.horizontalPadding(
+                          inner.maxWidth,
+                        );
+                        return Column(
+                          children: [
+                            Padding(
+                              padding: EdgeInsets.fromLTRB(
+                                horizontal,
+                                12,
+                                horizontal,
+                                0,
+                              ),
+                              child: const Column(
+                                children: [
+                                  _HomeTopBar(),
+                                  SizedBox(height: 14),
+                                  _HomeCategories(),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            const Expanded(child: HomeCalendar()),
+                          ],
+                        );
+                      },
                     ),
-                    const SizedBox(height: 12),
-                    const Expanded(child: HomeCalendar()),
-                  ],
+                  ),
                 ),
-              ),
-            ),
+              );
+            },
           ),
         ),
       ],
@@ -125,6 +146,7 @@ class _HomeTopBar extends StatelessWidget {
 class _HomeAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final user = context.watch<AuthController>().user;
     return GestureDetector(
       onTap: () => Navigator.push(
         context,
@@ -145,10 +167,10 @@ class _HomeAvatar extends StatelessWidget {
             ),
           ],
         ),
-        child: const CircleAvatar(
+        child: UserAvatar(
           radius: 21,
-          backgroundColor: AppColors.gray100,
-          backgroundImage: AssetImage('assets/PXL_20251014_011048644~2.jpg'),
+          avatarUrl: user?.avatarUrl,
+          gender: user?.gender,
         ),
       ),
     );
@@ -498,52 +520,90 @@ class _HomeCalendarState extends State<HomeCalendar> {
             .toList()
           ..sort((a, b) => a.startAt.compareTo(b.startAt));
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: GlassSurface(
-            borderRadius: 26,
-            padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
-            child: OnTrainCalendar(
-              focusedDay: _focusedDay,
-              selectedDay: _selectedDay,
-              eventLoader: (day) => bookings
-                  .where((booking) => isSameDay(booking.startAt, day))
-                  .toList(),
-              onDaySelected: (selectedDay, focusedDay) {
-                if (!isSameDay(_selectedDay, selectedDay) ||
-                    !isSameDay(_focusedDay, focusedDay)) {
-                  setState(() {
-                    _selectedDay = selectedDay;
-                    _focusedDay = focusedDay;
-                  });
-                }
-              },
-              onFormatChanged: (format) {
-                if (_calendarFormat != format) {
-                  setState(() {
-                    _calendarFormat = format;
-                  });
-                }
-              },
-              onPageChanged: (focusedDay) {
-                _focusedDay = focusedDay;
-              },
-              calendarFormat: _calendarFormat,
+    final calendar = GlassSurface(
+      borderRadius: 26,
+      padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+      child: OnTrainCalendar(
+        focusedDay: _focusedDay,
+        selectedDay: _selectedDay,
+        eventLoader: (day) => bookings
+            .where((booking) => isSameDay(booking.startAt, day))
+            .toList(),
+        onDaySelected: (selectedDay, focusedDay) {
+          if (!isSameDay(_selectedDay, selectedDay) ||
+              !isSameDay(_focusedDay, focusedDay)) {
+            setState(() {
+              _selectedDay = selectedDay;
+              _focusedDay = focusedDay;
+            });
+          }
+        },
+        onFormatChanged: (format) {
+          if (_calendarFormat != format) {
+            setState(() {
+              _calendarFormat = format;
+            });
+          }
+        },
+        onPageChanged: (focusedDay) {
+          _focusedDay = focusedDay;
+        },
+        calendarFormat: _calendarFormat,
+      ),
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final wide = AppLayout.isWide(constraints);
+        final horizontal = AppLayout.horizontalPadding(constraints.maxWidth);
+
+        if (wide) {
+          // Laptop layout: calendar on the left, selected day's sessions on the
+          // right so the whole day fits without scrolling past the calendar.
+          return Padding(
+            padding: EdgeInsets.fromLTRB(horizontal, 0, horizontal, 12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  flex: 5,
+                  child: SingleChildScrollView(child: calendar),
+                ),
+                const SizedBox(width: 20),
+                Expanded(
+                  flex: 4,
+                  child: _buildDaySessions(
+                    controller: controller,
+                    bookings: selectedDayBookings,
+                    isPt: isPt,
+                    l10n: l10n,
+                    horizontalPadding: 0,
+                  ),
+                ),
+              ],
             ),
-          ),
-        ),
-        Expanded(
-          child: _buildDaySessions(
-            controller: controller,
-            bookings: selectedDayBookings,
-            isPt: isPt,
-            l10n: l10n,
-          ),
-        ),
-      ],
+          );
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: horizontal),
+              child: calendar,
+            ),
+            Expanded(
+              child: _buildDaySessions(
+                controller: controller,
+                bookings: selectedDayBookings,
+                isPt: isPt,
+                l10n: l10n,
+                horizontalPadding: horizontal,
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -552,6 +612,7 @@ class _HomeCalendarState extends State<HomeCalendar> {
     required List<Booking> bookings,
     required bool isPt,
     required AppLocalizations l10n,
+    required double horizontalPadding,
   }) {
     if (bookings.isEmpty && controller.state == ViewState.loading) {
       return const Center(
@@ -566,7 +627,12 @@ class _HomeCalendarState extends State<HomeCalendar> {
     }
     final bottomPadding = MediaQuery.paddingOf(context).bottom + 20;
     return ListView.separated(
-      padding: EdgeInsets.fromLTRB(20, 10, 20, bottomPadding),
+      padding: EdgeInsets.fromLTRB(
+        horizontalPadding,
+        10,
+        horizontalPadding,
+        bottomPadding,
+      ),
       itemCount: bookings.length,
       separatorBuilder: (context, index) => const SizedBox(height: 10),
       itemBuilder: (context, index) =>

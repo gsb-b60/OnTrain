@@ -12,6 +12,12 @@ class AppColors {
   static const Color success = Colors.green;
   static const Color warning = Colors.orange;
 
+  // Default avatar palette (male / female).
+  static const Color avatarMaleBackground = Color(0xFFE3F2FD);
+  static const Color avatarMaleForeground = Color(0xFF1976D2);
+  static const Color avatarFemaleBackground = Color(0xFFFCE4EC);
+  static const Color avatarFemaleForeground = Color(0xFFD81B60);
+
   // Tailwind Gray Palette
   static const Color gray100 = Color(0xFFF3F4F6);
   static const Color gray200 = Color(0xFFE5E7EB);

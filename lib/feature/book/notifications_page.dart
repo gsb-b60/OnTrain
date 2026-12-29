@@ -4,6 +4,7 @@ import 'package:ontrain/controller/bookingController.dart';
 import 'package:ontrain/controller/notificationController.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
 import 'package:ontrain/core/constrants/app_size.dart';
+import 'package:ontrain/core/responsive.dart';
 import 'package:ontrain/data/object/notification.dart' as ontrain_notification;
 import 'package:ontrain/feature/PTDisplay/pt_earnings_page.dart';
 import 'package:ontrain/feature/book/dispute_page.dart';
@@ -54,76 +55,80 @@ class _NotificationsPageState extends State<NotificationsPage> {
           ),
         ],
       ),
-      body: Consumer<NotificationController>(
-        builder: (context, controller, child) {
-          if (controller.state == ViewState.loading &&
-              controller.notifications.isEmpty) {
-            return const Center(child: CircularProgressIndicator());
-          }
+      body: ResponsiveContent(
+        maxWidth: AppLayout.detailMaxWidth,
+        fillHeight: true,
+        child: Consumer<NotificationController>(
+          builder: (context, controller, child) {
+            if (controller.state == ViewState.loading &&
+                controller.notifications.isEmpty) {
+              return const Center(child: CircularProgressIndicator());
+            }
 
-          if (controller.state == ViewState.error) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    controller.error ?? l10n.notificationsError,
-                    style: TextStyle(color: AppColors.red),
-                  ),
-                  const SizedBox(height: 16),
-                  ElevatedButton(
-                    onPressed: () {
-                      controller.fetchNotifications();
-                      controller.fetchUnreadCount();
-                    },
-                    child: Text(l10n.commonRetry),
-                  ),
-                ],
-              ),
-            );
-          }
-
-          if (controller.notifications.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.notifications_none,
-                    size: 64,
-                    color: AppColors.gray500,
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    l10n.notificationsEmpty,
-                    style: TextStyle(
-                      color: AppColors.gray700,
-                      fontSize: AppSizes.medium,
+            if (controller.state == ViewState.error) {
+              return Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      controller.error ?? l10n.notificationsError,
+                      style: TextStyle(color: AppColors.red),
                     ),
-                  ),
-                ],
-              ),
-            );
-          }
-
-          return ListView.builder(
-            padding: const EdgeInsets.all(16),
-            itemCount: controller.notifications.length,
-            itemBuilder: (context, index) {
-              final notification = controller.notifications[index];
-              return _NotificationTile(
-                notification: notification,
-                onTap: () async {
-                  if (!notification.isRead) {
-                    await controller.markAsRead(notification.id);
-                  }
-                  if (!context.mounted) return;
-                  _handleNotificationTap(context, notification);
-                },
+                    const SizedBox(height: 16),
+                    ElevatedButton(
+                      onPressed: () {
+                        controller.fetchNotifications();
+                        controller.fetchUnreadCount();
+                      },
+                      child: Text(l10n.commonRetry),
+                    ),
+                  ],
+                ),
               );
-            },
-          );
-        },
+            }
+
+            if (controller.notifications.isEmpty) {
+              return Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.notifications_none,
+                      size: 64,
+                      color: AppColors.gray500,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      l10n.notificationsEmpty,
+                      style: TextStyle(
+                        color: AppColors.gray700,
+                        fontSize: AppSizes.medium,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }
+
+            return ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: controller.notifications.length,
+              itemBuilder: (context, index) {
+                final notification = controller.notifications[index];
+                return _NotificationTile(
+                  notification: notification,
+                  onTap: () async {
+                    if (!notification.isRead) {
+                      await controller.markAsRead(notification.id);
+                    }
+                    if (!context.mounted) return;
+                    _handleNotificationTap(context, notification);
+                  },
+                );
+              },
+            );
+          },
+        ),
       ),
     );
   }

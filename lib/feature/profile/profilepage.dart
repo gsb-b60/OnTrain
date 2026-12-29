@@ -2,9 +2,11 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import 'package:ontrain/L10n/enum_labels.dart';
+import 'package:ontrain/UI/user_avatar.dart';
 import 'package:ontrain/L10n/l10n.dart';
 import 'package:ontrain/controller/authControlller.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
+import 'package:ontrain/core/responsive.dart';
 import 'package:ontrain/data/enum/userRole.dart';
 import 'package:ontrain/feature/PTDisplay/favorites_page.dart';
 import 'package:ontrain/feature/PTDisplay/pt_earnings_page.dart';
@@ -25,6 +27,8 @@ class ProfilePage extends StatelessWidget {
     final phone = user?.phone?.trim() ?? '';
     final displayPhone = phone.isEmpty ? l10n.profilePhoneNotSet : phone;
     final displayEmail = user?.email ?? '';
+    final avatarUrl = user?.avatarUrl;
+    final gender = user?.gender;
     final role = user?.role;
     final isPt = role == UserRole.pt;
     final roleLabel = role?.label(l10n);
@@ -93,7 +97,50 @@ class ProfilePage extends StatelessWidget {
             bottom: false,
             child: LayoutBuilder(
               builder: (context, constraints) {
-                final horizontal = constraints.maxWidth >= 720 ? 32.0 : 20.0;
+                final wide = AppLayout.isWide(constraints);
+                final horizontal = AppLayout.horizontalPadding(
+                  constraints.maxWidth,
+                );
+                final menuCard = _GlassSurface(
+                  child: Column(
+                    children: [
+                      for (var i = 0; i < menuItems.length; i++) ...[
+                        if (i > 0) const _GlassDivider(),
+                        menuItems[i],
+                      ],
+                    ],
+                  ),
+                );
+                final logoutCard = _GlassSurface(
+                  child: SettingButton(
+                    ico: Icons.logout,
+                    title: l10n.profileLogOut,
+                    isDestructive: true,
+                    onCall: () {
+                      context.read<AuthController>().signOut();
+                      Navigator.of(context).pushAndRemoveUntil(
+                        MaterialPageRoute(builder: (_) => AuthGateWay()),
+                        (route) => false,
+                      );
+                    },
+                  ),
+                );
+                final heroCard = _ProfileHeroCard(
+                  displayName: displayName,
+                  displayPhone: displayPhone,
+                  displayEmail: displayEmail,
+                  avatarUrl: avatarUrl,
+                  gender: gender,
+                  roleLabel: roleLabel,
+                  onEdit: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => ProfileUpdatePage(),
+                      ),
+                    );
+                  },
+                );
                 return SingleChildScrollView(
                   padding: EdgeInsets.fromLTRB(
                     horizontal,
@@ -103,7 +150,9 @@ class ProfilePage extends StatelessWidget {
                   ),
                   child: Center(
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 640),
+                      constraints: BoxConstraints(
+                        maxWidth: wide ? AppLayout.contentMaxWidth : 640,
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
@@ -112,48 +161,33 @@ class ProfilePage extends StatelessWidget {
                             showBack: !isMainScreen,
                           ),
                           const SizedBox(height: 18),
-                          _ProfileHeroCard(
-                            displayName: displayName,
-                            displayPhone: displayPhone,
-                            displayEmail: displayEmail,
-                            roleLabel: roleLabel,
-                            onEdit: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => ProfileUpdatePage(),
-                                ),
-                              );
-                            },
-                          ),
-                          const SizedBox(height: 20),
-                          _GlassSurface(
-                            child: Column(
+                          if (wide)
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                for (var i = 0; i < menuItems.length; i++) ...[
-                                  if (i > 0) const _GlassDivider(),
-                                  menuItems[i],
-                                ],
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-                          _GlassSurface(
-                            child: SettingButton(
-                              ico: Icons.logout,
-                              title: l10n.profileLogOut,
-                              isDestructive: true,
-                              onCall: () {
-                                context.read<AuthController>().signOut();
-                                Navigator.of(context).pushAndRemoveUntil(
-                                  MaterialPageRoute(
-                                    builder: (_) => AuthGateWay(),
+                                Expanded(flex: 5, child: heroCard),
+                                const SizedBox(width: 24),
+                                Expanded(
+                                  flex: 4,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      menuCard,
+                                      const SizedBox(height: 14),
+                                      logoutCard,
+                                    ],
                                   ),
-                                  (route) => false,
-                                );
-                              },
-                            ),
-                          ),
+                                ),
+                              ],
+                            )
+                          else ...[
+                            heroCard,
+                            const SizedBox(height: 20),
+                            menuCard,
+                            const SizedBox(height: 14),
+                            logoutCard,
+                          ],
                         ],
                       ),
                     ),
@@ -401,12 +435,16 @@ class _ProfileHeroCard extends StatelessWidget {
     required this.displayPhone,
     required this.displayEmail,
     required this.onEdit,
+    this.avatarUrl,
+    this.gender,
     this.roleLabel,
   });
 
   final String displayName;
   final String displayPhone;
   final String displayEmail;
+  final String? avatarUrl;
+  final String? gender;
   final String? roleLabel;
   final VoidCallback onEdit;
 
@@ -426,6 +464,8 @@ class _ProfileHeroCard extends StatelessWidget {
               _ProfileAvatar(
                 radius: avatarRadius,
                 tooltip: l10n.profileEditTooltip,
+                avatarUrl: avatarUrl,
+                gender: gender,
                 onEdit: onEdit,
               ),
               SizedBox(width: compact ? 12 : 18),
@@ -477,11 +517,15 @@ class _ProfileAvatar extends StatelessWidget {
     required this.radius,
     required this.tooltip,
     required this.onEdit,
+    this.avatarUrl,
+    this.gender,
   });
 
   final double radius;
   final String tooltip;
   final VoidCallback onEdit;
+  final String? avatarUrl;
+  final String? gender;
 
   @override
   Widget build(BuildContext context) {
@@ -501,12 +545,10 @@ class _ProfileAvatar extends StatelessWidget {
               ),
             ],
           ),
-          child: CircleAvatar(
+          child: UserAvatar(
             radius: radius,
-            backgroundColor: AppColors.gray100,
-            backgroundImage: const AssetImage(
-              'assets/PXL_20251014_011048644~2.jpg',
-            ),
+            avatarUrl: avatarUrl,
+            gender: gender,
           ),
         ),
         Positioned(

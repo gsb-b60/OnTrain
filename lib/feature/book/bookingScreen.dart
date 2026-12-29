@@ -6,6 +6,7 @@ import 'package:ontrain/UI/on_train_calendar.dart';
 import 'package:ontrain/controller/bookingController.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
 import 'package:ontrain/core/constrants/app_size.dart';
+import 'package:ontrain/core/responsive.dart';
 import 'package:ontrain/data/object/booking.dart';
 import 'package:ontrain/data/object/pt.dart';
 import 'package:ontrain/data/object/time_slot.dart';
@@ -34,118 +35,128 @@ class _BookingScreenState extends State<BookingScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     return Scaffold(
-      body: Column(
-        children: [
-          Container(
-            margin: EdgeInsets.only(bottom: 40),
-            padding: EdgeInsets.all(20),
-            decoration: BoxDecoration(gradient: AppGradients.brand),
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    IconButton(
-                      onPressed: () {
-                        Navigator.pop(context);
-                      },
-                      tooltip: l10n.commonBack,
-                      icon: Icon(Icons.arrow_back_ios, color: AppColors.light),
-                    ),
-                    Expanded(
-                      child: Container(
-                        height: 33,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
-                          color: AppColors.greyAqua,
+      body: ResponsiveContent(
+        maxWidth: 760,
+        fillHeight: true,
+        child: Column(
+          children: [
+            Container(
+              margin: EdgeInsets.only(bottom: 40),
+              padding: EdgeInsets.all(20),
+              decoration: BoxDecoration(gradient: AppGradients.brand),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      IconButton(
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
+                        tooltip: l10n.commonBack,
+                        icon: Icon(
+                          Icons.arrow_back_ios,
+                          color: AppColors.light,
                         ),
-                        child: Center(
-                          child: Text(
-                            widget.pt.name,
-                            style: TextStyle(
-                              color: AppColors.aquaTeal,
-                              fontWeight: FontWeight.bold,
+                      ),
+                      Expanded(
+                        child: Container(
+                          height: 33,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(16),
+                            color: AppColors.greyAqua,
+                          ),
+                          child: Center(
+                            child: Text(
+                              widget.pt.name,
+                              style: TextStyle(
+                                color: AppColors.aquaTeal,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                    favoriteIconBtn(pt: widget.pt),
-                  ],
-                ),
-              ],
+                      favoriteIconBtn(pt: widget.pt),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-          Expanded(
-            child: Consumer<Bookingcontroller>(
-              builder: (context, bookingController, child) {
-                return TableCalendarBooking(
-                  pt: widget.pt,
-                  ptBookings: bookingController.ptBookings,
-                  slotsForDate: bookingController.slotsForDate,
-                  onDateSelected: (date) {
-                    context.read<Bookingcontroller>().fetchAvailableSlotsForPT(
-                      ptId: widget.pt.id,
-                      date: date,
-                    );
-                  },
-                  onSlotTap: (slot) async {
-                    final bookingController = context.read<Bookingcontroller>();
-                    final l10n = context.l10n;
-                    final price = slot.servicePackage != null
-                        ? (slot.servicePackage!.priceCents / 100)
-                              .toStringAsFixed(0)
-                        : '?';
-                    final confirmed = await showDialog<bool>(
-                      context: context,
-                      builder: (context) => AlertDialog(
-                        title: Text(l10n.bookingConfirmTitle),
-                        content: Text(
-                          l10n.bookingConfirmMessage(
-                            DateFormat('HH:mm').format(slot.startAt),
-                            DateFormat('HH:mm').format(slot.endAt),
-                            slot.servicePackage?.name ??
-                                l10n.bookingThisPackage,
-                            price,
-                            DateFormat('dd/MM/yyyy').format(slot.startAt),
+            Expanded(
+              child: Consumer<Bookingcontroller>(
+                builder: (context, bookingController, child) {
+                  return TableCalendarBooking(
+                    pt: widget.pt,
+                    ptBookings: bookingController.ptBookings,
+                    slotsForDate: bookingController.slotsForDate,
+                    onDateSelected: (date) {
+                      context
+                          .read<Bookingcontroller>()
+                          .fetchAvailableSlotsForPT(
+                            ptId: widget.pt.id,
+                            date: date,
+                          );
+                    },
+                    onSlotTap: (slot) async {
+                      final bookingController = context
+                          .read<Bookingcontroller>();
+                      final l10n = context.l10n;
+                      final price = slot.servicePackage != null
+                          ? (slot.servicePackage!.priceCents / 100)
+                                .toStringAsFixed(0)
+                          : '?';
+                      final confirmed = await showDialog<bool>(
+                        context: context,
+                        builder: (context) => AlertDialog(
+                          title: Text(l10n.bookingConfirmTitle),
+                          content: Text(
+                            l10n.bookingConfirmMessage(
+                              DateFormat('HH:mm').format(slot.startAt),
+                              DateFormat('HH:mm').format(slot.endAt),
+                              slot.servicePackage?.name ??
+                                  l10n.bookingThisPackage,
+                              price,
+                              DateFormat('dd/MM/yyyy').format(slot.startAt),
+                            ),
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(context, false),
+                              child: Text(l10n.commonCancel),
+                            ),
+                            TextButton(
+                              onPressed: () => Navigator.pop(context, true),
+                              child: Text(l10n.commonConfirm),
+                            ),
+                          ],
+                        ),
+                      );
+                      if (confirmed != true || !context.mounted) return;
+                      final ok = await bookingController.createBookingFromSlot(
+                        slot.id,
+                      );
+                      if (!context.mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            ok
+                                ? l10n.bookingSuccessSnack(
+                                    DateFormat('HH:mm').format(slot.startAt),
+                                  )
+                                : l10n.bookingFailedSnack(
+                                    bookingController.error ??
+                                        l10n.commonUnknownError,
+                                  ),
                           ),
                         ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.pop(context, false),
-                            child: Text(l10n.commonCancel),
-                          ),
-                          TextButton(
-                            onPressed: () => Navigator.pop(context, true),
-                            child: Text(l10n.commonConfirm),
-                          ),
-                        ],
-                      ),
-                    );
-                    if (confirmed != true || !context.mounted) return;
-                    final ok = await bookingController.createBookingFromSlot(
-                      slot.id,
-                    );
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          ok
-                              ? l10n.bookingSuccessSnack(
-                                  DateFormat('HH:mm').format(slot.startAt),
-                                )
-                              : l10n.bookingFailedSnack(
-                                  bookingController.error ??
-                                      l10n.commonUnknownError,
-                                ),
-                        ),
-                      ),
-                    );
-                  },
-                );
-              },
+                      );
+                    },
+                  );
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

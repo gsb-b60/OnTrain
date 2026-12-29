@@ -5,11 +5,12 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 import 'dart:async' as _i3;
 
+import 'package:http/http.dart' as _i6;
 import 'package:mockito/mockito.dart' as _i1;
 import 'package:mockito/src/dummies.dart' as _i5;
-import 'package:realtime_client/src/constants.dart' as _i7;
+import 'package:realtime_client/src/constants.dart' as _i8;
 import 'package:realtime_client/src/push.dart' as _i4;
-import 'package:realtime_client/src/types.dart' as _i6;
+import 'package:realtime_client/src/types.dart' as _i7;
 import 'package:supabase/supabase.dart' as _i2;
 
 // ignore_for_file: type=lint
@@ -80,58 +81,64 @@ class _FakeRealtimeChannel_8 extends _i1.SmartFake
     : super(parent, parentInvocation);
 }
 
-class _FakePostgrestQueryBuilder_9<T1> extends _i1.SmartFake
+class _FakeFunctionResponse_9 extends _i1.SmartFake
+    implements _i2.FunctionResponse {
+  _FakeFunctionResponse_9(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _FakePostgrestQueryBuilder_10<T1> extends _i1.SmartFake
     implements _i2.PostgrestQueryBuilder<T1> {
-  _FakePostgrestQueryBuilder_9(Object parent, Invocation parentInvocation)
+  _FakePostgrestQueryBuilder_10(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakePostgrestBuilder_10<T1, S, R> extends _i1.SmartFake
+class _FakePostgrestBuilder_11<T1, S, R> extends _i1.SmartFake
     implements _i2.PostgrestBuilder<T1, S, R> {
-  _FakePostgrestBuilder_10(Object parent, Invocation parentInvocation)
+  _FakePostgrestBuilder_11(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeUri_11 extends _i1.SmartFake implements Uri {
-  _FakeUri_11(Object parent, Invocation parentInvocation)
+class _FakeUri_12 extends _i1.SmartFake implements Uri {
+  _FakeUri_12(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeFuture_12<T1> extends _i1.SmartFake implements _i3.Future<T1> {
-  _FakeFuture_12(Object parent, Invocation parentInvocation)
+class _FakeFuture_13<T1> extends _i1.SmartFake implements _i3.Future<T1> {
+  _FakeFuture_13(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakePostgrestTransformBuilder_13<T1> extends _i1.SmartFake
+class _FakePostgrestTransformBuilder_14<T1> extends _i1.SmartFake
     implements _i2.PostgrestTransformBuilder<T1> {
-  _FakePostgrestTransformBuilder_13(Object parent, Invocation parentInvocation)
+  _FakePostgrestTransformBuilder_14(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeResponsePostgrestBuilder_14<T1, S, R> extends _i1.SmartFake
+class _FakeResponsePostgrestBuilder_15<T1, S, R> extends _i1.SmartFake
     implements _i2.ResponsePostgrestBuilder<T1, S, R> {
-  _FakeResponsePostgrestBuilder_14(Object parent, Invocation parentInvocation)
+  _FakeResponsePostgrestBuilder_15(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakePush_15 extends _i1.SmartFake implements _i4.Push {
-  _FakePush_15(Object parent, Invocation parentInvocation)
+class _FakePush_16 extends _i1.SmartFake implements _i4.Push {
+  _FakePush_16(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeRealtimePresence_16 extends _i1.SmartFake
+class _FakeRealtimePresence_17 extends _i1.SmartFake
     implements _i2.RealtimePresence {
-  _FakeRealtimePresence_16(Object parent, Invocation parentInvocation)
+  _FakeRealtimePresence_17(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeUser_17 extends _i1.SmartFake implements _i2.User {
-  _FakeUser_17(Object parent, Invocation parentInvocation)
+class _FakeUser_18 extends _i1.SmartFake implements _i2.User {
+  _FakeUser_18(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeSession_18 extends _i1.SmartFake implements _i2.Session {
-  _FakeSession_18(Object parent, Invocation parentInvocation)
+class _FakeSession_19 extends _i1.SmartFake implements _i2.Session {
+  _FakeSession_19(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
@@ -363,6 +370,95 @@ class MockSupabaseClient extends _i1.Mock implements _i2.SupabaseClient {
           as _i3.Future<void>);
 }
 
+/// A class which mocks [FunctionsClient].
+///
+/// See the documentation for Mockito's code generation for more information.
+class MockFunctionsClient extends _i1.Mock implements _i2.FunctionsClient {
+  @override
+  Map<String, String> get headers =>
+      (super.noSuchMethod(
+            Invocation.getter(#headers),
+            returnValue: <String, String>{},
+            returnValueForMissingStub: <String, String>{},
+          )
+          as Map<String, String>);
+
+  @override
+  void setAuth(String? token) => super.noSuchMethod(
+    Invocation.method(#setAuth, [token]),
+    returnValueForMissingStub: null,
+  );
+
+  @override
+  _i3.Future<_i2.FunctionResponse> invoke(
+    String? functionName, {
+    Map<String, String>? headers,
+    Object? body,
+    Iterable<_i6.MultipartFile>? files,
+    Map<String, dynamic>? queryParameters,
+    _i2.HttpMethod? method = _i2.HttpMethod.post,
+    String? region,
+  }) =>
+      (super.noSuchMethod(
+            Invocation.method(
+              #invoke,
+              [functionName],
+              {
+                #headers: headers,
+                #body: body,
+                #files: files,
+                #queryParameters: queryParameters,
+                #method: method,
+                #region: region,
+              },
+            ),
+            returnValue: _i3.Future<_i2.FunctionResponse>.value(
+              _FakeFunctionResponse_9(
+                this,
+                Invocation.method(
+                  #invoke,
+                  [functionName],
+                  {
+                    #headers: headers,
+                    #body: body,
+                    #files: files,
+                    #queryParameters: queryParameters,
+                    #method: method,
+                    #region: region,
+                  },
+                ),
+              ),
+            ),
+            returnValueForMissingStub: _i3.Future<_i2.FunctionResponse>.value(
+              _FakeFunctionResponse_9(
+                this,
+                Invocation.method(
+                  #invoke,
+                  [functionName],
+                  {
+                    #headers: headers,
+                    #body: body,
+                    #files: files,
+                    #queryParameters: queryParameters,
+                    #method: method,
+                    #region: region,
+                  },
+                ),
+              ),
+            ),
+          )
+          as _i3.Future<_i2.FunctionResponse>);
+
+  @override
+  _i3.Future<void> dispose() =>
+      (super.noSuchMethod(
+            Invocation.method(#dispose, []),
+            returnValue: _i3.Future<void>.value(),
+            returnValueForMissingStub: _i3.Future<void>.value(),
+          )
+          as _i3.Future<void>);
+}
+
 /// A class which mocks [PostgrestQueryBuilder].
 ///
 /// See the documentation for Mockito's code generation for more information.
@@ -512,11 +608,11 @@ class MockPostgrestQueryBuilder<T> extends _i1.Mock
   _i2.PostgrestQueryBuilder<T> setHeader(String? key, String? value) =>
       (super.noSuchMethod(
             Invocation.method(#setHeader, [key, value]),
-            returnValue: _FakePostgrestQueryBuilder_9<T>(
+            returnValue: _FakePostgrestQueryBuilder_10<T>(
               this,
               Invocation.method(#setHeader, [key, value]),
             ),
-            returnValueForMissingStub: _FakePostgrestQueryBuilder_9<T>(
+            returnValueForMissingStub: _FakePostgrestQueryBuilder_10<T>(
               this,
               Invocation.method(#setHeader, [key, value]),
             ),
@@ -529,11 +625,11 @@ class MockPostgrestQueryBuilder<T> extends _i1.Mock
   ) =>
       (super.noSuchMethod(
             Invocation.method(#withConverter, [converter]),
-            returnValue: _FakePostgrestBuilder_10<U, U, T>(
+            returnValue: _FakePostgrestBuilder_11<U, U, T>(
               this,
               Invocation.method(#withConverter, [converter]),
             ),
-            returnValueForMissingStub: _FakePostgrestBuilder_10<U, U, T>(
+            returnValueForMissingStub: _FakePostgrestBuilder_11<U, U, T>(
               this,
               Invocation.method(#withConverter, [converter]),
             ),
@@ -544,11 +640,11 @@ class MockPostgrestQueryBuilder<T> extends _i1.Mock
   Uri appendSearchParams(String? key, String? value, [Uri? url]) =>
       (super.noSuchMethod(
             Invocation.method(#appendSearchParams, [key, value, url]),
-            returnValue: _FakeUri_11(
+            returnValue: _FakeUri_12(
               this,
               Invocation.method(#appendSearchParams, [key, value, url]),
             ),
-            returnValueForMissingStub: _FakeUri_11(
+            returnValueForMissingStub: _FakeUri_12(
               this,
               Invocation.method(#appendSearchParams, [key, value, url]),
             ),
@@ -559,11 +655,11 @@ class MockPostgrestQueryBuilder<T> extends _i1.Mock
   Uri overrideSearchParams(String? key, String? value) =>
       (super.noSuchMethod(
             Invocation.method(#overrideSearchParams, [key, value]),
-            returnValue: _FakeUri_11(
+            returnValue: _FakeUri_12(
               this,
               Invocation.method(#overrideSearchParams, [key, value]),
             ),
-            returnValueForMissingStub: _FakeUri_11(
+            returnValueForMissingStub: _FakeUri_12(
               this,
               Invocation.method(#overrideSearchParams, [key, value]),
             ),
@@ -591,7 +687,7 @@ class MockPostgrestQueryBuilder<T> extends _i1.Mock
                   ),
                   (T v) => _i3.Future<T>.value(v),
                 ) ??
-                _FakeFuture_12<T>(
+                _FakeFuture_13<T>(
                   this,
                   Invocation.method(#catchError, [onError], {#test: test}),
                 ),
@@ -603,7 +699,7 @@ class MockPostgrestQueryBuilder<T> extends _i1.Mock
                   ),
                   (T v) => _i3.Future<T>.value(v),
                 ) ??
-                _FakeFuture_12<T>(
+                _FakeFuture_13<T>(
                   this,
                   Invocation.method(#catchError, [onError], {#test: test}),
                 ),
@@ -625,7 +721,7 @@ class MockPostgrestQueryBuilder<T> extends _i1.Mock
                   ),
                   (U v) => _i3.Future<U>.value(v),
                 ) ??
-                _FakeFuture_12<U>(
+                _FakeFuture_13<U>(
                   this,
                   Invocation.method(#then, [onValue], {#onError: onError}),
                 ),
@@ -637,7 +733,7 @@ class MockPostgrestQueryBuilder<T> extends _i1.Mock
                   ),
                   (U v) => _i3.Future<U>.value(v),
                 ) ??
-                _FakeFuture_12<U>(
+                _FakeFuture_13<U>(
                   this,
                   Invocation.method(#then, [onValue], {#onError: onError}),
                 ),
@@ -663,7 +759,7 @@ class MockPostgrestQueryBuilder<T> extends _i1.Mock
                   ),
                   (T v) => _i3.Future<T>.value(v),
                 ) ??
-                _FakeFuture_12<T>(
+                _FakeFuture_13<T>(
                   this,
                   Invocation.method(
                     #timeout,
@@ -683,7 +779,7 @@ class MockPostgrestQueryBuilder<T> extends _i1.Mock
                   ),
                   (T v) => _i3.Future<T>.value(v),
                 ) ??
-                _FakeFuture_12<T>(
+                _FakeFuture_13<T>(
                   this,
                   Invocation.method(
                     #timeout,
@@ -706,7 +802,7 @@ class MockPostgrestQueryBuilder<T> extends _i1.Mock
                   ),
                   (T v) => _i3.Future<T>.value(v),
                 ) ??
-                _FakeFuture_12<T>(
+                _FakeFuture_13<T>(
                   this,
                   Invocation.method(#whenComplete, [action]),
                 ),
@@ -718,7 +814,7 @@ class MockPostgrestQueryBuilder<T> extends _i1.Mock
                   ),
                   (T v) => _i3.Future<T>.value(v),
                 ) ??
-                _FakeFuture_12<T>(
+                _FakeFuture_13<T>(
                   this,
                   Invocation.method(#whenComplete, [action]),
                 ),
@@ -1273,12 +1369,12 @@ class MockPostgrestFilterBuilder<T> extends _i1.Mock
       (super.noSuchMethod(
             Invocation.method(#select, [columns]),
             returnValue:
-                _FakePostgrestTransformBuilder_13<List<Map<String, dynamic>>>(
+                _FakePostgrestTransformBuilder_14<List<Map<String, dynamic>>>(
                   this,
                   Invocation.method(#select, [columns]),
                 ),
             returnValueForMissingStub:
-                _FakePostgrestTransformBuilder_13<List<Map<String, dynamic>>>(
+                _FakePostgrestTransformBuilder_14<List<Map<String, dynamic>>>(
                   this,
                   Invocation.method(#select, [columns]),
                 ),
@@ -1302,7 +1398,7 @@ class MockPostgrestFilterBuilder<T> extends _i1.Mock
                 #referencedTable: referencedTable,
               },
             ),
-            returnValue: _FakePostgrestTransformBuilder_13<T>(
+            returnValue: _FakePostgrestTransformBuilder_14<T>(
               this,
               Invocation.method(
                 #order,
@@ -1314,7 +1410,7 @@ class MockPostgrestFilterBuilder<T> extends _i1.Mock
                 },
               ),
             ),
-            returnValueForMissingStub: _FakePostgrestTransformBuilder_13<T>(
+            returnValueForMissingStub: _FakePostgrestTransformBuilder_14<T>(
               this,
               Invocation.method(
                 #order,
@@ -1340,7 +1436,7 @@ class MockPostgrestFilterBuilder<T> extends _i1.Mock
               [count],
               {#referencedTable: referencedTable},
             ),
-            returnValue: _FakePostgrestTransformBuilder_13<T>(
+            returnValue: _FakePostgrestTransformBuilder_14<T>(
               this,
               Invocation.method(
                 #limit,
@@ -1348,7 +1444,7 @@ class MockPostgrestFilterBuilder<T> extends _i1.Mock
                 {#referencedTable: referencedTable},
               ),
             ),
-            returnValueForMissingStub: _FakePostgrestTransformBuilder_13<T>(
+            returnValueForMissingStub: _FakePostgrestTransformBuilder_14<T>(
               this,
               Invocation.method(
                 #limit,
@@ -1371,7 +1467,7 @@ class MockPostgrestFilterBuilder<T> extends _i1.Mock
               [from, to],
               {#referencedTable: referencedTable},
             ),
-            returnValue: _FakePostgrestTransformBuilder_13<T>(
+            returnValue: _FakePostgrestTransformBuilder_14<T>(
               this,
               Invocation.method(
                 #range,
@@ -1379,7 +1475,7 @@ class MockPostgrestFilterBuilder<T> extends _i1.Mock
                 {#referencedTable: referencedTable},
               ),
             ),
-            returnValueForMissingStub: _FakePostgrestTransformBuilder_13<T>(
+            returnValueForMissingStub: _FakePostgrestTransformBuilder_14<T>(
               this,
               Invocation.method(
                 #range,
@@ -1395,12 +1491,12 @@ class MockPostgrestFilterBuilder<T> extends _i1.Mock
       (super.noSuchMethod(
             Invocation.method(#single, []),
             returnValue:
-                _FakePostgrestTransformBuilder_13<Map<String, dynamic>>(
+                _FakePostgrestTransformBuilder_14<Map<String, dynamic>>(
                   this,
                   Invocation.method(#single, []),
                 ),
             returnValueForMissingStub:
-                _FakePostgrestTransformBuilder_13<Map<String, dynamic>>(
+                _FakePostgrestTransformBuilder_14<Map<String, dynamic>>(
                   this,
                   Invocation.method(#single, []),
                 ),
@@ -1412,12 +1508,12 @@ class MockPostgrestFilterBuilder<T> extends _i1.Mock
       (super.noSuchMethod(
             Invocation.method(#maybeSingle, []),
             returnValue:
-                _FakePostgrestTransformBuilder_13<Map<String, dynamic>?>(
+                _FakePostgrestTransformBuilder_14<Map<String, dynamic>?>(
                   this,
                   Invocation.method(#maybeSingle, []),
                 ),
             returnValueForMissingStub:
-                _FakePostgrestTransformBuilder_13<Map<String, dynamic>?>(
+                _FakePostgrestTransformBuilder_14<Map<String, dynamic>?>(
                   this,
                   Invocation.method(#maybeSingle, []),
                 ),
@@ -1428,12 +1524,12 @@ class MockPostgrestFilterBuilder<T> extends _i1.Mock
   _i2.PostgrestTransformBuilder<String> csv() =>
       (super.noSuchMethod(
             Invocation.method(#csv, []),
-            returnValue: _FakePostgrestTransformBuilder_13<String>(
+            returnValue: _FakePostgrestTransformBuilder_14<String>(
               this,
               Invocation.method(#csv, []),
             ),
             returnValueForMissingStub:
-                _FakePostgrestTransformBuilder_13<String>(
+                _FakePostgrestTransformBuilder_14<String>(
                   this,
                   Invocation.method(#csv, []),
                 ),
@@ -1447,13 +1543,13 @@ class MockPostgrestFilterBuilder<T> extends _i1.Mock
       (super.noSuchMethod(
             Invocation.method(#count, [count]),
             returnValue:
-                _FakeResponsePostgrestBuilder_14<
+                _FakeResponsePostgrestBuilder_15<
                   _i2.PostgrestResponse<T>,
                   T,
                   T
                 >(this, Invocation.method(#count, [count])),
             returnValueForMissingStub:
-                _FakeResponsePostgrestBuilder_14<
+                _FakeResponsePostgrestBuilder_15<
                   _i2.PostgrestResponse<T>,
                   T,
                   T
@@ -1465,12 +1561,12 @@ class MockPostgrestFilterBuilder<T> extends _i1.Mock
   _i2.PostgrestBuilder<void, void, void> head() =>
       (super.noSuchMethod(
             Invocation.method(#head, []),
-            returnValue: _FakePostgrestBuilder_10<void, void, void>(
+            returnValue: _FakePostgrestBuilder_11<void, void, void>(
               this,
               Invocation.method(#head, []),
             ),
             returnValueForMissingStub:
-                _FakePostgrestBuilder_10<void, void, void>(
+                _FakePostgrestBuilder_11<void, void, void>(
                   this,
                   Invocation.method(#head, []),
                 ),
@@ -1487,13 +1583,13 @@ class MockPostgrestFilterBuilder<T> extends _i1.Mock
       (super.noSuchMethod(
             Invocation.method(#geojson, []),
             returnValue:
-                _FakeResponsePostgrestBuilder_14<
+                _FakeResponsePostgrestBuilder_15<
                   Map<String, dynamic>,
                   Map<String, dynamic>,
                   Map<String, dynamic>
                 >(this, Invocation.method(#geojson, [])),
             returnValueForMissingStub:
-                _FakeResponsePostgrestBuilder_14<
+                _FakeResponsePostgrestBuilder_15<
                   Map<String, dynamic>,
                   Map<String, dynamic>,
                   Map<String, dynamic>
@@ -1509,11 +1605,11 @@ class MockPostgrestFilterBuilder<T> extends _i1.Mock
   _i2.PostgrestTransformBuilder<T> maxAffected(int? value) =>
       (super.noSuchMethod(
             Invocation.method(#maxAffected, [value]),
-            returnValue: _FakePostgrestTransformBuilder_13<T>(
+            returnValue: _FakePostgrestTransformBuilder_14<T>(
               this,
               Invocation.method(#maxAffected, [value]),
             ),
-            returnValueForMissingStub: _FakePostgrestTransformBuilder_13<T>(
+            returnValueForMissingStub: _FakePostgrestTransformBuilder_14<T>(
               this,
               Invocation.method(#maxAffected, [value]),
             ),
@@ -1536,7 +1632,7 @@ class MockPostgrestFilterBuilder<T> extends _i1.Mock
               #buffers: buffers,
               #wal: wal,
             }),
-            returnValue: _FakePostgrestBuilder_10<String, String, String>(
+            returnValue: _FakePostgrestBuilder_11<String, String, String>(
               this,
               Invocation.method(#explain, [], {
                 #analyze: analyze,
@@ -1547,7 +1643,7 @@ class MockPostgrestFilterBuilder<T> extends _i1.Mock
               }),
             ),
             returnValueForMissingStub:
-                _FakePostgrestBuilder_10<String, String, String>(
+                _FakePostgrestBuilder_11<String, String, String>(
                   this,
                   Invocation.method(#explain, [], {
                     #analyze: analyze,
@@ -1566,11 +1662,11 @@ class MockPostgrestFilterBuilder<T> extends _i1.Mock
   ) =>
       (super.noSuchMethod(
             Invocation.method(#withConverter, [converter]),
-            returnValue: _FakePostgrestBuilder_10<U, U, T>(
+            returnValue: _FakePostgrestBuilder_11<U, U, T>(
               this,
               Invocation.method(#withConverter, [converter]),
             ),
-            returnValueForMissingStub: _FakePostgrestBuilder_10<U, U, T>(
+            returnValueForMissingStub: _FakePostgrestBuilder_11<U, U, T>(
               this,
               Invocation.method(#withConverter, [converter]),
             ),
@@ -1581,11 +1677,11 @@ class MockPostgrestFilterBuilder<T> extends _i1.Mock
   Uri appendSearchParams(String? key, String? value, [Uri? url]) =>
       (super.noSuchMethod(
             Invocation.method(#appendSearchParams, [key, value, url]),
-            returnValue: _FakeUri_11(
+            returnValue: _FakeUri_12(
               this,
               Invocation.method(#appendSearchParams, [key, value, url]),
             ),
-            returnValueForMissingStub: _FakeUri_11(
+            returnValueForMissingStub: _FakeUri_12(
               this,
               Invocation.method(#appendSearchParams, [key, value, url]),
             ),
@@ -1596,11 +1692,11 @@ class MockPostgrestFilterBuilder<T> extends _i1.Mock
   Uri overrideSearchParams(String? key, String? value) =>
       (super.noSuchMethod(
             Invocation.method(#overrideSearchParams, [key, value]),
-            returnValue: _FakeUri_11(
+            returnValue: _FakeUri_12(
               this,
               Invocation.method(#overrideSearchParams, [key, value]),
             ),
-            returnValueForMissingStub: _FakeUri_11(
+            returnValueForMissingStub: _FakeUri_12(
               this,
               Invocation.method(#overrideSearchParams, [key, value]),
             ),
@@ -1628,7 +1724,7 @@ class MockPostgrestFilterBuilder<T> extends _i1.Mock
                   ),
                   (T v) => _i3.Future<T>.value(v),
                 ) ??
-                _FakeFuture_12<T>(
+                _FakeFuture_13<T>(
                   this,
                   Invocation.method(#catchError, [onError], {#test: test}),
                 ),
@@ -1640,7 +1736,7 @@ class MockPostgrestFilterBuilder<T> extends _i1.Mock
                   ),
                   (T v) => _i3.Future<T>.value(v),
                 ) ??
-                _FakeFuture_12<T>(
+                _FakeFuture_13<T>(
                   this,
                   Invocation.method(#catchError, [onError], {#test: test}),
                 ),
@@ -1662,7 +1758,7 @@ class MockPostgrestFilterBuilder<T> extends _i1.Mock
                   ),
                   (U v) => _i3.Future<U>.value(v),
                 ) ??
-                _FakeFuture_12<U>(
+                _FakeFuture_13<U>(
                   this,
                   Invocation.method(#then, [onValue], {#onError: onError}),
                 ),
@@ -1674,7 +1770,7 @@ class MockPostgrestFilterBuilder<T> extends _i1.Mock
                   ),
                   (U v) => _i3.Future<U>.value(v),
                 ) ??
-                _FakeFuture_12<U>(
+                _FakeFuture_13<U>(
                   this,
                   Invocation.method(#then, [onValue], {#onError: onError}),
                 ),
@@ -1700,7 +1796,7 @@ class MockPostgrestFilterBuilder<T> extends _i1.Mock
                   ),
                   (T v) => _i3.Future<T>.value(v),
                 ) ??
-                _FakeFuture_12<T>(
+                _FakeFuture_13<T>(
                   this,
                   Invocation.method(
                     #timeout,
@@ -1720,7 +1816,7 @@ class MockPostgrestFilterBuilder<T> extends _i1.Mock
                   ),
                   (T v) => _i3.Future<T>.value(v),
                 ) ??
-                _FakeFuture_12<T>(
+                _FakeFuture_13<T>(
                   this,
                   Invocation.method(
                     #timeout,
@@ -1743,7 +1839,7 @@ class MockPostgrestFilterBuilder<T> extends _i1.Mock
                   ),
                   (T v) => _i3.Future<T>.value(v),
                 ) ??
-                _FakeFuture_12<T>(
+                _FakeFuture_13<T>(
                   this,
                   Invocation.method(#whenComplete, [action]),
                 ),
@@ -1755,7 +1851,7 @@ class MockPostgrestFilterBuilder<T> extends _i1.Mock
                   ),
                   (T v) => _i3.Future<T>.value(v),
                 ) ??
-                _FakeFuture_12<T>(
+                _FakeFuture_13<T>(
                   this,
                   Invocation.method(#whenComplete, [action]),
                 ),
@@ -1772,11 +1868,11 @@ class MockPostgrestTransformBuilder<T> extends _i1.Mock
   _i2.PostgrestTransformBuilder<T> copyWithUrl(Uri? url) =>
       (super.noSuchMethod(
             Invocation.method(#copyWithUrl, [url]),
-            returnValue: _FakePostgrestTransformBuilder_13<T>(
+            returnValue: _FakePostgrestTransformBuilder_14<T>(
               this,
               Invocation.method(#copyWithUrl, [url]),
             ),
-            returnValueForMissingStub: _FakePostgrestTransformBuilder_13<T>(
+            returnValueForMissingStub: _FakePostgrestTransformBuilder_14<T>(
               this,
               Invocation.method(#copyWithUrl, [url]),
             ),
@@ -1787,11 +1883,11 @@ class MockPostgrestTransformBuilder<T> extends _i1.Mock
   _i2.PostgrestTransformBuilder<T> setHeader(String? key, String? value) =>
       (super.noSuchMethod(
             Invocation.method(#setHeader, [key, value]),
-            returnValue: _FakePostgrestTransformBuilder_13<T>(
+            returnValue: _FakePostgrestTransformBuilder_14<T>(
               this,
               Invocation.method(#setHeader, [key, value]),
             ),
-            returnValueForMissingStub: _FakePostgrestTransformBuilder_13<T>(
+            returnValueForMissingStub: _FakePostgrestTransformBuilder_14<T>(
               this,
               Invocation.method(#setHeader, [key, value]),
             ),
@@ -1805,12 +1901,12 @@ class MockPostgrestTransformBuilder<T> extends _i1.Mock
       (super.noSuchMethod(
             Invocation.method(#select, [columns]),
             returnValue:
-                _FakePostgrestTransformBuilder_13<List<Map<String, dynamic>>>(
+                _FakePostgrestTransformBuilder_14<List<Map<String, dynamic>>>(
                   this,
                   Invocation.method(#select, [columns]),
                 ),
             returnValueForMissingStub:
-                _FakePostgrestTransformBuilder_13<List<Map<String, dynamic>>>(
+                _FakePostgrestTransformBuilder_14<List<Map<String, dynamic>>>(
                   this,
                   Invocation.method(#select, [columns]),
                 ),
@@ -1834,7 +1930,7 @@ class MockPostgrestTransformBuilder<T> extends _i1.Mock
                 #referencedTable: referencedTable,
               },
             ),
-            returnValue: _FakePostgrestTransformBuilder_13<T>(
+            returnValue: _FakePostgrestTransformBuilder_14<T>(
               this,
               Invocation.method(
                 #order,
@@ -1846,7 +1942,7 @@ class MockPostgrestTransformBuilder<T> extends _i1.Mock
                 },
               ),
             ),
-            returnValueForMissingStub: _FakePostgrestTransformBuilder_13<T>(
+            returnValueForMissingStub: _FakePostgrestTransformBuilder_14<T>(
               this,
               Invocation.method(
                 #order,
@@ -1872,7 +1968,7 @@ class MockPostgrestTransformBuilder<T> extends _i1.Mock
               [count],
               {#referencedTable: referencedTable},
             ),
-            returnValue: _FakePostgrestTransformBuilder_13<T>(
+            returnValue: _FakePostgrestTransformBuilder_14<T>(
               this,
               Invocation.method(
                 #limit,
@@ -1880,7 +1976,7 @@ class MockPostgrestTransformBuilder<T> extends _i1.Mock
                 {#referencedTable: referencedTable},
               ),
             ),
-            returnValueForMissingStub: _FakePostgrestTransformBuilder_13<T>(
+            returnValueForMissingStub: _FakePostgrestTransformBuilder_14<T>(
               this,
               Invocation.method(
                 #limit,
@@ -1903,7 +1999,7 @@ class MockPostgrestTransformBuilder<T> extends _i1.Mock
               [from, to],
               {#referencedTable: referencedTable},
             ),
-            returnValue: _FakePostgrestTransformBuilder_13<T>(
+            returnValue: _FakePostgrestTransformBuilder_14<T>(
               this,
               Invocation.method(
                 #range,
@@ -1911,7 +2007,7 @@ class MockPostgrestTransformBuilder<T> extends _i1.Mock
                 {#referencedTable: referencedTable},
               ),
             ),
-            returnValueForMissingStub: _FakePostgrestTransformBuilder_13<T>(
+            returnValueForMissingStub: _FakePostgrestTransformBuilder_14<T>(
               this,
               Invocation.method(
                 #range,
@@ -1927,12 +2023,12 @@ class MockPostgrestTransformBuilder<T> extends _i1.Mock
       (super.noSuchMethod(
             Invocation.method(#single, []),
             returnValue:
-                _FakePostgrestTransformBuilder_13<Map<String, dynamic>>(
+                _FakePostgrestTransformBuilder_14<Map<String, dynamic>>(
                   this,
                   Invocation.method(#single, []),
                 ),
             returnValueForMissingStub:
-                _FakePostgrestTransformBuilder_13<Map<String, dynamic>>(
+                _FakePostgrestTransformBuilder_14<Map<String, dynamic>>(
                   this,
                   Invocation.method(#single, []),
                 ),
@@ -1944,12 +2040,12 @@ class MockPostgrestTransformBuilder<T> extends _i1.Mock
       (super.noSuchMethod(
             Invocation.method(#maybeSingle, []),
             returnValue:
-                _FakePostgrestTransformBuilder_13<Map<String, dynamic>?>(
+                _FakePostgrestTransformBuilder_14<Map<String, dynamic>?>(
                   this,
                   Invocation.method(#maybeSingle, []),
                 ),
             returnValueForMissingStub:
-                _FakePostgrestTransformBuilder_13<Map<String, dynamic>?>(
+                _FakePostgrestTransformBuilder_14<Map<String, dynamic>?>(
                   this,
                   Invocation.method(#maybeSingle, []),
                 ),
@@ -1960,12 +2056,12 @@ class MockPostgrestTransformBuilder<T> extends _i1.Mock
   _i2.PostgrestTransformBuilder<String> csv() =>
       (super.noSuchMethod(
             Invocation.method(#csv, []),
-            returnValue: _FakePostgrestTransformBuilder_13<String>(
+            returnValue: _FakePostgrestTransformBuilder_14<String>(
               this,
               Invocation.method(#csv, []),
             ),
             returnValueForMissingStub:
-                _FakePostgrestTransformBuilder_13<String>(
+                _FakePostgrestTransformBuilder_14<String>(
                   this,
                   Invocation.method(#csv, []),
                 ),
@@ -1979,13 +2075,13 @@ class MockPostgrestTransformBuilder<T> extends _i1.Mock
       (super.noSuchMethod(
             Invocation.method(#count, [count]),
             returnValue:
-                _FakeResponsePostgrestBuilder_14<
+                _FakeResponsePostgrestBuilder_15<
                   _i2.PostgrestResponse<T>,
                   T,
                   T
                 >(this, Invocation.method(#count, [count])),
             returnValueForMissingStub:
-                _FakeResponsePostgrestBuilder_14<
+                _FakeResponsePostgrestBuilder_15<
                   _i2.PostgrestResponse<T>,
                   T,
                   T
@@ -1997,12 +2093,12 @@ class MockPostgrestTransformBuilder<T> extends _i1.Mock
   _i2.PostgrestBuilder<void, void, void> head() =>
       (super.noSuchMethod(
             Invocation.method(#head, []),
-            returnValue: _FakePostgrestBuilder_10<void, void, void>(
+            returnValue: _FakePostgrestBuilder_11<void, void, void>(
               this,
               Invocation.method(#head, []),
             ),
             returnValueForMissingStub:
-                _FakePostgrestBuilder_10<void, void, void>(
+                _FakePostgrestBuilder_11<void, void, void>(
                   this,
                   Invocation.method(#head, []),
                 ),
@@ -2019,13 +2115,13 @@ class MockPostgrestTransformBuilder<T> extends _i1.Mock
       (super.noSuchMethod(
             Invocation.method(#geojson, []),
             returnValue:
-                _FakeResponsePostgrestBuilder_14<
+                _FakeResponsePostgrestBuilder_15<
                   Map<String, dynamic>,
                   Map<String, dynamic>,
                   Map<String, dynamic>
                 >(this, Invocation.method(#geojson, [])),
             returnValueForMissingStub:
-                _FakeResponsePostgrestBuilder_14<
+                _FakeResponsePostgrestBuilder_15<
                   Map<String, dynamic>,
                   Map<String, dynamic>,
                   Map<String, dynamic>
@@ -2041,11 +2137,11 @@ class MockPostgrestTransformBuilder<T> extends _i1.Mock
   _i2.PostgrestTransformBuilder<T> maxAffected(int? value) =>
       (super.noSuchMethod(
             Invocation.method(#maxAffected, [value]),
-            returnValue: _FakePostgrestTransformBuilder_13<T>(
+            returnValue: _FakePostgrestTransformBuilder_14<T>(
               this,
               Invocation.method(#maxAffected, [value]),
             ),
-            returnValueForMissingStub: _FakePostgrestTransformBuilder_13<T>(
+            returnValueForMissingStub: _FakePostgrestTransformBuilder_14<T>(
               this,
               Invocation.method(#maxAffected, [value]),
             ),
@@ -2068,7 +2164,7 @@ class MockPostgrestTransformBuilder<T> extends _i1.Mock
               #buffers: buffers,
               #wal: wal,
             }),
-            returnValue: _FakePostgrestBuilder_10<String, String, String>(
+            returnValue: _FakePostgrestBuilder_11<String, String, String>(
               this,
               Invocation.method(#explain, [], {
                 #analyze: analyze,
@@ -2079,7 +2175,7 @@ class MockPostgrestTransformBuilder<T> extends _i1.Mock
               }),
             ),
             returnValueForMissingStub:
-                _FakePostgrestBuilder_10<String, String, String>(
+                _FakePostgrestBuilder_11<String, String, String>(
                   this,
                   Invocation.method(#explain, [], {
                     #analyze: analyze,
@@ -2098,11 +2194,11 @@ class MockPostgrestTransformBuilder<T> extends _i1.Mock
   ) =>
       (super.noSuchMethod(
             Invocation.method(#withConverter, [converter]),
-            returnValue: _FakePostgrestBuilder_10<U, U, T>(
+            returnValue: _FakePostgrestBuilder_11<U, U, T>(
               this,
               Invocation.method(#withConverter, [converter]),
             ),
-            returnValueForMissingStub: _FakePostgrestBuilder_10<U, U, T>(
+            returnValueForMissingStub: _FakePostgrestBuilder_11<U, U, T>(
               this,
               Invocation.method(#withConverter, [converter]),
             ),
@@ -2113,11 +2209,11 @@ class MockPostgrestTransformBuilder<T> extends _i1.Mock
   Uri appendSearchParams(String? key, String? value, [Uri? url]) =>
       (super.noSuchMethod(
             Invocation.method(#appendSearchParams, [key, value, url]),
-            returnValue: _FakeUri_11(
+            returnValue: _FakeUri_12(
               this,
               Invocation.method(#appendSearchParams, [key, value, url]),
             ),
-            returnValueForMissingStub: _FakeUri_11(
+            returnValueForMissingStub: _FakeUri_12(
               this,
               Invocation.method(#appendSearchParams, [key, value, url]),
             ),
@@ -2128,11 +2224,11 @@ class MockPostgrestTransformBuilder<T> extends _i1.Mock
   Uri overrideSearchParams(String? key, String? value) =>
       (super.noSuchMethod(
             Invocation.method(#overrideSearchParams, [key, value]),
-            returnValue: _FakeUri_11(
+            returnValue: _FakeUri_12(
               this,
               Invocation.method(#overrideSearchParams, [key, value]),
             ),
-            returnValueForMissingStub: _FakeUri_11(
+            returnValueForMissingStub: _FakeUri_12(
               this,
               Invocation.method(#overrideSearchParams, [key, value]),
             ),
@@ -2160,7 +2256,7 @@ class MockPostgrestTransformBuilder<T> extends _i1.Mock
                   ),
                   (T v) => _i3.Future<T>.value(v),
                 ) ??
-                _FakeFuture_12<T>(
+                _FakeFuture_13<T>(
                   this,
                   Invocation.method(#catchError, [onError], {#test: test}),
                 ),
@@ -2172,7 +2268,7 @@ class MockPostgrestTransformBuilder<T> extends _i1.Mock
                   ),
                   (T v) => _i3.Future<T>.value(v),
                 ) ??
-                _FakeFuture_12<T>(
+                _FakeFuture_13<T>(
                   this,
                   Invocation.method(#catchError, [onError], {#test: test}),
                 ),
@@ -2194,7 +2290,7 @@ class MockPostgrestTransformBuilder<T> extends _i1.Mock
                   ),
                   (U v) => _i3.Future<U>.value(v),
                 ) ??
-                _FakeFuture_12<U>(
+                _FakeFuture_13<U>(
                   this,
                   Invocation.method(#then, [onValue], {#onError: onError}),
                 ),
@@ -2206,7 +2302,7 @@ class MockPostgrestTransformBuilder<T> extends _i1.Mock
                   ),
                   (U v) => _i3.Future<U>.value(v),
                 ) ??
-                _FakeFuture_12<U>(
+                _FakeFuture_13<U>(
                   this,
                   Invocation.method(#then, [onValue], {#onError: onError}),
                 ),
@@ -2232,7 +2328,7 @@ class MockPostgrestTransformBuilder<T> extends _i1.Mock
                   ),
                   (T v) => _i3.Future<T>.value(v),
                 ) ??
-                _FakeFuture_12<T>(
+                _FakeFuture_13<T>(
                   this,
                   Invocation.method(
                     #timeout,
@@ -2252,7 +2348,7 @@ class MockPostgrestTransformBuilder<T> extends _i1.Mock
                   ),
                   (T v) => _i3.Future<T>.value(v),
                 ) ??
-                _FakeFuture_12<T>(
+                _FakeFuture_13<T>(
                   this,
                   Invocation.method(
                     #timeout,
@@ -2275,7 +2371,7 @@ class MockPostgrestTransformBuilder<T> extends _i1.Mock
                   ),
                   (T v) => _i3.Future<T>.value(v),
                 ) ??
-                _FakeFuture_12<T>(
+                _FakeFuture_13<T>(
                   this,
                   Invocation.method(#whenComplete, [action]),
                 ),
@@ -2287,7 +2383,7 @@ class MockPostgrestTransformBuilder<T> extends _i1.Mock
                   ),
                   (T v) => _i3.Future<T>.value(v),
                 ) ??
-                _FakeFuture_12<T>(
+                _FakeFuture_13<T>(
                   this,
                   Invocation.method(#whenComplete, [action]),
                 ),
@@ -2312,8 +2408,8 @@ class MockRealtimeChannel extends _i1.Mock implements _i2.RealtimeChannel {
   _i4.Push get joinPush =>
       (super.noSuchMethod(
             Invocation.getter(#joinPush),
-            returnValue: _FakePush_15(this, Invocation.getter(#joinPush)),
-            returnValueForMissingStub: _FakePush_15(
+            returnValue: _FakePush_16(this, Invocation.getter(#joinPush)),
+            returnValueForMissingStub: _FakePush_16(
               this,
               Invocation.getter(#joinPush),
             ),
@@ -2324,11 +2420,11 @@ class MockRealtimeChannel extends _i1.Mock implements _i2.RealtimeChannel {
   _i2.RealtimePresence get presence =>
       (super.noSuchMethod(
             Invocation.getter(#presence),
-            returnValue: _FakeRealtimePresence_16(
+            returnValue: _FakeRealtimePresence_17(
               this,
               Invocation.getter(#presence),
             ),
-            returnValueForMissingStub: _FakeRealtimePresence_16(
+            returnValueForMissingStub: _FakeRealtimePresence_17(
               this,
               Invocation.getter(#presence),
             ),
@@ -2702,7 +2798,7 @@ class MockRealtimeChannel extends _i1.Mock implements _i2.RealtimeChannel {
   @override
   _i2.RealtimeChannel onEvents(
     String? type,
-    _i6.ChannelFilter? filter,
+    _i7.ChannelFilter? filter,
     _i2.BindingCallback? callback,
   ) =>
       (super.noSuchMethod(
@@ -2735,17 +2831,17 @@ class MockRealtimeChannel extends _i1.Mock implements _i2.RealtimeChannel {
 
   @override
   _i4.Push push(
-    _i7.ChannelEvents? event,
+    _i8.ChannelEvents? event,
     Map<String, dynamic>? payload, [
     Duration? timeout,
   ]) =>
       (super.noSuchMethod(
             Invocation.method(#push, [event, payload, timeout]),
-            returnValue: _FakePush_15(
+            returnValue: _FakePush_16(
               this,
               Invocation.method(#push, [event, payload, timeout]),
             ),
-            returnValueForMissingStub: _FakePush_15(
+            returnValueForMissingStub: _FakePush_16(
               this,
               Invocation.method(#push, [event, payload, timeout]),
             ),
@@ -2790,7 +2886,7 @@ class MockRealtimeChannel extends _i1.Mock implements _i2.RealtimeChannel {
 
   @override
   _i3.Future<_i2.ChannelResponse> send({
-    required _i6.RealtimeListenTypes? type,
+    required _i7.RealtimeListenTypes? type,
     String? event,
     required Map<String, dynamic>? payload,
     Map<String, dynamic>? opts = const {},
@@ -2996,8 +3092,8 @@ class MockSession extends _i1.Mock implements _i2.Session {
   _i2.User get user =>
       (super.noSuchMethod(
             Invocation.getter(#user),
-            returnValue: _FakeUser_17(this, Invocation.getter(#user)),
-            returnValueForMissingStub: _FakeUser_17(
+            returnValue: _FakeUser_18(this, Invocation.getter(#user)),
+            returnValueForMissingStub: _FakeUser_18(
               this,
               Invocation.getter(#user),
             ),
@@ -3048,7 +3144,7 @@ class MockSession extends _i1.Mock implements _i2.Session {
               #providerRefreshToken: providerRefreshToken,
               #user: user,
             }),
-            returnValue: _FakeSession_18(
+            returnValue: _FakeSession_19(
               this,
               Invocation.method(#copyWith, [], {
                 #accessToken: accessToken,
@@ -3060,7 +3156,7 @@ class MockSession extends _i1.Mock implements _i2.Session {
                 #user: user,
               }),
             ),
-            returnValueForMissingStub: _FakeSession_18(
+            returnValueForMissingStub: _FakeSession_19(
               this,
               Invocation.method(#copyWith, [], {
                 #accessToken: accessToken,

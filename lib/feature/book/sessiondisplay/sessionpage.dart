@@ -7,6 +7,7 @@ import 'package:ontrain/UI/statusChip.dart';
 import 'package:ontrain/controller/authControlller.dart';
 import 'package:ontrain/controller/bookingController.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
+import 'package:ontrain/core/responsive.dart';
 import 'package:ontrain/data/enum/bookingStatus.dart';
 import 'package:ontrain/data/enum/userRole.dart';
 import 'package:ontrain/data/object/booking.dart';
@@ -75,90 +76,142 @@ class _SessionPageState extends State<SessionPage> {
           const GlassBackdrop(),
           SafeArea(
             bottom: false,
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 640),
-                child: SizedBox.expand(
-                  child: Column(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-                        child: _SessionHeader(
-                          title: l10n.sessionsTitle,
-                          disputesTooltip: l10n.disputesTitle,
-                          onDisputes: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => const DisputePage(),
-                            ),
-                          ),
-                        ),
-                      ),
-                      Consumer<Bookingcontroller>(
-                        builder: (context, controller, child) {
-                          return _GlassSessionTabs(
-                            selectedIndex: pageIndex,
-                            onSelected: _changePage,
-                            tabs: [
-                              _GlassTabData(
-                                label: l10n.sessionsCompletedTab,
-                                count: controller.completed.length,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final wide = AppLayout.isWide(constraints);
+                return Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: wide ? AppLayout.contentMaxWidth : 640,
+                    ),
+                    child: SizedBox.expand(
+                      child: LayoutBuilder(
+                        builder: (context, inner) {
+                          final horizontal = AppLayout.horizontalPadding(
+                            inner.maxWidth,
+                          );
+                          return Column(
+                            children: [
+                              Padding(
+                                padding: EdgeInsets.fromLTRB(
+                                  horizontal,
+                                  12,
+                                  horizontal,
+                                  0,
+                                ),
+                                child: _SessionHeader(
+                                  title: l10n.sessionsTitle,
+                                  disputesTooltip: l10n.disputesTitle,
+                                  onDisputes: () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) => const DisputePage(),
+                                    ),
+                                  ),
+                                ),
                               ),
-                              _GlassTabData(
-                                label: l10n.sessionsUpcomingTab,
-                                count: controller.upcoming.length,
+                              Consumer<Bookingcontroller>(
+                                builder: (context, controller, child) {
+                                  return _GlassSessionTabs(
+                                    selectedIndex: pageIndex,
+                                    onSelected: _changePage,
+                                    tabs: [
+                                      _GlassTabData(
+                                        label: l10n.sessionsCompletedTab,
+                                        count: controller.completed.length,
+                                      ),
+                                      _GlassTabData(
+                                        label: l10n.sessionsUpcomingTab,
+                                        count: controller.upcoming.length,
+                                      ),
+                                      _GlassTabData(
+                                        label: l10n.sessionsCancelledTab,
+                                        count: controller.cancelled.length,
+                                      ),
+                                    ],
+                                  );
+                                },
                               ),
-                              _GlassTabData(
-                                label: l10n.sessionsCancelledTab,
-                                count: controller.cancelled.length,
+                              Expanded(
+                                child: Consumer<Bookingcontroller>(
+                                  builder: (context, controller, child) {
+                                    final lists = [
+                                      controller.completed,
+                                      controller.upcoming,
+                                      controller.cancelled,
+                                    ];
+                                    if (lists[pageIndex].isEmpty) {
+                                      return _EmptySessions(
+                                        message: _emptyMessage(pageIndex, l10n),
+                                        icon: _emptyIcon(pageIndex),
+                                      );
+                                    }
+                                    return _buildSessionList(
+                                      context,
+                                      bookings: lists[pageIndex],
+                                      isPt: isPt,
+                                      wide: wide,
+                                      horizontal: horizontal,
+                                    );
+                                  },
+                                ),
                               ),
                             ],
                           );
                         },
                       ),
-                      Expanded(
-                        child: Consumer<Bookingcontroller>(
-                          builder: (context, controller, child) {
-                            final lists = [
-                              controller.completed,
-                              controller.upcoming,
-                              controller.cancelled,
-                            ];
-                            if (lists[pageIndex].isEmpty) {
-                              return _EmptySessions(
-                                message: _emptyMessage(pageIndex, l10n),
-                                icon: _emptyIcon(pageIndex),
-                              );
-                            }
-                            return ListView.separated(
-                              padding: EdgeInsets.fromLTRB(
-                                20,
-                                4,
-                                20,
-                                MediaQuery.paddingOf(context).bottom + 24,
-                              ),
-                              itemCount: lists[pageIndex].length,
-                              separatorBuilder: (context, index) =>
-                                  const SizedBox(height: 12),
-                              itemBuilder: (context, index) {
-                                final booking = lists[pageIndex][index];
-                                return _BookingCard(
-                                  booking: booking,
-                                  isPt: isPt,
-                                );
-                              },
-                            );
-                          },
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
+                );
+              },
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildSessionList(
+    BuildContext context, {
+    required List<Booking> bookings,
+    required bool isPt,
+    required bool wide,
+    required double horizontal,
+  }) {
+    final bottom = MediaQuery.paddingOf(context).bottom + 24;
+    if (!wide) {
+      return ListView.separated(
+        padding: EdgeInsets.fromLTRB(horizontal, 4, horizontal, bottom),
+        itemCount: bookings.length,
+        separatorBuilder: (context, index) => const SizedBox(height: 12),
+        itemBuilder: (context, index) =>
+            _BookingCard(booking: bookings[index], isPt: isPt),
+      );
+    }
+
+    // Laptop layout: cards flow into two or three columns instead of one long
+    // phone-width list.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const spacing = 16.0;
+        final available = constraints.maxWidth - horizontal * 2;
+        final columns = available >= 1050 ? 3 : 2;
+        final cardWidth = (available - spacing * (columns - 1)) / columns;
+        return SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(horizontal, 4, horizontal, bottom),
+          child: Wrap(
+            spacing: spacing,
+            runSpacing: spacing,
+            children: [
+              for (final booking in bookings)
+                SizedBox(
+                  width: cardWidth,
+                  child: _BookingCard(booking: booking, isPt: isPt),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -551,6 +604,8 @@ class _BookingCard extends StatelessWidget {
                 bookingId: booking.id!,
                 ptId: booking.pt?.id ?? '',
                 ptName: ptName,
+                ptAvatarUrl: booking.pt?.avatarUrl,
+                ptGender: booking.pt?.gender,
               ),
             ),
           ),
@@ -595,6 +650,8 @@ class _BookingCard extends StatelessWidget {
                     bookingId: booking.id!,
                     ptId: booking.pt?.id ?? '',
                     ptName: ptName,
+                    ptAvatarUrl: booking.pt?.avatarUrl,
+                    ptGender: booking.pt?.gender,
                   ),
                 ),
               );

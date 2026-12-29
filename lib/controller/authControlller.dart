@@ -1,4 +1,5 @@
 import 'dart:core';
+import 'dart:typed_data';
 
 import 'package:flutter/cupertino.dart';
 import 'package:ontrain/data/enum/userRole.dart';
@@ -17,10 +18,14 @@ class AuthController extends ChangeNotifier {
   UserData? _user;
   String? error;
   bool _googleSignInLoading = false;
+  bool _avatarUploading = false;
   UserData? get user => _user;
 
   /// True while Supabase is handing off to the browser for Google sign-in.
   bool get googleSignInLoading => _googleSignInLoading;
+
+  /// True while the profile picture is being uploaded to Supabase Storage.
+  bool get avatarUploading => _avatarUploading;
 
   /// Starts Google OAuth. The session arrives asynchronously through the auth
   /// deep link, so success here only means the browser was opened.
@@ -158,13 +163,33 @@ class AuthController extends ChangeNotifier {
     final result = await repo.getCurrentUser();
 
     if (result.isSuccess) {
-      _user = result.data;
+      final user = result.data;
+      _user = user;
+      error = null;
       state = ViewState.success;
-    } else {
-      error = result.error!.message;
-      state = ViewState.error;
+      notifyListeners();
+
+      final avatarUrl = user?.avatarUrl;
+      if (user != null &&
+          avatarUrl != null &&
+          Authrepo.isGoogleAvatarUrl(avatarUrl)) {
+        final synced = await repo.syncGoogleAvatar(avatarUrl);
+        final syncedUrl = synced.data;
+        final current = _user;
+        if (synced.isSuccess &&
+            syncedUrl != null &&
+            syncedUrl != avatarUrl &&
+            current != null &&
+            current.id == user.id) {
+          _user = current.copyWith(avatarUrl: syncedUrl);
+          notifyListeners();
+        }
+      }
+      return;
     }
 
+    error = result.error!.message;
+    state = ViewState.error;
     notifyListeners();
   }
 
@@ -174,6 +199,7 @@ class AuthController extends ChangeNotifier {
     required String fullName,
     String? phone,
     DateTime? dateOfBirth,
+    String? gender,
   }) async {
     final current = _user;
     if (current == null || current.id == null) {
@@ -201,6 +227,7 @@ class AuthController extends ChangeNotifier {
         fullName: trimmedName,
         phone: phone,
         dateOfBirth: dateOfBirth,
+        gender: gender,
       );
       if (result.isSuccess && result.data != null) {
         _user = result.data;
@@ -216,6 +243,54 @@ class AuthController extends ChangeNotifier {
       state = ViewState.error;
       notifyListeners();
       return Result.failure(RepoError(message: error!, code: 500));
+    }
+  }
+
+  /// Uploads a new profile picture and refreshes the cached user with the
+  /// returned `profiles` row.
+  Future<Result<UserData>> uploadAvatar({
+    required Uint8List bytes,
+    required String contentType,
+  }) async {
+    final current = _user;
+    if (current == null || current.id == null) {
+      error = 'No user signed in';
+      state = ViewState.error;
+      notifyListeners();
+      return Result.failure(RepoError(message: error!, code: 401));
+    }
+    if (_avatarUploading) {
+      return Result.failure(
+        RepoError(message: 'Avatar upload is already in progress', code: 409),
+      );
+    }
+
+    _avatarUploading = true;
+    state = ViewState.loading;
+    error = null;
+    notifyListeners();
+
+    try {
+      final result = await repo.uploadAvatar(
+        userId: current.id!,
+        bytes: bytes,
+        contentType: contentType,
+      );
+      if (result.isSuccess && result.data != null) {
+        _user = result.data;
+        state = ViewState.success;
+      } else {
+        error = result.error?.message ?? 'Failed to update avatar';
+        state = ViewState.error;
+      }
+      return result;
+    } catch (e) {
+      error = e.toString();
+      state = ViewState.error;
+      return Result.failure(RepoError(message: error!, code: 500));
+    } finally {
+      _avatarUploading = false;
+      notifyListeners();
     }
   }
 }

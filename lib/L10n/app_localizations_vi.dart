@@ -208,6 +208,12 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get signUpWithGoogle => 'Đăng ký với Google';
+
+  @override
+  String get signUpGoogleFailed => 'Không thể mở đăng ký Google';
+
+  @override
   String get ptListTitle => 'Huấn luyện viên cá nhân';
 
   @override
@@ -663,6 +669,21 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get profileNameRequired => 'Vui lòng nhập họ và tên';
+
+  @override
+  String get profileGenderLabel => 'Giới tính';
+
+  @override
+  String get profileGenderUnset => 'Chưa chọn';
+
+  @override
+  String get profileChangeAvatar => 'Đổi ảnh đại diện';
+
+  @override
+  String get avatarUploaded => 'Đã cập nhật ảnh đại diện';
+
+  @override
+  String get avatarUploadFailed => 'Không thể cập nhật ảnh đại diện';
 
   @override
   String get specialtiesTitle => 'Chuyên môn';

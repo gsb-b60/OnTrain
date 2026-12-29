@@ -3,6 +3,7 @@ import 'package:ontrain/L10n/filter_labels.dart';
 import 'package:ontrain/L10n/l10n.dart';
 import 'package:ontrain/core/constrants/app_colors.dart';
 import 'package:ontrain/core/constrants/app_size.dart';
+import 'package:ontrain/core/responsive.dart';
 import 'package:ontrain/data/object/pt_filter.dart';
 
 /// Full-screen picker for the PT discovery filters.
@@ -104,126 +105,134 @@ class _FilterpageState extends State<Filterpage> {
             ),
           ),
           Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton.icon(
-                      onPressed: _reset,
-                      icon: const Icon(Icons.restart_alt, size: 18),
-                      label: Text(l10n.filtersReset),
-                      style: TextButton.styleFrom(
-                        foregroundColor: AppColors.aquaTeal,
-                      ),
-                    ),
-                  ),
-                  _sectionTitle(l10n.filtersGender),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      _choiceChip(
-                        label: l10n.genderMale,
-                        selected: _genders.contains(PTFilter.genderMale),
-                        onSelected: (selected) => setState(() {
-                          selected
-                              ? _genders.add(PTFilter.genderMale)
-                              : _genders.remove(PTFilter.genderMale);
-                        }),
-                      ),
-                      _choiceChip(
-                        label: l10n.genderFemale,
-                        selected: _genders.contains(PTFilter.genderFemale),
-                        onSelected: (selected) => setState(() {
-                          selected
-                              ? _genders.add(PTFilter.genderFemale)
-                              : _genders.remove(PTFilter.genderFemale);
-                        }),
-                      ),
-                    ],
-                  ),
-                  const Divider(height: 32),
-                  Row(
-                    children: [
-                      const Icon(Icons.star, color: AppColors.warning),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          l10n.filtersTopRated,
-                          style: const TextStyle(fontWeight: FontWeight.w600),
+            child: ResponsiveContent(
+              maxWidth: 720,
+              fillHeight: true,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 30,
+                  vertical: 16,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton.icon(
+                        onPressed: _reset,
+                        icon: const Icon(Icons.restart_alt, size: 18),
+                        label: Text(l10n.filtersReset),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.aquaTeal,
                         ),
                       ),
-                      Switch(
-                        value: _topRatedOnly,
-                        onChanged: (value) =>
-                            setState(() => _topRatedOnly = value),
-                        activeThumbColor: AppColors.aquaTeal,
-                      ),
-                    ],
-                  ),
-                  const Divider(height: 32),
-                  _sectionTitle(l10n.filtersExperience),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: PTExperienceRange.values
-                        .map(
-                          (range) => _choiceChip(
-                            label: range.localizedLabel(l10n),
-                            selected: _experienceRanges.contains(range),
-                            onSelected: (selected) => setState(() {
-                              selected
-                                  ? _experienceRanges.add(range)
-                                  : _experienceRanges.remove(range);
-                            }),
+                    ),
+                    _sectionTitle(l10n.filtersGender),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        _choiceChip(
+                          label: l10n.genderMale,
+                          selected: _genders.contains(PTFilter.genderMale),
+                          onSelected: (selected) => setState(() {
+                            selected
+                                ? _genders.add(PTFilter.genderMale)
+                                : _genders.remove(PTFilter.genderMale);
+                          }),
+                        ),
+                        _choiceChip(
+                          label: l10n.genderFemale,
+                          selected: _genders.contains(PTFilter.genderFemale),
+                          onSelected: (selected) => setState(() {
+                            selected
+                                ? _genders.add(PTFilter.genderFemale)
+                                : _genders.remove(PTFilter.genderFemale);
+                          }),
+                        ),
+                      ],
+                    ),
+                    const Divider(height: 32),
+                    Row(
+                      children: [
+                        const Icon(Icons.star, color: AppColors.warning),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            l10n.filtersTopRated,
+                            style: const TextStyle(fontWeight: FontWeight.w600),
                           ),
-                        )
-                        .toList(),
-                  ),
-                  const Divider(height: 32),
-                  Row(
-                    children: [
-                      _sectionTitle(l10n.filtersAge),
-                      const Spacer(),
-                      Switch(
-                        value: _ageEnabled,
-                        onChanged: (value) =>
-                            setState(() => _ageEnabled = value),
-                        activeThumbColor: AppColors.aquaTeal,
-                      ),
-                    ],
-                  ),
-                  if (_ageEnabled) ...[
-                    RangeSlider(
-                      values: _ageRange,
-                      min: _minAge,
-                      max: _maxAge,
-                      divisions: (_maxAge - _minAge).round(),
-                      labels: RangeLabels(
-                        _ageRange.start.round().toString(),
-                        _ageRange.end.round().toString(),
-                      ),
-                      onChanged: (values) => setState(() => _ageRange = values),
+                        ),
+                        Switch(
+                          value: _topRatedOnly,
+                          onChanged: (value) =>
+                              setState(() => _topRatedOnly = value),
+                          activeThumbColor: AppColors.aquaTeal,
+                        ),
+                      ],
                     ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(l10n.yearsCount('${_ageRange.start.round()}')),
-                          Text(l10n.yearsCount('${_ageRange.end.round()}')),
-                        ],
+                    const Divider(height: 32),
+                    _sectionTitle(l10n.filtersExperience),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: PTExperienceRange.values
+                          .map(
+                            (range) => _choiceChip(
+                              label: range.localizedLabel(l10n),
+                              selected: _experienceRanges.contains(range),
+                              onSelected: (selected) => setState(() {
+                                selected
+                                    ? _experienceRanges.add(range)
+                                    : _experienceRanges.remove(range);
+                              }),
+                            ),
+                          )
+                          .toList(),
+                    ),
+                    const Divider(height: 32),
+                    Row(
+                      children: [
+                        _sectionTitle(l10n.filtersAge),
+                        const Spacer(),
+                        Switch(
+                          value: _ageEnabled,
+                          onChanged: (value) =>
+                              setState(() => _ageEnabled = value),
+                          activeThumbColor: AppColors.aquaTeal,
+                        ),
+                      ],
+                    ),
+                    if (_ageEnabled) ...[
+                      RangeSlider(
+                        values: _ageRange,
+                        min: _minAge,
+                        max: _maxAge,
+                        divisions: (_maxAge - _minAge).round(),
+                        labels: RangeLabels(
+                          _ageRange.start.round().toString(),
+                          _ageRange.end.round().toString(),
+                        ),
+                        onChanged: (values) =>
+                            setState(() => _ageRange = values),
                       ),
-                    ),
-                  ] else
-                    Text(
-                      l10n.filtersAgeHint,
-                      style: const TextStyle(color: AppColors.gray500),
-                    ),
-                ],
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(l10n.yearsCount('${_ageRange.start.round()}')),
+                            Text(l10n.yearsCount('${_ageRange.end.round()}')),
+                          ],
+                        ),
+                      ),
+                    ] else
+                      Text(
+                        l10n.filtersAgeHint,
+                        style: const TextStyle(color: AppColors.gray500),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),

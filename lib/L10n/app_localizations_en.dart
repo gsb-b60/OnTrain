@@ -208,6 +208,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get signUpWithGoogle => 'Sign up with Google';
+
+  @override
+  String get signUpGoogleFailed => 'Could not open Google sign-up';
+
+  @override
   String get ptListTitle => 'Personal Trainer';
 
   @override
@@ -663,6 +669,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileNameRequired => 'Please enter your full name';
+
+  @override
+  String get profileGenderLabel => 'Gender';
+
+  @override
+  String get profileGenderUnset => 'Not set';
+
+  @override
+  String get profileChangeAvatar => 'Change profile picture';
+
+  @override
+  String get avatarUploaded => 'Profile picture updated';
+
+  @override
+  String get avatarUploadFailed => 'Could not update profile picture';
 
   @override
   String get specialtiesTitle => 'Specialties';
