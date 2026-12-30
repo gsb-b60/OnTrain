@@ -22,6 +22,7 @@ import 'package:ontrain/controller/authControlller.dart';
 import 'package:ontrain/data/enum/userRole.dart';
 import 'package:ontrain/data/object/user.dart';
 import 'package:ontrain/feature/profile/profilepage.dart';
+import 'package:ontrain/feature/profile/updateprofilepage.dart';
 import 'package:ontrain/model/result.dart';
 import 'package:ontrain/repo/auth/authRepo.dart';
 import 'package:provider/provider.dart';
@@ -174,13 +175,21 @@ void main() {
         find.byKey(const Key('profile-full-name-field')),
         'Trần Minh',
       );
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('profile-full-name-save-button')));
+      await tester.pumpAndSettle();
       await tester.enterText(
         find.byKey(const Key('profile-phone-field')),
         '+84 901 234 567',
       );
-      await tester.tap(find.byKey(const Key('profile-save-button')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('profile-phone-save-button')));
       await tester.pumpAndSettle();
 
+      Navigator.of(tester.element(find.byType(ProfileUpdatePage))).pop();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ProfileUpdatePage), findsNothing);
       expect(find.text('Trần Minh'), findsOneWidget);
       expect(find.text('+84 901 234 567'), findsOneWidget);
       expect(find.text('Profile updated'), findsOneWidget);

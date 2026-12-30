@@ -665,6 +665,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get profileSave => 'Lưu thay đổi';
 
   @override
+  String get profileSaveField => 'Lưu';
+
+  @override
   String get profileSaved => 'Đã cập nhật hồ sơ';
 
   @override

@@ -418,6 +418,7 @@
   "profilePhoneNotSet": "Phone not set",
   "profileDateNotSet": "Not set",
   "profileSave": "Save Changes",
+  "profileSaveField": "Save",
   "profileSaved": "Profile updated",
   "profileNameRequired": "Please enter your full name",
   "profileGenderLabel": "Gender",

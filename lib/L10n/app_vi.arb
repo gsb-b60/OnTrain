@@ -216,6 +216,7 @@
   "profilePhoneNotSet": "Chưa cập nhật số điện thoại",
   "profileDateNotSet": "Chưa cập nhật",
   "profileSave": "Lưu thay đổi",
+  "profileSaveField": "Lưu",
   "profileSaved": "Đã cập nhật hồ sơ",
   "profileNameRequired": "Vui lòng nhập họ và tên",
   "profileGenderLabel": "Giới tính",

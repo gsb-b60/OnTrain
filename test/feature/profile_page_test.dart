@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ontrain/L10n/l10n.dart';
@@ -39,6 +41,7 @@ class _FakeAuthrepo extends Authrepo {
 
   UserData user;
   Result<UserData>? updateResult;
+  Future<void>? updateGate;
   int updateCalls = 0;
   String? lastFullName;
   String? lastPhone;
@@ -61,6 +64,7 @@ class _FakeAuthrepo extends Authrepo {
     lastPhone = phone;
     lastDateOfBirth = dateOfBirth;
     lastGender = gender;
+    if (updateGate != null) await updateGate;
     if (updateResult != null) return updateResult!;
     user = user.copyWith(
       fullName: fullName,
@@ -146,15 +150,109 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('editing and saving updates the cached user and profile page', (
+  testWidgets(
+    'saving full name updates only that field and keeps the page open',
+    (tester) async {
+      final repo = _FakeAuthrepo(_user());
+      final auth = await _pumpProfilePage(tester, repo.user, repo: repo);
+
+      await _openEditPage(tester);
+
+      expect(find.text('Edit Profile'), findsOneWidget);
+      expect(
+        tester
+            .widget<TextFormField>(
+              find.byKey(const Key('profile-full-name-field')),
+            )
+            .controller!
+            .text,
+        'Nguyễn Văn Hưng',
+      );
+      expect(
+        tester
+            .widget<TextFormField>(find.byKey(const Key('profile-phone-field')))
+            .controller!
+            .text,
+        '+84 912 345 678',
+      );
+      expect(
+        tester
+            .widget<TextFormField>(find.byKey(const Key('profile-email-field')))
+            .controller!
+            .text,
+        'hung.nguyen@ontrain.vn',
+      );
+      expect(
+        tester
+            .widget<EditableText>(
+              find.descendant(
+                of: find.byKey(const Key('profile-email-field')),
+                matching: find.byType(EditableText),
+              ),
+            )
+            .readOnly,
+        isTrue,
+      );
+
+      await tester.enterText(
+        find.byKey(const Key('profile-full-name-field')),
+        '  Trần Minh  ',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('profile-full-name-save-button')));
+      await tester.pumpAndSettle();
+
+      expect(repo.updateCalls, 1);
+      expect(repo.lastFullName, 'Trần Minh');
+      expect(repo.lastPhone, '+84 912 345 678');
+      expect(repo.lastDateOfBirth, DateTime(1995, 4, 12));
+      expect(repo.lastGender, isNull);
+      expect(auth.user!.fullName, 'Trần Minh');
+      expect(auth.user!.phone, '+84 912 345 678');
+      expect(find.byType(ProfileUpdatePage), findsOneWidget);
+      expect(find.text('Profile updated'), findsOneWidget);
+      expect(
+        tester
+            .widget<TextFormField>(
+              find.byKey(const Key('profile-full-name-field')),
+            )
+            .controller!
+            .text,
+        'Trần Minh',
+      );
+
+      Navigator.of(tester.element(find.byType(ProfileUpdatePage))).pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(ProfileUpdatePage), findsNothing);
+      expect(find.text('Trần Minh'), findsOneWidget);
+      expect(find.text('+84 912 345 678'), findsOneWidget);
+    },
+  );
+
+  testWidgets('saving a field does not persist unsaved edits in other fields', (
     tester,
   ) async {
     final repo = _FakeAuthrepo(_user());
     final auth = await _pumpProfilePage(tester, repo.user, repo: repo);
-
     await _openEditPage(tester);
 
-    expect(find.text('Edit Profile'), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const Key('profile-full-name-field')),
+      'Trần Minh',
+    );
+    await tester.enterText(
+      find.byKey(const Key('profile-phone-field')),
+      '+84 901 234 567',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('profile-phone-save-button')));
+    await tester.pumpAndSettle();
+
+    expect(repo.updateCalls, 1);
+    expect(repo.lastPhone, '+84 901 234 567');
+    expect(repo.lastFullName, 'Nguyễn Văn Hưng');
+    expect(auth.user!.phone, '+84 901 234 567');
+    expect(auth.user!.fullName, 'Nguyễn Văn Hưng');
     expect(
       tester
           .widget<TextFormField>(
@@ -162,55 +260,82 @@ void main() {
           )
           .controller!
           .text,
-      'Nguyễn Văn Hưng',
+      'Trần Minh',
+    );
+
+    await tester.tap(find.byKey(const Key('profile-full-name-save-button')));
+    await tester.pumpAndSettle();
+
+    expect(repo.updateCalls, 2);
+    expect(repo.lastFullName, 'Trần Minh');
+    expect(repo.lastPhone, '+84 901 234 567');
+  });
+
+  testWidgets('only one field can be saved at a time', (tester) async {
+    final repo = _FakeAuthrepo(_user());
+    final gate = Completer<void>();
+    repo.updateGate = gate.future;
+    final auth = await _pumpProfilePage(tester, repo.user, repo: repo);
+    await _openEditPage(tester);
+
+    await tester.enterText(
+      find.byKey(const Key('profile-full-name-field')),
+      'Trần Minh',
+    );
+    await tester.enterText(
+      find.byKey(const Key('profile-phone-field')),
+      '+84 901 234 567',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('profile-full-name-save-button')));
+    await tester.pump();
+
+    expect(repo.updateCalls, 1);
+    expect(
+      tester
+          .widget<TextFormField>(
+            find.byKey(const Key('profile-full-name-field')),
+          )
+          .enabled,
+      isFalse,
+    );
+    expect(
+      tester
+          .widget<TextFormField>(find.byKey(const Key('profile-phone-field')))
+          .enabled,
+      isFalse,
+    );
+
+    await tester.tap(find.byKey(const Key('profile-phone-save-button')));
+    await tester.pump();
+    expect(repo.updateCalls, 1);
+
+    gate.complete();
+    await tester.pumpAndSettle();
+
+    expect(auth.user!.fullName, 'Trần Minh');
+    expect(auth.user!.phone, '+84 912 345 678');
+    expect(
+      tester
+          .widget<TextFormField>(
+            find.byKey(const Key('profile-full-name-field')),
+          )
+          .enabled,
+      isTrue,
+    );
+    expect(
+      tester
+          .widget<TextFormField>(find.byKey(const Key('profile-phone-field')))
+          .enabled,
+      isTrue,
     );
     expect(
       tester
           .widget<TextFormField>(find.byKey(const Key('profile-phone-field')))
           .controller!
           .text,
-      '+84 912 345 678',
-    );
-    expect(
-      tester
-          .widget<TextFormField>(find.byKey(const Key('profile-email-field')))
-          .controller!
-          .text,
-      'hung.nguyen@ontrain.vn',
-    );
-    expect(
-      tester
-          .widget<EditableText>(
-            find.descendant(
-              of: find.byKey(const Key('profile-email-field')),
-              matching: find.byType(EditableText),
-            ),
-          )
-          .readOnly,
-      isTrue,
-    );
-
-    await tester.enterText(
-      find.byKey(const Key('profile-full-name-field')),
-      '  Trần Minh  ',
-    );
-    await tester.enterText(
-      find.byKey(const Key('profile-phone-field')),
       '+84 901 234 567',
     );
-    await tester.tap(find.byKey(const Key('profile-save-button')));
-    await tester.pumpAndSettle();
-
-    expect(repo.updateCalls, 1);
-    expect(repo.lastFullName, 'Trần Minh');
-    expect(repo.lastPhone, '+84 901 234 567');
-    expect(repo.lastDateOfBirth, DateTime(1995, 4, 12));
-    expect(auth.user!.fullName, 'Trần Minh');
-    expect(auth.user!.phone, '+84 901 234 567');
-    expect(find.byType(ProfileUpdatePage), findsNothing);
-    expect(find.text('Trần Minh'), findsOneWidget);
-    expect(find.text('+84 901 234 567'), findsOneWidget);
-    expect(find.text('Profile updated'), findsOneWidget);
   });
 
   testWidgets('date of birth picker updates the value that is saved', (
@@ -234,10 +359,13 @@ void main() {
     );
     expect(find.text(materialL10n.formatMediumDate(expected)), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('profile-save-button')));
+    await tester.tap(find.byKey(const Key('profile-dob-save-button')));
     await tester.pumpAndSettle();
 
+    expect(repo.updateCalls, 1);
     expect(repo.lastDateOfBirth, expected);
+    expect(repo.lastFullName, 'Nguyễn Văn Hưng');
+    expect(find.byType(ProfileUpdatePage), findsOneWidget);
   });
 
   testWidgets('gender picker updates the default avatar and is saved', (
@@ -254,12 +382,40 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.woman_rounded), findsOneWidget);
 
-    await tester.tap(find.byKey(const Key('profile-save-button')));
+    await tester.tap(find.byKey(const Key('profile-gender-save-button')));
     await tester.pumpAndSettle();
 
+    expect(repo.updateCalls, 1);
     expect(repo.lastGender, 'female');
-    expect(find.byType(ProfileUpdatePage), findsNothing);
+    expect(repo.lastFullName, 'Nguyễn Văn Hưng');
+    expect(find.byType(ProfileUpdatePage), findsOneWidget);
+
+    Navigator.of(tester.element(find.byType(ProfileUpdatePage))).pop();
+    await tester.pumpAndSettle();
     expect(find.byIcon(Icons.woman_rounded), findsOneWidget);
+  });
+
+  testWidgets('glass edit profile layout fits a narrow phone', (tester) async {
+    await _pumpProfilePage(
+      tester,
+      _user(),
+      repo: _FakeAuthrepo(_user()),
+      surfaceSize: const Size(320, 640),
+    );
+    await _openEditPage(tester);
+
+    expect(find.text('Edit Profile'), findsOneWidget);
+    expect(find.byKey(const Key('profile-full-name-field')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.dragUntilVisible(
+      find.byKey(const Key('profile-gender-field')),
+      find.byType(SingleChildScrollView),
+      const Offset(0, -120),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('profile-gender-field')), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('profile avatar prefers the saved picture URL', (tester) async {
@@ -282,7 +438,8 @@ void main() {
         find.byKey(const Key('profile-full-name-field')),
         '   ',
       );
-      await tester.tap(find.byKey(const Key('profile-save-button')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('profile-full-name-save-button')));
       await tester.pumpAndSettle();
 
       expect(find.text('Please enter your full name'), findsOneWidget);
@@ -305,7 +462,8 @@ void main() {
       find.byKey(const Key('profile-full-name-field')),
       'Trần Minh',
     );
-    await tester.tap(find.byKey(const Key('profile-save-button')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('profile-full-name-save-button')));
     await tester.pumpAndSettle();
 
     expect(repo.updateCalls, 1);

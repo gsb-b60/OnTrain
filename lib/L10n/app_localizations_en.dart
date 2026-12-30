@@ -665,6 +665,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSave => 'Save Changes';
 
   @override
+  String get profileSaveField => 'Save';
+
+  @override
   String get profileSaved => 'Profile updated';
 
   @override

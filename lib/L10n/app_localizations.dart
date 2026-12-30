@@ -1292,6 +1292,12 @@ abstract class AppLocalizations {
   /// **'Save Changes'**
   String get profileSave;
 
+  /// No description provided for @profileSaveField.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get profileSaveField;
+
   /// No description provided for @profileSaved.
   ///
   /// In en, this message translates to:
